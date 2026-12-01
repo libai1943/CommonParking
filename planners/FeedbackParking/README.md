@@ -92,6 +92,6 @@ result = feedbackparking.ExportPlan(LoadCase(1));
 - `tests/artifacts/mechanism/mechanism.json` records those outcomes, with individual `.mat` files and plots.
 - `tests/artifacts/native12/native12.json` records every common case, its geometry transform, corner indices/coordinates, target line, bounds, applicability, and native status.
 - `AuditNativePaths` checks stored outputs independently at 0.002 m spacing for full-body collision, finite-difference bicycle tangency, curvature, and endpoints. It does not rerun or filter the planner and does not replace the common execution evaluator.
-- `TestOutputAdapter` reads the frozen native test outputs, verifies uniform per-run spacing with the unchanged common validator, preserves every cusp, and checks interpolation errors and full-body clearance. Its separate exported fixtures are stored in `tests/artifacts/export12/`.
+- `TestOutputAdapter` reads the frozen native test outputs, verifies uniform per-run spacing with the unchanged common validator, preserves every cusp, and checks interpolation errors and full-body clearance. The compact audit remains in `tests/artifacts/export12/`; the test regenerates its intermediate exported MAT fixtures on demand. The released common result files separately retain the evaluated exported paths, avoiding duplicate large fixtures in the current tree.
 
 Only locally generated code, diagnostics, and plots belong in this method directory. Source-paper pages and copyrighted PDFs are not included.
