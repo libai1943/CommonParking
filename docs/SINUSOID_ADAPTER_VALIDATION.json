@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "solved_queries": 80,
+  "endpoint_error": 7.7715611723760958E-15,
+  "join_error": 1.7763568394002505E-15,
+  "ODE_error": 1.7836399024417915E-10,
+  "chart_boundary_cases": 27,
+  "boundary_ODE_error": 3.8548364500456955E-10,
+  "boundary_mileage_error": 3.9864289647084661E-10,
+  "shrinking_excursion": [
+    2.4375245484963846,
+    1.0449680503563865,
+    0.47478303003882483,
+    0.21983027266222571,
+    0.10141943971066239,
+    0.041029920098452827,
+    0.014713413715549437
+  ],
+  "thin_obstacle_rejected": true,
+  "adapter_smoke_passed": true
+}

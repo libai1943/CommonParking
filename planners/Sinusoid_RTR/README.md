@@ -33,7 +33,7 @@ The local chart points halfway between the two endpoint headings on their shorte
 
 ## Explicit obstacle adapter
 
-`rtr.Global`, shared with [RTR_TTS](../RTR_TTS/README.md), implements rotation/translation trees with TCI-interior nearest points, both directions of translation, blocked-rotation extensions and connections at TCI intersections. Its 3 m padded sampling box, 0.02 m geometric clearance, 10,000-iteration/120 s limits and continuous full-body collision logic are retained. The seed here is `1990068 + case_id`.
+`rtr.Global`, supplied locally in this folder, implements the disclosed geometric-search adapter of Kiss and Tevesz (2017): rotation/translation trees with TCI-interior nearest points, both directions of translation, blocked-rotation extensions and connections at TCI intersections. Its 3 m padded sampling box, 0.02 m geometric clearance, 10,000-iteration/120 s limits and continuous full-body collision logic are retained. The seed here is `1990068 + case_id`. These geometric helpers do not include a standalone TTS/eeS planner.
 
 `Subdivide.m` tries the sinusoidal candidate family between endpoints of a portion of the geometric path. If every candidate collides or leaves the chart, that portion is bisected in translation-plus-weighted-heading mileage. Limits are 1,200 calls, depth 24 and 240 s. This adapter does not call Hybrid A*, the TTS/eeS connector or the CC-Steer family connector, and it does not substitute another solution when unsuccessful.
 
