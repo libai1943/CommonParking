@@ -1,0 +1,47 @@
+{
+  "source_equilibrium_passed": true,
+  "line_convergence_passed": true,
+  "line_switch_count": 1,
+  "quintic_endpoint_curvature_passed": true,
+  "source_examples": [
+    {
+      "id": 101,
+      "name": "Paper-style tight parallel",
+      "success": false,
+      "code": "goal_line_switching_dwell_unavailable",
+      "length": null,
+      "cusps": null,
+      "time_s": 0.1429503,
+      "endpoint_error": []
+    },
+    {
+      "id": 102,
+      "name": "Paper-style back-in perpendicular",
+      "success": true,
+      "code": "solved",
+      "length": 81.631656278319241,
+      "cusps": 7,
+      "time_s": 1.3574116,
+      "endpoint_error": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 103,
+      "name": "Paper-style wide parallel",
+      "success": true,
+      "code": "solved",
+      "length": 31.188237598129721,
+      "cusps": 4,
+      "time_s": 0.4845474,
+      "endpoint_error": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "source_examples_all_solved": false
+}

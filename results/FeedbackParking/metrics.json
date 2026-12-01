@@ -1,0 +1,322 @@
+[
+  {
+    "case_id": 1,
+    "planner_success": true,
+    "computation_time_s": 0.7316025,
+    "evaluation_success": true,
+    "code": "evaluated",
+    "message": "Tracking succeeded. Collision and terminal attainment are separate measured outcomes.",
+    "metrics": {
+      "collision_percent": 1.223184042152804,
+      "terminal_reached": false,
+      "execution_time_s": 74.394483995265659,
+      "control_effort_integral": 3.4257741470167291,
+      "steering_integral": 2.4030822858025114,
+      "gear_changes": 5,
+      "smoothness_cost": 83.288564328192408
+    },
+    "native_code": "solved",
+    "native_message": "Four source phases completed with disclosed geometry/numerical adaptation; no fallback.",
+    "terminal_error": [
+      0.011700677932363845,
+      -0.024225353573781638,
+      0.038288484688303044
+    ],
+    "integration": {
+      "max_pose_defect": 6.2697410430079259E-8,
+      "max_state_defect": 6.2697410430079259E-8,
+      "integrator": "RK4, <=1 ms, split at control knots",
+      "max_dynamic_violation": 0,
+      "max_speed": 1.2164944574571972,
+      "max_steering": 0.70069999857826482
+    },
+    "reference_time": 36.153268130575277,
+    "time_upper_bound_active": false
+  },
+  {
+    "case_id": 2,
+    "planner_success": true,
+    "computation_time_s": 1.1155918,
+    "evaluation_success": true,
+    "code": "evaluated",
+    "message": "Tracking succeeded. Collision and terminal attainment are separate measured outcomes.",
+    "metrics": {
+      "collision_percent": 0.84697988422774961,
+      "terminal_reached": false,
+      "execution_time_s": 72.7272709926414,
+      "control_effort_integral": 3.3544335724651764,
+      "steering_integral": 2.0229457020157495,
+      "gear_changes": 5,
+      "smoothness_cost": 78.773792744809271
+    },
+    "native_code": "solved",
+    "native_message": "Four source phases completed with disclosed geometry/numerical adaptation; no fallback.",
+    "terminal_error": [
+      0.0052970886163850039,
+      -0.011907706811245422,
+      0.055917555735332691
+    ],
+    "integration": {
+      "max_pose_defect": 1.0085687401906185E-7,
+      "max_state_defect": 1.0085687401906185E-7,
+      "integrator": "RK4, <=1 ms, split at control knots",
+      "max_dynamic_violation": 0,
+      "max_speed": 1.2098131954302958,
+      "max_steering": 0.7006999813358652
+    },
+    "reference_time": 35.149444808597039,
+    "time_upper_bound_active": false
+  },
+  {
+    "case_id": 3,
+    "planner_success": true,
+    "computation_time_s": 1.0405452,
+    "evaluation_success": true,
+    "code": "evaluated",
+    "message": "Tracking succeeded. Collision and terminal attainment are separate measured outcomes.",
+    "metrics": {
+      "collision_percent": 0,
+      "terminal_reached": false,
+      "execution_time_s": 47.984506953896748,
+      "control_effort_integral": 21.509169982905917,
+      "steering_integral": 1.1553005316312703,
+      "gear_changes": 5,
+      "smoothness_cost": 251.64470514537186
+    },
+    "native_code": "solved",
+    "native_message": "Four source phases completed with disclosed geometry/numerical adaptation; no fallback.",
+    "terminal_error": [
+      0.0023238983493043541,
+      -0.00210932553383536,
+      -0.036530994021529928
+    ],
+    "integration": {
+      "max_pose_defect": 8.2402449308460746E-9,
+      "max_state_defect": 8.2402449308460746E-9,
+      "integrator": "RK4, <=1 ms, split at control knots",
+      "max_dynamic_violation": 0,
+      "max_speed": 2.1960866919059536,
+      "max_steering": 0.51240006349525324
+    },
+    "reference_time": 42.05597896953104,
+    "time_upper_bound_active": false
+  },
+  {
+    "case_id": 4,
+    "planner_success": true,
+    "computation_time_s": 2.2957183,
+    "evaluation_success": true,
+    "code": "evaluated",
+    "message": "Tracking succeeded. Collision and terminal attainment are separate measured outcomes.",
+    "metrics": {
+      "collision_percent": 0,
+      "terminal_reached": false,
+      "execution_time_s": 86.193104408883414,
+      "control_effort_integral": 45.173204864274247,
+      "steering_integral": 1.5303228969016129,
+      "gear_changes": 11,
+      "smoothness_cost": 522.0352776117586
+    },
+    "native_code": "solved",
+    "native_message": "Four source phases completed with disclosed geometry/numerical adaptation; no fallback.",
+    "terminal_error": [
+      0.0031942260425302238,
+      -0.0016738889694691839,
+      -0.04098488112394371
+    ],
+    "integration": {
+      "max_pose_defect": 3.6721679919082817E-8,
+      "max_state_defect": 3.6721679919082817E-8,
+      "integrator": "RK4, <=1 ms, split at control knots",
+      "max_dynamic_violation": 0,
+      "max_speed": 2.2476254967559641,
+      "max_steering": 0.52382766657974522
+    },
+    "reference_time": 77.28922788283991,
+    "time_upper_bound_active": false
+  },
+  {
+    "case_id": 5,
+    "planner_success": false,
+    "computation_time_s": 0.0254409,
+    "evaluation_success": false,
+    "code": "planner_failed",
+    "message": "Planner reported failure.",
+    "metrics": {
+      "collision_percent": null,
+      "terminal_reached": null,
+      "execution_time_s": null,
+      "control_effort_integral": null,
+      "steering_integral": null,
+      "gear_changes": null,
+      "smoothness_cost": null
+    },
+    "native_code": "not_applicable",
+    "native_message": "Four independently rotated neighboring cars form a pocket without a declared single quadrangular bay mouth.",
+    "terminal_error": [],
+    "integration": {},
+    "reference_time": [],
+    "time_upper_bound_active": false
+  },
+  {
+    "case_id": 6,
+    "planner_success": false,
+    "computation_time_s": 0.0172705,
+    "evaluation_success": false,
+    "code": "planner_failed",
+    "message": "Planner reported failure.",
+    "metrics": {
+      "collision_percent": null,
+      "terminal_reached": null,
+      "execution_time_s": null,
+      "control_effort_integral": null,
+      "steering_integral": null,
+      "gear_changes": null,
+      "smoothness_cost": null
+    },
+    "native_code": "not_applicable",
+    "native_message": "Staggered entrance pillars create multiple local obstacle corners beyond the source single-corner extraction.",
+    "terminal_error": [],
+    "integration": {},
+    "reference_time": [],
+    "time_upper_bound_active": false
+  },
+  {
+    "case_id": 7,
+    "planner_success": false,
+    "computation_time_s": 0.0171877,
+    "evaluation_success": false,
+    "code": "planner_failed",
+    "message": "Planner reported failure.",
+    "metrics": {
+      "collision_percent": null,
+      "terminal_reached": null,
+      "execution_time_s": null,
+      "control_effort_integral": null,
+      "steering_integral": null,
+      "gear_changes": null,
+      "smoothness_cost": null
+    },
+    "native_code": "not_applicable",
+    "native_message": "An end wall and several skewed side-row vehicles do not define the source single quadrangular bay/aisle structure.",
+    "terminal_error": [],
+    "integration": {},
+    "reference_time": [],
+    "time_upper_bound_active": false
+  },
+  {
+    "case_id": 8,
+    "planner_success": false,
+    "computation_time_s": 0.0190151,
+    "evaluation_success": false,
+    "code": "planner_failed",
+    "message": "Planner reported failure.",
+    "metrics": {
+      "collision_percent": null,
+      "terminal_reached": null,
+      "execution_time_s": null,
+      "control_effort_integral": null,
+      "steering_integral": null,
+      "gear_changes": null,
+      "smoothness_cost": null
+    },
+    "native_code": "not_applicable",
+    "native_message": "A post enclosure has no pair of adjoining bay-side obstacles for the source corner-and-aisle construction.",
+    "terminal_error": [],
+    "integration": {},
+    "reference_time": [],
+    "time_upper_bound_active": false
+  },
+  {
+    "case_id": 9,
+    "planner_success": false,
+    "computation_time_s": 0.0210083,
+    "evaluation_success": false,
+    "code": "planner_failed",
+    "message": "Planner reported failure.",
+    "metrics": {
+      "collision_percent": null,
+      "terminal_reached": null,
+      "execution_time_s": null,
+      "control_effort_integral": null,
+      "steering_integral": null,
+      "gear_changes": null,
+      "smoothness_cost": null
+    },
+    "native_code": "not_applicable",
+    "native_message": "Two-sided approach alternatives and an extra pillar require an approach-selection rule absent from the source.",
+    "terminal_error": [],
+    "integration": {},
+    "reference_time": [],
+    "time_upper_bound_active": false
+  },
+  {
+    "case_id": 10,
+    "planner_success": false,
+    "computation_time_s": 0.0186393,
+    "evaluation_success": false,
+    "code": "planner_failed",
+    "message": "Planner reported failure.",
+    "metrics": {
+      "collision_percent": null,
+      "terminal_reached": null,
+      "execution_time_s": null,
+      "control_effort_integral": null,
+      "steering_integral": null,
+      "gear_changes": null,
+      "smoothness_cost": null
+    },
+    "native_code": "not_applicable",
+    "native_message": "The aisle-end wall and single side vehicle do not supply the two-neighbor aisle construction used by this adapter.",
+    "terminal_error": [],
+    "integration": {},
+    "reference_time": [],
+    "time_upper_bound_active": false
+  },
+  {
+    "case_id": 11,
+    "planner_success": false,
+    "computation_time_s": 0.0178118,
+    "evaluation_success": false,
+    "code": "planner_failed",
+    "message": "Planner reported failure.",
+    "metrics": {
+      "collision_percent": null,
+      "terminal_reached": null,
+      "execution_time_s": null,
+      "control_effort_integral": null,
+      "steering_integral": null,
+      "gear_changes": null,
+      "smoothness_cost": null
+    },
+    "native_code": "not_applicable",
+    "native_message": "The tandem carport and posts require traversal through another bay rather than the source single-bay extraction.",
+    "terminal_error": [],
+    "integration": {},
+    "reference_time": [],
+    "time_upper_bound_active": false
+  },
+  {
+    "case_id": 12,
+    "planner_success": false,
+    "computation_time_s": 0.0177736,
+    "evaluation_success": false,
+    "code": "planner_failed",
+    "message": "Planner reported failure.",
+    "metrics": {
+      "collision_percent": null,
+      "terminal_reached": null,
+      "execution_time_s": null,
+      "control_effort_integral": null,
+      "steering_integral": null,
+      "gear_changes": null,
+      "smoothness_cost": null
+    },
+    "native_code": "not_applicable",
+    "native_message": "An offset wall doorway requires an additional doorway transition not described by the source four-phase construction.",
+    "terminal_error": [],
+    "integration": {},
+    "reference_time": [],
+    "time_upper_bound_active": false
+  }
+]

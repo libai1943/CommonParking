@@ -39,8 +39,10 @@ Where a physical safety margin is introduced for this benchmark, the target is 0
 | [IndirectOCP](../planners/IndirectOCP/README.md) | Common five-state bicycle in the canonical state/costate equations, but steering endpoints are free. Fixing them requires the matching transversality conditions and a converged boundary-value solve; this remains unresolved. |
 | [PointPotentialOCP](../planners/PointPotentialOCP/README.md) | Common five nodal quantities with Hermite–Simpson pose equations, linear speed/steering, exact rate bounds and zero speed/steering at both endpoints. Point-potential obstacle constraints and SQP remain unchanged. |
 
-[LatticeOCP](../planners/LatticeOCP/README.md), classified with search methods, uses the rear-axle `tan` model in arc length and exports a path. Its spatial steering derivatives must not be interpreted directly as time-domain steering rate. HA+CG also exports a path. Analytic constructions are not required to become general-purpose nonlinear trajectory optimizers.
+[LatticeOCP](../planners/LatticeOCP/README.md), classified with numerical optimization in the survey, uses the rear-axle `tan` model in arc length and exports a path. Its spatial steering derivatives must not be interpreted directly as time-domain steering rate. HA+CG also exports a path. Analytic constructions are not required to become general-purpose nonlinear trajectory optimizers.
 
 ## How to interpret the gaps
 
 An alignment gap is a reason to inspect an implementation, not evidence that the source method cannot solve parking. A changed model needs a fresh solve and unchanged common evaluation. A successful optimizer flag is insufficient: exact native boundary constraints, native dynamics/limits, the standard output mapping and executed collision/terminal checks are distinct checks. Solver budgets and unsuccessful finite runs must remain visible. Unverified trial code is not included as a replacement planner.
+
+FeedbackParking (simulation; A0185) propagates four virtual-vehicle feedback phases, with a disclosed source-equation sign correction, common-vehicle substitution, bay/aisle geometry adapter, and uniform output sampling. [Full source alignment](../planners/FeedbackParking/README.md).

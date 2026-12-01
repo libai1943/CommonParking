@@ -1,0 +1,15 @@
+{
+  "test_date": "2026-12-02",
+  "matlab": "R2024a",
+  "passed": true,
+  "independent_rk4_connections": 24,
+  "worst_rk4_endpoint_error": 3.4284e-13,
+  "native_example_length_m": 19.4082,
+  "native_example_clearance_lower_bound_m": 0.2429,
+  "native_case_count": 12,
+  "native_success_count": 0,
+  "native_status": "All twelve unsupported_heading",
+  "benchmark_family_coverage_established": false,
+  "scope": "Domain-restricted RSS mechanism example; not a reproduction of original dynamic-model results.",
+  "log": "native_tests.log"
+}

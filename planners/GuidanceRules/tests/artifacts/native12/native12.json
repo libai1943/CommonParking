@@ -1,0 +1,122 @@
+[
+  {
+    "case_id": 1,
+    "success": false,
+    "code": "unsupported_heading",
+    "message": "The fixed RSS rule requires parallel initial and terminal headings.",
+    "native_time_s": 0.0013299,
+    "path_length_m": null,
+    "native_endpoint_error": [],
+    "collision_clearance_lower_bound_m": null
+  },
+  {
+    "case_id": 2,
+    "success": false,
+    "code": "unsupported_heading",
+    "message": "The fixed RSS rule requires parallel initial and terminal headings.",
+    "native_time_s": 0.0014576,
+    "path_length_m": null,
+    "native_endpoint_error": [],
+    "collision_clearance_lower_bound_m": null
+  },
+  {
+    "case_id": 3,
+    "success": false,
+    "code": "unsupported_heading",
+    "message": "The fixed RSS rule requires parallel initial and terminal headings.",
+    "native_time_s": 0.0006058,
+    "path_length_m": null,
+    "native_endpoint_error": [],
+    "collision_clearance_lower_bound_m": null
+  },
+  {
+    "case_id": 4,
+    "success": false,
+    "code": "unsupported_heading",
+    "message": "The fixed RSS rule requires parallel initial and terminal headings.",
+    "native_time_s": 0.0006766,
+    "path_length_m": null,
+    "native_endpoint_error": [],
+    "collision_clearance_lower_bound_m": null
+  },
+  {
+    "case_id": 5,
+    "success": false,
+    "code": "unsupported_heading",
+    "message": "The fixed RSS rule requires parallel initial and terminal headings.",
+    "native_time_s": 0.0003742,
+    "path_length_m": null,
+    "native_endpoint_error": [],
+    "collision_clearance_lower_bound_m": null
+  },
+  {
+    "case_id": 6,
+    "success": false,
+    "code": "unsupported_heading",
+    "message": "The fixed RSS rule requires parallel initial and terminal headings.",
+    "native_time_s": 0.000163,
+    "path_length_m": null,
+    "native_endpoint_error": [],
+    "collision_clearance_lower_bound_m": null
+  },
+  {
+    "case_id": 7,
+    "success": false,
+    "code": "unsupported_heading",
+    "message": "The fixed RSS rule requires parallel initial and terminal headings.",
+    "native_time_s": 0.000186,
+    "path_length_m": null,
+    "native_endpoint_error": [],
+    "collision_clearance_lower_bound_m": null
+  },
+  {
+    "case_id": 8,
+    "success": false,
+    "code": "unsupported_heading",
+    "message": "The fixed RSS rule requires parallel initial and terminal headings.",
+    "native_time_s": 0.0001626,
+    "path_length_m": null,
+    "native_endpoint_error": [],
+    "collision_clearance_lower_bound_m": null
+  },
+  {
+    "case_id": 9,
+    "success": false,
+    "code": "unsupported_heading",
+    "message": "The fixed RSS rule requires parallel initial and terminal headings.",
+    "native_time_s": 0.0001877,
+    "path_length_m": null,
+    "native_endpoint_error": [],
+    "collision_clearance_lower_bound_m": null
+  },
+  {
+    "case_id": 10,
+    "success": false,
+    "code": "unsupported_heading",
+    "message": "The fixed RSS rule requires parallel initial and terminal headings.",
+    "native_time_s": 0.0001992,
+    "path_length_m": null,
+    "native_endpoint_error": [],
+    "collision_clearance_lower_bound_m": null
+  },
+  {
+    "case_id": 11,
+    "success": false,
+    "code": "unsupported_heading",
+    "message": "The fixed RSS rule requires parallel initial and terminal headings.",
+    "native_time_s": 0.0001948,
+    "path_length_m": null,
+    "native_endpoint_error": [],
+    "collision_clearance_lower_bound_m": null
+  },
+  {
+    "case_id": 12,
+    "success": false,
+    "code": "unsupported_heading",
+    "message": "The fixed RSS rule requires parallel initial and terminal headings.",
+    "native_time_s": 0.0001693,
+    "path_length_m": null,
+    "native_endpoint_error": [],
+    "collision_clearance_lower_bound_m": null
+  }
+]

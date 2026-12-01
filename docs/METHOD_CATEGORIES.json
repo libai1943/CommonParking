@@ -1,39 +1,39 @@
 {
-  "implementations": 26,
-  "recorded_calls": 312,
-  "native": 239,
-  "evaluated": 238,
+  "implementations": 27,
+  "recorded_calls": 324,
+  "native": 243,
+  "evaluated": 242,
   "terminal": 179,
-  "zero_collision": 185,
+  "zero_collision": 187,
   "joint": 141,
   "sensitivity": [
     {
       "position_m_each_axis": 0.005,
       "heading_deg": 0.5,
-      "errors_available": 238,
+      "errors_available": 242,
       "terminal": 132,
       "terminal_and_zero_collision": 107
     },
     {
       "position_m_each_axis": 0.01,
       "heading_deg": 1,
-      "errors_available": 238,
+      "errors_available": 242,
       "terminal": 179,
       "terminal_and_zero_collision": 141
     },
     {
       "position_m_each_axis": 0.02,
       "heading_deg": 2,
-      "errors_available": 238,
+      "errors_available": 242,
       "terminal": 206,
       "terminal_and_zero_collision": 163
     },
     {
       "position_m_each_axis": 0.05,
       "heading_deg": 5,
-      "errors_available": 238,
-      "terminal": 232,
-      "terminal_and_zero_collision": 181
+      "errors_available": 242,
+      "terminal": 236,
+      "terminal_and_zero_collision": 183
     }
   ],
   "methods": [
@@ -133,6 +133,20 @@
       "runtime_median_s": 3.7884797,
       "duration_median_s": 33.485610302971125,
       "smoothness_median": 86.45048628021914,
+      "cases": 12
+    },
+    {
+      "planner": "FeedbackParking",
+      "paper_id": "A0185",
+      "category": "F",
+      "native": 4,
+      "evaluated": 4,
+      "terminal": 0,
+      "collision_free": 2,
+      "joint": 0,
+      "runtime_median_s": 0.0200117,
+      "duration_median_s": 73.56087749395353,
+      "smoothness_median": 167.46663473678214,
       "cases": 12
     },
     {

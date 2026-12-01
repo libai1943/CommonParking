@@ -1,7 +1,7 @@
 {
   "passed": true,
-  "planners": 26,
-  "results": 312,
+  "planners": 27,
+  "results": 324,
   "scope": "Saved MAT loading (including chunk hashes), schema screening, MAT/JSON agreement, separate statuses and metric arithmetic. No planner or tracker is rerun.",
   "methods": [
     {
@@ -156,6 +156,28 @@
         "valid",
         "valid",
         "valid"
+      ]
+    },
+    {
+      "planner": "FeedbackParking",
+      "cases": 12,
+      "planner_success": 4,
+      "evaluation_success": 4,
+      "terminal_reached": 0,
+      "zero_collision_execution": 2,
+      "screen_codes": [
+        "valid",
+        "valid",
+        "valid",
+        "valid",
+        "planner_failed",
+        "planner_failed",
+        "planner_failed",
+        "planner_failed",
+        "planner_failed",
+        "planner_failed",
+        "planner_failed",
+        "planner_failed"
       ]
     },
     {

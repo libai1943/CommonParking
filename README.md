@@ -2,7 +2,7 @@
 
 A MATLAB benchmark for motion planning in 12 static terminal-parking scenes. Frozen geometry, start/goal poses, vehicle limits, and independent execution assessment support reusable comparisons.
 
-[Recorded outcomes](docs/RESULT_INDEX.md) · [Evaluation protocol](evaluation/README.md) · [Result contract](docs/RESULT_FORMAT.md) · [Method families](docs/METHOD_CATEGORIES.md)
+[Scene descriptors](docs/SCENE_DESCRIPTORS.md) · [Recorded outcomes](docs/RESULT_INDEX.md) · [Evaluation protocol](evaluation/README.md) · [Result contract](docs/RESULT_FORMAT.md) · [Method families](docs/METHOD_CATEGORIES.md)
 
 ## Run a planner
 
@@ -22,7 +22,7 @@ The common vehicle uses a 2.8 m wheelbase, 1.942 m body width, 0.96/0.929 m fron
 
 ## Available implementations
 
-The release implements 26 methods associated with the survey's final methodological reference set. The implementation documents distinguish paper mechanisms, selected components, numerical substitutions, initialization adapters, and common-vehicle changes. They are independent implementations, not author-certified reproductions.
+The release implements 27 methods associated with the survey's final methodological reference set. The implementation documents distinguish paper mechanisms, selected components, numerical substitutions, initialization adapters, and common-vehicle changes. They are independent implementations, not author-certified reproductions.
 
 | Name | Method documentation | Recorded cases |
 |---|---|---|
@@ -53,6 +53,8 @@ The release implements 26 methods associated with the survey's final methodologi
 | VPF | [Source and settings](planners/VPF/README.md) | [12-case metrics](results/VPF/metrics.json) |
 | WGRRT | [Source and settings](planners/WGRRT/README.md) | [12-case metrics](results/WGRRT/metrics.json) |
 
+| FeedbackParking | [Source and settings](planners/FeedbackParking/README.md) | [12-case metrics](results/FeedbackParking/metrics.json) |
+
 ## Load and verify results
 
 ```matlab
@@ -61,7 +63,7 @@ addpath('tests');
 AuditPublishedResults;
 ```
 
-There are 312 stored calls. The loader handles ordinary MAT files and lossless chunked artifacts with byte-count/SHA-256 verification. No recorded trajectory, sample, status or metric was changed in the reference-set alignment. Detailed outcomes, failure codes, tolerance sensitivity and metric definitions are linked above. Runtime includes initialization and planning but excludes evaluation and one-time compilation. One run per task and differing implementation budgets preclude statistical success-rate or controlled latency claims.
+There are 324 stored calls, including a new, separately documented 12-case FeedbackParking run. The loader handles ordinary MAT files and lossless chunked artifacts with byte-count/SHA-256 verification. The original 26 implementations' recorded trajectories, samples, statuses and metrics remain unchanged. Detailed outcomes, failure codes, tolerance sensitivity and metric definitions are linked above. Runtime includes initialization and planning but excludes evaluation and one-time compilation. One run per task and differing implementation budgets preclude statistical success-rate or controlled latency claims.
 
 The sinusoidal steering method uses a separately documented geometric-search adapter. Its required geometric helpers are stored locally within that implementation; their attribution remains intact.
 
@@ -70,3 +72,7 @@ The sinusoidal steering method uses a separately documented geometric-search ada
 The evaluation uses ideal bicycle-model tracking, independent numerical integration, rectangular-body collision checks at 1 ms, and a 1 cm-per-axis/1 degree terminal tolerance. Zero measured collision frames is a sampled result. Sensor uncertainty, tire dynamics, dynamic-agent interaction and embedded timing require additional experiments. The benchmark reports duration and the components of its conventional smoothness index separately.
 
 The benchmark and evidence tables can be extended with additional cases, algorithms and execution models while retaining explicit protocol versions. See `LICENSE` and per-directory third-party notices.
+
+## Additional mechanism and reconstruction evidence
+
+[GuidanceRules](planners/GuidanceRules/README.md) is a domain-restricted knowledge-based mechanism example, with native tests but no common 12-case evaluation coverage. The [fuzzy-parking audit](planners/FuzzyParking/README.md) records recoverable rules and missing numerical specifications; it is not an executable benchmark planner. FeedbackParking extends the evaluated set to four families, with all eight geometry-domain rejections and all unsuccessful execution outcomes retained.

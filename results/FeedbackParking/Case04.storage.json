@@ -1,0 +1,13 @@
+{
+  "format": "mat-v7-chunks-v1",
+  "bytes": 12220806,
+  "sha256": "56f49154ea5c317ee7c8a13d881c47b2d3ab951760e26556a47d07f236da2ff7",
+  "parts": [
+    "Case04.part000.bin",
+    "Case04.part001.bin",
+    "Case04.part002.bin",
+    "Case04.part003.bin",
+    "Case04.part004.bin",
+    "Case04.part005.bin"
+  ]
+}

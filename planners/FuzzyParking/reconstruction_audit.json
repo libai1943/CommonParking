@@ -1,0 +1,280 @@
+{
+  "status": "publication_parameters_incomplete_no_executable_planner",
+  "reviewed_date": "2026-12-02",
+  "benchmark_results_created": false,
+  "original_or_other_planner_fallback_used": false,
+  "sources": {
+    "A0347": {
+      "source_pdf": "C:\\Users\\BaiLi\\Desktop\\805篇_正文引用初筛_20261124\\01_候选保留\\A0347_2005_Robust automatic parallel parking in tight spaces via fuzzy logic.pdf",
+      "sha256": "764022b6bcf43fde2e2aead1d68fe070c85a4b595cb8cbf16d25b263d2aa4125",
+      "pdf_page_count": 17
+    },
+    "A0774": {
+      "source_pdf": "C:\\Users\\BaiLi\\Desktop\\805篇_正文引用初筛_20261124\\01_候选保留\\A0774_1999_Parallel parking a car-like robot using fuzzy gain scheduling.pdf",
+      "sha256": "1c5f614633b044cbe60fc767adc3a82431f08a9b059764d4027e2300679cc42c",
+      "pdf_page_count": 6
+    },
+    "A0225": {
+      "source_pdf": "C:\\Users\\BaiLi\\Desktop\\805篇_正文引用初筛_20261124\\01_候选保留\\A0225_2022_A human-like decision intelligence for obstacle avoidance in autonomous vehicle parking.pdf",
+      "sha256": "8b8549bcaba1110508332e1b1a2f533d4e51139f3ea007b5cd04b3855646cf2d",
+      "pdf_page_count": 20
+    }
+  },
+  "A0347": {
+    "inspected_text_pages": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "visually_inspected_pages": [
+      6,
+      7,
+      8,
+      15
+    ],
+    "normalization": {
+      "xa1": "left rear body corner x / parking-slot length lp",
+      "yd1": "right rear body corner y / parking-slot depth hp"
+    },
+    "reverse_rules_table3": [
+      {
+        "theta": "N",
+        "xa1": "S",
+        "yd1": "S",
+        "heading_rate_linguistic_output": "PB"
+      },
+      {
+        "theta": "N",
+        "xa1": "S",
+        "yd1": "B",
+        "heading_rate_linguistic_output": "PB"
+      },
+      {
+        "theta": "N",
+        "xa1": "B",
+        "yd1": "S",
+        "heading_rate_linguistic_output": "PM"
+      },
+      {
+        "theta": "N",
+        "xa1": "B",
+        "yd1": "B",
+        "heading_rate_linguistic_output": "PB"
+      },
+      {
+        "theta": "N",
+        "xa1": "B",
+        "yd1": "VB",
+        "heading_rate_linguistic_output": "PB"
+      },
+      {
+        "theta": "N",
+        "xa1": "VB",
+        "yd1": "VB",
+        "heading_rate_linguistic_output": "PM"
+      },
+      {
+        "theta": "Z",
+        "xa1": "S",
+        "yd1": "S",
+        "heading_rate_linguistic_output": "Z"
+      },
+      {
+        "theta": "Z",
+        "xa1": "S",
+        "yd1": "B",
+        "heading_rate_linguistic_output": "Z"
+      },
+      {
+        "theta": "Z",
+        "xa1": "B",
+        "yd1": "S",
+        "heading_rate_linguistic_output": "Z"
+      },
+      {
+        "theta": "Z",
+        "xa1": "B",
+        "yd1": "B",
+        "heading_rate_linguistic_output": "PB"
+      },
+      {
+        "theta": "Z",
+        "xa1": "B",
+        "yd1": "VB",
+        "heading_rate_linguistic_output": "PB"
+      },
+      {
+        "theta": "Z",
+        "xa1": "VB",
+        "yd1": "VB",
+        "heading_rate_linguistic_output": "Z"
+      },
+      {
+        "theta": "P",
+        "xa1": "S",
+        "yd1": "S",
+        "heading_rate_linguistic_output": "NB"
+      },
+      {
+        "theta": "P",
+        "xa1": "S",
+        "yd1": "B",
+        "heading_rate_linguistic_output": "Z"
+      },
+      {
+        "theta": "P",
+        "xa1": "B",
+        "yd1": "S",
+        "heading_rate_linguistic_output": "NM"
+      },
+      {
+        "theta": "P",
+        "xa1": "B",
+        "yd1": "B",
+        "heading_rate_linguistic_output": "Z"
+      },
+      {
+        "theta": "P",
+        "xa1": "B",
+        "yd1": "VB",
+        "heading_rate_linguistic_output": "PM"
+      },
+      {
+        "theta": "P",
+        "xa1": "VB",
+        "yd1": "VB",
+        "heading_rate_linguistic_output": "NB"
+      }
+    ],
+    "empty_cells": "Invalid input combinations according to the article; not added as default rules.",
+    "exact_reconstruction_blockers": [
+      {
+        "item": "Final output gain sf not reported",
+        "pages": [
+          13,
+          14
+        ],
+        "evidence": "Section 5.1 lists sf among 23 GA variables; Section 5.3 says the obtained membership functions and scaling factor were used, without giving the final gain."
+      },
+      {
+        "item": "Final Ackermann membership breakpoints only plotted",
+        "pages": [
+          15
+        ],
+        "figure_ids": [
+          25,
+          26,
+          27,
+          28
+        ],
+        "evidence": "No numeric table of the final GA coefficient vector accompanies the membership plots."
+      },
+      {
+        "item": "Inference/defuzzification operators not specified",
+        "pages": [
+          6,
+          7,
+          8,
+          9,
+          13,
+          14
+        ],
+        "evidence": "Rules and curves are shown, but the MATLAB Fuzzy Logic Toolbox mention does not identify conjunction/aggregation/defuzzification settings."
+      },
+      {
+        "item": "Ackermann experiment not numerically closed",
+        "pages": [
+          8,
+          10,
+          14
+        ],
+        "evidence": "Wheelbase L is in equations 8-10 but not given numerically; the Ackermann simulation speed and final-pose tolerance are not reported. The skid-steer experimental speed is separately reported."
+      }
+    ],
+    "full_text_parameter_search": true
+  },
+  "A0774": {
+    "inspected_text_pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "visually_inspected_pages": [
+      3,
+      5
+    ],
+    "available": "Seven reference templates, gain vectors, path-selector rules and 4 s scheduling interval.",
+    "exact_reconstruction_blockers": [
+      {
+        "item": "Zero-speed inverse-model regularization left to design",
+        "pages": [
+          3
+        ],
+        "evidence": "FLS2 Zero membership near v=0 is specified according to performance requirements; xi is a maximum-steering-angle factor without a numeric value."
+      },
+      {
+        "item": "Not a stand-alone connected template planner",
+        "pages": [
+          5,
+          6
+        ],
+        "evidence": "The selected reference templates are tracked by the local feedback controller; replacing that stage with another connector or interpolating templates changes the mechanism."
+      }
+    ]
+  },
+  "A0225": {
+    "inspected_text_pages": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      16,
+      17,
+      18
+    ],
+    "visually_inspected_pages": [
+      5,
+      9,
+      10
+    ],
+    "available": "49 parking rules, 81 obstacle rules, min/max/centroid inference details, membership diagrams and several numeric simulation/threshold settings.",
+    "exact_reconstruction_blockers": [
+      {
+        "item": "Steering-to-heading-rate interface ambiguous",
+        "pages": [
+          5,
+          9,
+          10
+        ],
+        "evidence": "Equations 1-3 require heading rate; outputs are called steering angles or updated heading angles, with no supplied bicycle map. Equation 5 separately defines theta=atan(yc/xc)."
+      },
+      {
+        "item": "Final forward/backward posture-adjustment law not specified",
+        "pages": [
+          9,
+          12
+        ],
+        "evidence": "The correction is illustrated/described as needed after parking, without a reproducible action/switching rule."
+      }
+    ]
+  },
+  "outcome": "No candidate was implemented with invented missing settings. GuidanceRules remains a separately validated domain-limited mechanism example, not knowledge-family success on the twelve frozen cases."
+}

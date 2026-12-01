@@ -54,6 +54,8 @@ switch name
         canonical = 'PointPotentialOCP'; planner = @ppocp.Plan;kind='trajectory';
     case "INDIRECTOCP"
         canonical = 'IndirectOCP'; planner = @indpark.Plan;kind='trajectory';
+    case "FEEDBACKPARKING"
+        canonical = 'FeedbackParking'; planner = @feedbackparking.ExportPlan;kind='path';
     otherwise
         error('CommonParking:UnknownPlanner','Unknown released planner: %s',name);
 end
