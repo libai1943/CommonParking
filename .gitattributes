@@ -1,0 +1,4 @@
+# Preserve the exact bytes recorded by the release manifest.
+* -text
+*.mat binary
+*.bin binary

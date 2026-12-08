@@ -1,0 +1,364 @@
+[
+  {
+    "planner": "BL_Dijkstra",
+    "paper_ids": [
+      "A0010"
+    ],
+    "selected_ids": [
+      "A0010"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "BOMP",
+    "paper_ids": [
+      "A0263"
+    ],
+    "selected_ids": [
+      "A0263"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "BiRRT_HC",
+    "paper_ids": [
+      "A0007"
+    ],
+    "selected_ids": [
+      "A0007"
+    ],
+    "in_narrative": true,
+    "trials": 30
+  },
+  {
+    "planner": "CC_PRM",
+    "paper_ids": [
+      "A0064"
+    ],
+    "selected_ids": [
+      "A0064"
+    ],
+    "in_narrative": true,
+    "trials": 30
+  },
+  {
+    "planner": "CPRM",
+    "paper_ids": [
+      "A0267"
+    ],
+    "selected_ids": [
+      "A0267"
+    ],
+    "in_narrative": true,
+    "trials": 30
+  },
+  {
+    "planner": "DFTPAV_Path",
+    "paper_ids": [
+      "A0084"
+    ],
+    "selected_ids": [
+      "A0084"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "DL_IAPS_PJSO",
+    "paper_ids": [
+      "A0355"
+    ],
+    "selected_ids": [
+      "A0355"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "FeedbackParking",
+    "paper_ids": [
+      "A0185"
+    ],
+    "selected_ids": [
+      "A0185"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "GuidanceRules",
+    "paper_ids": [
+      "A0276"
+    ],
+    "selected_ids": [
+      "A0276"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "HA_CG",
+    "paper_ids": [
+      "A0049"
+    ],
+    "selected_ids": [
+      "A0049"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "HJBA",
+    "paper_ids": [
+      "A0036"
+    ],
+    "selected_ids": [
+      "A0036"
+    ],
+    "in_narrative": true,
+    "trials": 30
+  },
+  {
+    "planner": "HOPE",
+    "paper_ids": [
+      "A0109"
+    ],
+    "selected_ids": [
+      "A0109"
+    ],
+    "in_narrative": true,
+    "trials": 30
+  },
+  {
+    "planner": "H_OBCA",
+    "paper_ids": [
+      "A0334",
+      "A0339"
+    ],
+    "selected_ids": [
+      "A0339"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "IndirectOCP",
+    "paper_ids": [
+      "A0231"
+    ],
+    "selected_ids": [
+      "A0231"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "LIOM",
+    "paper_ids": [
+      "A0173"
+    ],
+    "selected_ids": [
+      "A0173"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "LamirauxSmooth",
+    "paper_ids": [
+      "A0140"
+    ],
+    "selected_ids": [
+      "A0140"
+    ],
+    "in_narrative": true,
+    "trials": 30
+  },
+  {
+    "planner": "LatticeOCP",
+    "paper_ids": [
+      "A0012"
+    ],
+    "selected_ids": [
+      "A0012"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "LaumondRS",
+    "paper_ids": [
+      "A0145"
+    ],
+    "selected_ids": [
+      "A0145"
+    ],
+    "in_narrative": true,
+    "trials": 30
+  },
+  {
+    "planner": "NeuralFieldParking",
+    "paper_ids": [
+      "A0319"
+    ],
+    "selected_ids": [
+      "A0319"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "OSEHS",
+    "paper_ids": [
+      "A0028"
+    ],
+    "selected_ids": [
+      "A0028"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "PointPotentialOCP",
+    "paper_ids": [
+      "A0132"
+    ],
+    "selected_ids": [
+      "A0132"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "RITP",
+    "paper_ids": [
+      "A0176"
+    ],
+    "selected_ids": [
+      "A0176"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "RRTStarConnect",
+    "paper_ids": [
+      "A0130"
+    ],
+    "selected_ids": [
+      "A0130"
+    ],
+    "in_narrative": true,
+    "trials": 30
+  },
+  {
+    "planner": "ReedsSheppBaseline",
+    "paper_ids": [
+      "A0250"
+    ],
+    "selected_ids": [
+      "A0250"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "SE2_NMPC",
+    "paper_ids": [
+      "A0255"
+    ],
+    "selected_ids": [
+      "A0255"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "Sinusoid_RTR",
+    "paper_ids": [
+      "A0222"
+    ],
+    "selected_ids": [
+      "A0222"
+    ],
+    "in_narrative": true,
+    "trials": 30
+  },
+  {
+    "planner": "TDR_OBCA",
+    "paper_ids": [
+      "A0086"
+    ],
+    "selected_ids": [
+      "A0086"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "TEB",
+    "paper_ids": [
+      "A0254"
+    ],
+    "selected_ids": [
+      "A0254"
+    ],
+    "in_narrative": true,
+    "trials": 30
+  },
+  {
+    "planner": "TPCKC",
+    "paper_ids": [
+      "A0072"
+    ],
+    "selected_ids": [
+      "A0072"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "TriangleArea",
+    "paper_ids": [
+      "A0161"
+    ],
+    "selected_ids": [
+      "A0161"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "VPF",
+    "paper_ids": [
+      "A0338"
+    ],
+    "selected_ids": [
+      "A0338"
+    ],
+    "in_narrative": true,
+    "trials": 1
+  },
+  {
+    "planner": "WGRRT",
+    "paper_ids": [
+      "A0298"
+    ],
+    "selected_ids": [
+      "A0298"
+    ],
+    "in_narrative": true,
+    "trials": 30
+  },
+  {
+    "planner": "DPGrid",
+    "paper_ids": [
+      "A0256"
+    ],
+    "selected_ids": [],
+    "in_narrative": false,
+    "trials": 1
+  }
+]

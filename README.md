@@ -1,78 +1,71 @@
 # CommonParking
 
-A MATLAB benchmark for motion planning in 12 static terminal-parking scenes. Frozen geometry, start/goal poses, vehicle limits, and independent execution assessment support reusable comparisons.
+CommonParking provides twelve terminal-parking cases, 33 implemented motion generators, a common vehicle model and an execution evaluator. The current comparison uses a **5000 ms online planning budget**. It compares success and motion quality within that budget.
 
-[Scene descriptors](docs/SCENE_DESCRIPTORS.md) · [Recorded outcomes](docs/RESULT_INDEX.md) · [Evaluation protocol](evaluation/README.md) · [Result contract](docs/RESULT_FORMAT.md) · [Method families](docs/METHOD_CATEGORIES.md)
+## Current methods
 
-## Run a planner
+| Planner | Population | Runs per case | Joint success (%) |
+|---|---|---:|---:|
+| [BL_Dijkstra](planners/BL_Dijkstra) | Reviewed method | 1 | 0.0 |
+| [BOMP](planners/BOMP) | Reviewed method | 1 | 0.0 |
+| [BiRRT_HC](planners/BiRRT_HC) | Reviewed method | 30 | 51.1 |
+| [CC_PRM](planners/CC_PRM) | Reviewed method | 30 | 57.5 |
+| [CPRM](planners/CPRM) | Reviewed method | 30 | 28.6 |
+| [DFTPAV_Path](planners/DFTPAV_Path) | Reviewed method | 1 | 50.0 |
+| [DL_IAPS_PJSO](planners/DL_IAPS_PJSO) | Reviewed method | 1 | 25.0 |
+| [FeedbackParking](planners/FeedbackParking) | Reviewed method | 1 | 0.0 |
+| [GuidanceRules](planners/GuidanceRules) | Reviewed method | 1 | 0.0 |
+| [HA_CG](planners/HA_CG) | Reviewed method | 1 | 33.3 |
+| [HJBA](planners/HJBA) | Reviewed method | 30 | 64.4 |
+| [HOPE](planners/HOPE) | Reviewed method | 30 | 37.8 |
+| [H_OBCA](planners/H_OBCA) | Reviewed method | 1 | 33.3 |
+| [IndirectOCP](planners/IndirectOCP) | Reviewed method | 1 | 0.0 |
+| [LIOM](planners/LIOM) | Reviewed method | 1 | 25.0 |
+| [LamirauxSmooth](planners/LamirauxSmooth) | Reviewed method | 30 | 55.6 |
+| [LatticeOCP](planners/LatticeOCP) | Reviewed method | 1 | 0.0 |
+| [LaumondRS](planners/LaumondRS) | Reviewed method | 30 | 11.4 |
+| [NeuralFieldParking](planners/NeuralFieldParking) | Reviewed method | 1 | 0.0 |
+| [OSEHS](planners/OSEHS) | Reviewed method | 1 | 8.3 |
+| [PointPotentialOCP](planners/PointPotentialOCP) | Reviewed method | 1 | 0.0 |
+| [RITP](planners/RITP) | Reviewed method | 1 | 0.0 |
+| [RRTStarConnect](planners/RRTStarConnect) | Reviewed method | 30 | 56.1 |
+| [ReedsSheppBaseline](planners/ReedsSheppBaseline) | Reviewed method | 1 | 8.3 |
+| [SE2_NMPC](planners/SE2_NMPC) | Reviewed method | 1 | 50.0 |
+| [Sinusoid_RTR](planners/Sinusoid_RTR) | Reviewed method | 30 | 84.7 |
+| [TDR_OBCA](planners/TDR_OBCA) | Reviewed method | 1 | 41.7 |
+| [TEB](planners/TEB) | Reviewed method | 30 | 58.6 |
+| [TPCKC](planners/TPCKC) | Reviewed method | 1 | 25.0 |
+| [TriangleArea](planners/TriangleArea) | Reviewed method | 1 | 16.7 |
+| [VPF](planners/VPF) | Reviewed method | 1 | 0.0 |
+| [WGRRT](planners/WGRRT) | Reviewed method | 30 | 11.1 |
+| [DPGrid](planners/DPGrid) | Additional control | 1 | 83.3 |
 
-```matlab
-SetupCommonParking;
-caseData = LoadCase(1);
-result = RunPlanner('HA_CG',1);
-evaluation = EvaluateResult(result,caseData);
-PlotEvaluation(result,evaluation,caseData);
-```
+Reviewed methods correspond to the final survey bibliography. Additional controls satisfy at least 10/12 joint successes under the prescribed complete-run assessment. Conclusions about the reviewed mechanisms use the reviewed-method population; the additional controls provide reusable reference implementations.
 
-`RunPlanner` takes exactly a planner name and case ID. It neither writes result files nor opens plots. Settings are in each planner's `Config.m`. Public results are paths or time-stamped trajectories. Paths receive per-gear speed profiles before the common evaluator reconstructs executable motion. Native success and measured terminal/collision outcomes are reported separately.
+## Run a case
 
-MATLAB R2024a was used. Several planners require Navigation Toolbox or Optimization Toolbox; each source README lists its exact dependencies. Numerical planners and the evaluator can require a separately licensed AMPL/Ipopt runtime configured with `setpref('CommonParking','AmplDirectory','path/to/runtime')`. Runtime executables and licenses are not distributed. Native geometry modules are compiled using the documented `Build...` functions; compiled binaries and solver scratch files stay outside the source tree.
+Open this directory in MATLAB R2024a and run `RunMe.m`. Select a planner and case. `RunPlanner` generates a path or trajectory and `EvaluateResult` performs shared execution assessment. The HOPE directory supplies its CPU PyTorch policy entry point and the MATLAB importer.
 
-The common vehicle uses a 2.8 m wheelbase, 1.942 m body width, 0.96/0.929 m front/rear overhangs, and bounds of 2.5 m/s speed, 1 m/s² acceleration, 0.7 rad steering, and 0.5 rad/s steering rate. Full specifications are in `BenchmarkConfig.m`.
+The common vehicle uses a 2.8 m wheelbase, 1.942 m width, signed speed bounded by 2.5 m/s, acceleration by 1 m/s², steering by 0.7 rad and steering rate by 0.5 rad/s. Terminal attainment requires each position-axis error at most 1 cm and wrapped heading error at most 1 degree. Full-body contact is checked at 1 ms execution frames, including the endpoint. Joint success requires both conditions on the same execution and a planning output within the budget.
 
-## Available implementations
+Convergent methods stop normally on convergence. Continuing methods retain a native admissible incumbent and improve it while the shared deadline permits. A call returning after 5000 ms is unsuccessful. Compiler/model/pool preparation, shared initialization, native offline libraries and reachable/network guidance are prepared outside online timing. Execution assessment follows planning under its own solver resources.
 
-The release implements 27 methods associated with the survey's final methodological reference set. The implementation documents distinguish paper mechanisms, selected components, numerical substitutions, initialization adapters, and common-vehicle changes. They are independent implementations, not author-certified reproductions.
+## Shared inputs and configuration
 
-| Name | Method documentation | Recorded cases |
-|---|---|---|
-| BL_Dijkstra | [Source and settings](planners/BL_Dijkstra/README.md) | [12-case metrics](results/BL_Dijkstra/metrics.json) |
-| BOMP | [Source and settings](planners/BOMP/README.md) | [12-case metrics](results/BOMP/metrics.json) |
-| BiRRT_HC | [Source and settings](planners/BiRRT_HC/README.md) | [12-case metrics](results/BiRRT_HC/metrics.json) |
-| CC_PRM | [Source and settings](planners/CC_PRM/README.md) | [12-case metrics](results/CC_PRM/metrics.json) |
-| CPRM | [Source and settings](planners/CPRM/README.md) | [12-case metrics](results/CPRM/metrics.json) |
-| DFTPAV_Path | [Source and settings](planners/DFTPAV_Path/README.md) | [12-case metrics](results/DFTPAV_Path/metrics.json) |
-| DL_IAPS_PJSO | [Source and settings](planners/DL_IAPS_PJSO/README.md) | [12-case metrics](results/DL_IAPS_PJSO/metrics.json) |
-| HA_CG | [Source and settings](planners/HA_CG/README.md) | [12-case metrics](results/HA_CG/metrics.json) |
-| HJBA | [Source and settings](planners/HJBA/README.md) | [12-case metrics](results/HJBA/metrics.json) |
-| H_OBCA | [Source and settings](planners/H_OBCA/README.md) | [12-case metrics](results/H_OBCA/metrics.json) |
-| IndirectOCP | [Source and settings](planners/IndirectOCP/README.md) | [12-case metrics](results/IndirectOCP/metrics.json) |
-| LIOM | [Source and settings](planners/LIOM/README.md) | [12-case metrics](results/LIOM/metrics.json) |
-| LamirauxSmooth | [Source and settings](planners/LamirauxSmooth/README.md) | [12-case metrics](results/LamirauxSmooth/metrics.json) |
-| LatticeOCP | [Source and settings](planners/LatticeOCP/README.md) | [12-case metrics](results/LatticeOCP/metrics.json) |
-| LaumondRS | [Source and settings](planners/LaumondRS/README.md) | [12-case metrics](results/LaumondRS/metrics.json) |
-| OSEHS | [Source and settings](planners/OSEHS/README.md) | [12-case metrics](results/OSEHS/metrics.json) |
-| PointPotentialOCP | [Source and settings](planners/PointPotentialOCP/README.md) | [12-case metrics](results/PointPotentialOCP/metrics.json) |
-| RITP | [Source and settings](planners/RITP/README.md) | [12-case metrics](results/RITP/metrics.json) |
-| SE2_NMPC | [Source and settings](planners/SE2_NMPC/README.md) | [12-case metrics](results/SE2_NMPC/metrics.json) |
-| Sinusoid_RTR | [Source and settings](planners/Sinusoid_RTR/README.md) | [12-case metrics](results/Sinusoid_RTR/metrics.json) |
-| TDR_OBCA | [Source and settings](planners/TDR_OBCA/README.md) | [12-case metrics](results/TDR_OBCA/metrics.json) |
-| TEB | [Source and settings](planners/TEB/README.md) | [12-case metrics](results/TEB/metrics.json) |
-| TPCKC | [Source and settings](planners/TPCKC/README.md) | [12-case metrics](results/TPCKC/metrics.json) |
-| TriangleArea | [Source and settings](planners/TriangleArea/README.md) | [12-case metrics](results/TriangleArea/metrics.json) |
-| VPF | [Source and settings](planners/VPF/README.md) | [12-case metrics](results/VPF/metrics.json) |
-| WGRRT | [Source and settings](planners/WGRRT/README.md) | [12-case metrics](results/WGRRT/metrics.json) |
+The `cases` folder contains the immutable polygons and endpoint tasks. `data` contains the common Hybrid A* initial paths and longitudinal timing, HJ reachable guidance, neural-network topology and the comparison plan. A generic initializer is supplied where the method needs one; the defining search, steering, rule, lattice or policy mechanisms remain in place. Low-level numerical settings are visible in each module and the common deadline handler.
 
-| FeedbackParking | [Source and settings](planners/FeedbackParking/README.md) | [12-case metrics](results/FeedbackParking/metrics.json) |
+MATLAB Navigation Toolbox and Optimization Toolbox are used by the relevant modules. HJBA uses a process pool prepared before online timing. Native geometric modules are built from the included C++ source using the module's `Build...` function and a configured MATLAB compiler, or the documented optional Zig argument. AMPL/Ipopt is configured with `setpref('CommonParking','AmplDirectory','path/to/runtime')`; solver executables and licenses are supplied by the user. HOPE uses the authors' pretrained CPU PyTorch model. Source and third-party license notices accompany the included components.
 
-## Load and verify results
+Run `BuildNativeModules` once after configuring `mex -setup C++`, then `WarmupFiveSecond('data/benchmark_plan.json')` before measuring a batch. `RunTests` exercises the equation/geometry and budget contracts. The complete comparison can be run with `RunFiveSecondTrials('data/benchmark_plan.json','my-results','plan')`, followed by the separate HOPE entry/import and `RunFiveSecondTrials('data/benchmark_plan.json','my-results','evaluate')`. Runtime compilers, solver executables, checkpoints and temporary files remain outside this source distribution.
 
-```matlab
-[result,metrics,status] = LoadPublishedResult('HA_CG',1);
-addpath('tests');
-AuditPublishedResults;
-```
+## Results and evidence
 
-There are 324 stored calls, including a new, separately documented 12-case FeedbackParking run. The loader handles ordinary MAT files and lossless chunked artifacts with byte-count/SHA-256 verification. The original 26 implementations' recorded trajectories, samples, statuses and metrics remain unchanged. Detailed outcomes, failure codes, tolerance sensitivity and metric definitions are linked above. Runtime includes initialization and planning but excludes evaluation and one-time compilation. One run per task and differing implementation budgets preclude statistical success-rate or controlled latency claims.
+- [Protocol](docs/protocol.json) and [environment](docs/environment.json).
+- [Algorithm contracts](docs/algorithm_contracts.csv) link each implementation to its mechanism and publication identity.
+- [All prescribed outcomes](docs/trial_outcomes.csv), [case results](docs/case_outcomes.csv) and [quality distributions](docs/trial_summary.json).
+- [Within-case quality statistics](docs/case_quality.json) report means, medians, extrema and sample variances across the prescribed repetitions, conditional on joint passes.
+- [Equation and geometry checks](docs/equation_geometry_tests.json).
 
-The sinusoidal steering method uses a separately documented geometric-search adapter. Its required geometric helpers are stored locally within that implementation; their attribution remains intact.
+The `results` folder supplies each method's first prescribed call for every case, including failures. Use `LoadPublishedResult(planner,caseId)` to inspect a saved output; use `RunPlanner` to generate a fresh one. The complete repeated-call outcomes and seeds are in `docs`. `python scripts/verify_release.py` checks the current source, result files and complete-run statistics.
 
-## Evaluation scope
-
-The evaluation uses ideal bicycle-model tracking, independent numerical integration, rectangular-body collision checks at 1 ms, and a 1 cm-per-axis/1 degree terminal tolerance. Zero measured collision frames is a sampled result. Sensor uncertainty, tire dynamics, dynamic-agent interaction and embedded timing require additional experiments. The benchmark reports duration and the components of its conventional smoothness index separately.
-
-The benchmark and evidence tables can be extended with additional cases, algorithms and execution models while retaining explicit protocol versions. See `LICENSE` and per-directory third-party notices.
-
-## Additional mechanism and reconstruction evidence
-
-[GuidanceRules](planners/GuidanceRules/README.md) is a domain-restricted knowledge-based mechanism example, with native tests but no common 12-case evaluation coverage. The [fuzzy-parking audit](planners/FuzzyParking/README.md) records recoverable rules and missing numerical specifications; it is not an executable benchmark planner. FeedbackParking extends the evaluated set to four families, with all eight geometry-domain rejections and all unsuccessful execution outcomes retained.
+Deterministic planners have one call per case. Stochastic planners have thirty seeded calls per case. Quality distributions condition on joint passes; unsuccessful calls stay in the success denominator. Runtime is retained in the raw records for the deadline check. The manuscript compares solution quality and success under the fixed budget. These results concern the frozen cases, common vehicle, implemented generators and stated protocol.

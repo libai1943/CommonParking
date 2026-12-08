@@ -15,6 +15,7 @@ defaults=struct('xyResolution',0.2,'thetaResolution',pi/36,'step',0.5, ...
     'returnPartial',false,'steeringChangePenalty',0,'nonholonomicHeuristic',true);
 keys=fieldnames(defaults);
 for j=1:numel(keys), if ~isfield(opt,keys{j}),opt.(keys{j})=defaults.(keys{j});end,end
+opt=cp.ApplyBudget(opt);
 v=c.vehicle; t=c.task; start=[t.x0 t.y0 t.theta0]; goal=[t.xf t.yf t.thetaf];
 assert(free([start;goal]),'Start or goal is blocked.');
 rs=reedsSheppConnection('MinTurningRadius',v.turning_radius_min,'ReverseCost',1);
@@ -31,7 +32,7 @@ cap=600000; Q=zeros(cap,3); G=inf(cap,1); parent=zeros(cap,1); prim=zeros(cap,2)
 Q(1,:)=start; G(1)=0; count=1; expanded=0; open=1; priority=0;
 finish=0; tail=zeros(0,2); clock=tic;bestPartial=1;bestRemaining=inf;
 if opt.returnPartial,remaining=distance(start);bestRemaining=remaining(1);end
-while ~isempty(open) && expanded<opt.maxExpanded && toc(clock)<opt.maxSeconds
+while ~isempty(open) && expanded<opt.maxExpanded && toc(clock)<opt.maxSeconds && ~cp.Budget('expired')
     [~,pos]=min(priority); cur=open(pos);open(pos)=[];priority(pos)=[];
     q0=Q(cur,:); key=index(q0,max(dir(cur),-1));
     if best(key)>0 && G(cur)>best(key)+1e-9,continue;end

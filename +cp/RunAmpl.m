@@ -1,6 +1,7 @@
 function [exitCode,log] = RunAmpl(runtime,folder,script,maxWallSeconds)
 % Bound a Windows AMPL process tree, including time in a single factorization.
 % Threads are fixed for reproducible resource use; no global MATLAB env change.
+maxWallSeconds=min(maxWallSeconds,max(.001,cp.Budget('remaining')-.05));
 assert(ispc,'This process wrapper currently requires Windows .NET.');
 info=System.Diagnostics.ProcessStartInfo();info.FileName=runtime.ampl;
 info.Arguments=['"',script,'"'];info.WorkingDirectory=folder;

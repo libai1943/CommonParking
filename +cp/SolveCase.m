@@ -2,6 +2,16 @@ function result = SolveCase(name,c)
 % Dispatch only released methods. Native exceptions become explicit failures.
 name = upper(string(name));
 switch name
+    case "REEDSSHEPPBASELINE"
+        canonical='ReedsSheppBaseline';planner=@cp.ReedsSheppBaseline;kind='path';
+    case "FEEDBACKPARKING"
+        canonical = 'FeedbackParking'; planner = @feedbackparking.ExportPlan;kind='path';
+    case "GUIDANCERULES"
+        canonical='GuidanceRules';planner=@guidance.Plan;kind='path';
+    case "RRTSTARCONNECT"
+        canonical = 'RRTStarConnect'; planner = @cp.RRTStarConnect;kind='path';
+    case "NEURALFIELDPARKING"
+        canonical = 'NeuralFieldParking'; planner = @cp.NeuralFieldParking;kind='path';
     case {"HA_CG","HA+CG"}
         canonical = 'HA_CG'; planner = @hacg.Plan;kind='path';
     case "LIOM"
@@ -28,6 +38,8 @@ switch name
         canonical = 'VPF'; planner = @vpf.Plan;kind='trajectory';
     case "RITP"
         canonical = 'RITP'; planner = @ritp.Plan;kind='trajectory';
+    case "DPGRID"
+        canonical = 'DPGrid'; planner = @dpgrid.Plan;kind='path';
     case "BL_DIJKSTRA"
         canonical = 'BL_Dijkstra'; planner = @bldijkstra.Plan;kind='path';
     case "TPCKC"
@@ -54,8 +66,6 @@ switch name
         canonical = 'PointPotentialOCP'; planner = @ppocp.Plan;kind='trajectory';
     case "INDIRECTOCP"
         canonical = 'IndirectOCP'; planner = @indpark.Plan;kind='trajectory';
-    case "FEEDBACKPARKING"
-        canonical = 'FeedbackParking'; planner = @feedbackparking.ExportPlan;kind='path';
     otherwise
         error('CommonParking:UnknownPlanner','Unknown released planner: %s',name);
 end
@@ -65,6 +75,9 @@ try
 catch problem
     result.status.message = problem.message;
     result.status.code = 'planner_exception';
+    if strcmp(problem.identifier,'CommonParking:BudgetExceeded')
+        result.status.code='planning_budget_exhausted';
+    end
     result.diagnostics.exception = getReport(problem,'extended','hyperlinks','off');
 end
 end

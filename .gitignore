@@ -1,11 +1,7 @@
-# Runtime artifacts belong outside the source tree.
-*.asv
-*.mex*
-*.exe
-*.dll
-*.lic
-runtime/
-cache/
-private-config/
-slprj/
+__pycache__/
+*.pyc
+*.mexw64
+*.mexa64
+*.mexmaci64
 *.log
+*.tmp
