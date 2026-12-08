@@ -1,4 +1,5 @@
 function check=Check(c,p,u,h,lambda,mu,polygons,o)
+cp.Budget('check');
 N=size(u,1)-1;v=c.vehicle;angle=atan2(sin(diff(p(:,3))),cos(diff(p(:,3))));
 dynamic=[diff(p(:,1))/h-.5*(u(1:end-1,1).*cos(p(1:end-1,3))+u(2:end,1).*cos(p(2:end,3))); ...
  diff(p(:,2))/h-.5*(u(1:end-1,1).*sin(p(1:end-1,3))+u(2:end,1).*sin(p(2:end,3)));angle/h-.5*(u(1:end-1,1).*tan(u(1:end-1,2))+u(2:end,1).*tan(u(2:end,2)))/v.lw];

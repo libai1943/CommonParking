@@ -1,4 +1,5 @@
 function [pattern,colors]=Pattern(n,R)
+cp.Budget('check');
 M=n-1;nv=5*(n-2)+M;nr=6*M+2*n+(n+M)*R;rows=[];cols=[];
 for k=1:M
  add(k,[],k);

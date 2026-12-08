@@ -1,5 +1,6 @@
 function b=Resize(b,o)
 % One temporal mesh-adjustment sweep; total time and boundary poses preserved.
+cp.Budget('check');
 k=1;
 while k<=numel(b.dt)
  n=size(b.pose,1);

@@ -1,5 +1,6 @@
 function [graph,report]=Search(W,c,o,connection)
 % Algorithm 5: retain the accumulated start graph, reset only the next goal tree.
+cp.Budget('check');
 clock=tic;graph=struct('q',W(1,:),'from',zeros(0,1),'to',zeros(0,1),'cost',zeros(0,1), ...
  'primitives',{{}},'start',1,'goal',1);members=1;stages=cell(size(W,1)-1,1);
 polygons=parking.PolygonData(c);points=[W(:,1:2);vertcat(polygons.vertices{:})];lower=min(points)-o.padding;upper=max(points)+o.padding;

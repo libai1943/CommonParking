@@ -1,5 +1,6 @@
 function [trajectory,solver,native]=Solve(c,initial,o)
 % Triangle21's lifted corner variables, Euler equations and area inequalities.
+cp.Budget('check');
 runtime=cp.AmplRuntime();folder=cp.RuntimeDirectory();root=fileparts(fileparts(mfilename('fullpath')));copyfile(fullfile(root,'model.mod'),folder);
 v=c.vehicle;N=o.nodes;polygons=parking.PolygonData(c);M=polygons.count;
 p=polygons.vertices;counts=cellfun(@(q)size(q,1),p);last=cumsum(counts);first=last-counts+1;vertices=vertcat(p{:});V=size(vertices,1);following=(2:V+1)';following(last)=first;

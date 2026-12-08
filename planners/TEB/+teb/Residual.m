@@ -1,4 +1,5 @@
 function [r,parts]=Residual(z,b,env,o)
+cp.Budget('check');
 [p,dt]=teb.Unpack(z,b);v=env.vehicle;
 f=[p(:,4).*cos(p(:,3)),p(:,4).*sin(p(:,3)),p(:,4).*tan(p(:,5))/v.lw];
 dynamic=diff(p(:,1:3))-.5*dt.*(f(1:end-1,:)+f(2:end,:));

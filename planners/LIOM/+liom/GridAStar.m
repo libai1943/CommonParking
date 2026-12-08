@@ -1,5 +1,6 @@
 function [path,info] = GridAStar(c,start,goal,ds)
 % Eight-connected, obstacle-aware 2-D A* for the paper's failed-HA extension.
+cp.Budget('check');
 allxy=[start;goal];for j=1:c.obstacle.num_obs,o=c.obstacle.obs{j};allxy=[allxy;o.x' o.y'];end %#ok<AGROW>
 lower=min(allxy)-6;upper=max(allxy)+6;dims=ceil((upper-lower)/ds)+1;
 [X,Y]=ndgrid(lower(1)+(0:dims(1)-1)*ds,lower(2)+(0:dims(2)-1)*ds);

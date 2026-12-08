@@ -1,5 +1,6 @@
 function index=Index(phases)
 % Each row is a monotone-motion half-period; sinusoid zero-speed cusps are exact.
+cp.Budget('check');
 segments=zeros(0,7);tables={};s=0;
 for j=1:numel(phases)
  p=phases(j);if p.n==0,cuts=[0 1];else,cuts=[0 pi 2*pi];end

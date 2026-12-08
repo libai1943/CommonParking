@@ -1,5 +1,6 @@
 function initial=ManeuverSeed(delta,lateral,vehicle,options)
 % Smooth local-frame initialization, not a Hybrid A* or geometric route.
+cp.Budget('check');
 N=options.primitiveIntervals;phase=linspace(0,1,N+1)';
 if lateral==0
     length=max(4,2*abs(delta)/vehicle.kappa_max+2);amplitude=2*delta*vehicle.lw/length;

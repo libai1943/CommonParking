@@ -1,6 +1,7 @@
 function check = CheckCandidate(c,q,boxes,discs,options)
 % Verify an inexact inner iterate before using it in the next outer problem.
 % Large nonlinear residuals are allowed for continuation, never for success.
+cp.Budget('check');
 check=struct('valid',false,'infeasibility',inf,'bound_violation',inf, ...
     'endpoint_error',inf,'message','Missing or invalid candidate.');
 N=options.nodes;D=discs.count;

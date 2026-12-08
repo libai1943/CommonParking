@@ -1,4 +1,5 @@
 function [q,speed,first,second,third]=Evaluate(piece,t)
+cp.Budget('check');
 t=t(:);v=piece.v;
 [A,A1,A2,A3]=lamiraux.Canonical(piece.a,v*t,v);
 if strcmp(piece.type,'canonical'),p=A;first=A1;second=A2;third=A3;

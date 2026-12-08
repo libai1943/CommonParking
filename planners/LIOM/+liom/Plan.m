@@ -1,4 +1,5 @@
 function result = Plan(c)
+cp.Budget('check');
 options=liom.Config();result=cp.EmptyResult('LIOM',c.id,'trajectory');
 partition=options.discPartitions;assert(isequal(partition,[3 1]));
 discs=cp.CoveringDiscs(c.vehicle,3,1);polygons=parking.PolygonData(c);

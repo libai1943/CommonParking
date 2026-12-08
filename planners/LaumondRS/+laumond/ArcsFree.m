@@ -1,6 +1,7 @@
 function free=ArcsFree(q,primitives,c)
 % Section III-B2: analytic vertex-arc/edge contacts, also with roles reversed.
 % Straight segments use the exact swept convex polygon. No pose sampling.
+cp.Budget('check');
 free=false;polygons=parking.PolygonData(c);
 if ~parking.FootprintClearance(q,c,0),return;end
 for primitive=1:size(primitives,1)

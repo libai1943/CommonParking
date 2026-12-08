@@ -1,6 +1,7 @@
 function initial=StoppedSteeringSeed(c,raw,N)
 % A feasible continuous seed follows the same arcs, stopping for every
 % curvature change so bounded steering rate does not require path deviation.
+cp.Budget('check');
 v=c.vehicle;p=raw.primitives(abs(raw.primitives(:,1))>1e-10,:);merged=zeros(0,2);
 for j=1:size(p,1)
  if ~isempty(merged)&&sign(merged(end,1))==sign(p(j,1))&&abs(merged(end,2)-p(j,2))<1e-10

@@ -1,4 +1,5 @@
 function [phases,info]=Subdivide(path,v,polygons,body,o)
+cp.Budget('check');
 radius=hypot(max(body(1:2)),body(3));delta=diff(path);step=vecnorm(delta(:,1:2),2,2)+radius*abs(delta(:,3));path=path([true;step>1e-11],:);delta=diff(path);s=[0;cumsum(vecnorm(delta(:,1:2),2,2)+radius*abs(delta(:,3)))];
 clock=tic;calls=0;deepest=0;accepted=0;success=true;
 try,phases=split(0,s(end),0);catch problem

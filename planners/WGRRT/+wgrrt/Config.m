@@ -5,4 +5,5 @@ o.neighborRadius=6;o.maximumRSPaths=3;o.addedNodesPerStage=100;o.stageSampleLimi
 o.kinematicSeconds=180;o.gaussianWeights=[1 1 .25];o.meanFraction=.5;o.headingMetricScale=1;
 o.shortcutSeconds=30;o.shortcutIterations=1500;o.shortcutFailures=150;o.improvementTolerance=1e-5;
 o.seedBase=2017133;o.outputSpacing=.05;
+o=cp.ApplyBudget(o);
 end

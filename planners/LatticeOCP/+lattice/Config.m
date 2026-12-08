@@ -10,4 +10,5 @@ options.maxLength=200;options.maxIterations=2000;options.maxCpuSeconds=240;
 options.barrierStrategy='monotone';
 options.tolerance=1e-9;options.searchSeconds=180;options.searchExpanded=500000;
 options.clearance=.01;options.collisionSpacing=.05;options.searchPadding=10;
+options=cp.ApplyBudget(options);
 end

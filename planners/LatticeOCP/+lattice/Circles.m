@@ -1,5 +1,6 @@
 function [body,obstacles]=Circles(c)
 % Paper's three-circle car cover. Each obstacle rectangle is also covered.
+cp.Budget('check');
 discs=cp.CoveringDiscs(c.vehicle,3,1);body=[discs.offsets,repmat(discs.radius,3,1)];
 polygons=parking.PolygonData(c);obstacles=zeros(0,3);
 for m=1:polygons.count

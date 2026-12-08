@@ -1,5 +1,6 @@
 function [q,s]=Eval(p,t)
 % Pose/steering and unsigned physical mileage at a sinusoid parameter value.
+cp.Budget('check');
 t=t(:);
 if p.n==0
  x=p.xy(1)+p.a*t;y=p.xy(2)+p.increments(1)*t;alpha=repmat(p.alpha,size(t));phi=zeros(size(t));s=p.length*t;

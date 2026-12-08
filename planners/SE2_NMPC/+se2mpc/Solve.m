@@ -1,4 +1,5 @@
 function [q,solver,details]=Solve(c,initial,polygons,o)
+cp.Budget('check');
 runtime=cp.AmplRuntime();folder=cp.RuntimeDirectory();root=fileparts(fileparts(mfilename('fullpath')));
 copyfile(fullfile(root,'model.mod'),fullfile(folder,'model.mod'));N=o.intervals;M=polygons.count;
 poses=[initial.x,initial.y,unwrap(initial.theta)];mid=(poses(1:end-1,:)+poses(2:end,:))/2;

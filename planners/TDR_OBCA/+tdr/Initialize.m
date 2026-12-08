@@ -1,4 +1,5 @@
 function [q,info] = Initialize(c,primitives,o)
+cp.Budget('check');
 gear=sign(primitives(:,1));cuts=[1;find(diff(gear)~=0)+1;size(primitives,1)+1];
 ends=[0;cumsum(abs(primitives(:,1)))];profiles=cell(numel(cuts)-1,1);checks=profiles;times=0;
 for j=1:numel(profiles)

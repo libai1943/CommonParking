@@ -1,5 +1,6 @@
 function [minimumSpeed,maximumSpeed,maximumCurvature]=DerivativeBounds(piece,left,right)
 % Outward-padded interval enclosures of P' and P'' on each parameter interval.
+cp.Budget('check');
 left=left(:);right=right(:);middle=(left+right)/2;half=(right-left)/2;v=piece.v;
 if strcmp(piece.type,'canonical')
  minimumSpeed=repmat(abs(v),size(left));maximumSpeed=minimumSpeed;maximumCurvature=repmat(abs(piece.a(4)),size(left));return;

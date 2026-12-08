@@ -1,4 +1,5 @@
 function edges=EdgeMatrix(library)
+cp.Budget('check');
 edges=zeros(numel(library.primitives),5);
 for j=1:size(edges,1)
     p=library.primitives{j};edges(j,:)=[p.from p.to p.delta/library.options.grid p.cost];

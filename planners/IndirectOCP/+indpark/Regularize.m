@@ -1,5 +1,6 @@
 function [z,ctx,records,success]=Regularize(z,ctx)
 % Adapt the logarithmic barrier continuation step without changing its target.
+cp.Budget('check');
 ctx.mode='obstacle';target=ctx.options.barriers(end);mu=ctx.mu;step=log(1/.7);records={};success=false;started=tic;
 for attempt=1:120
  trial=max(target,mu*exp(-step));ctx.mu=trial;[candidate,info]=indpark.Solve(z,ctx);info.barrier=trial;records{end+1}=info;

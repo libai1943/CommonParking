@@ -1,4 +1,5 @@
 function [r,J]=Residual(z,ctx)
+cp.Budget('check');
 N=ctx.options.nodes;h=1/(N-1);Y=reshape(z(1:end-1),10,N);T=exp(z(end));mid=(Y(:,1:end-1)+Y(:,2:end))/2;
 [f,D,H,HG]=indpark.Kernel(mid,ctx,ctx.reference);dyn=diff(Y,1,2)-h*T*f;
 b=[Y(1:4,1)-ctx.start;Y(1:4,end)-ctx.goal;Y(10,1);Y(10,end)];r=[dyn(:);b;ctx.options.timeWeight+mean(H)];

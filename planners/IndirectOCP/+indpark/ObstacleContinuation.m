@@ -1,5 +1,6 @@
 function [z,ctx,records,success]=ObstacleContinuation(z,ctx)
 % Continue the running cost from the solved tracking OCP to Eq. (11).
+cp.Budget('check');
 ctx.mode='blend';beta=0;step=.02;records={};started=tic;success=false;
 for attempt=1:120
  trial=min(1,beta+step);ctx.blend=trial;[candidate,info]=indpark.Solve(z,ctx);info.blend=trial;records{end+1}=info;

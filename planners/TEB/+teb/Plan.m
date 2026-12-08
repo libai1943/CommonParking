@@ -1,7 +1,8 @@
 function result=Plan(c)
+cp.Budget('check');
 o=teb.Config();o.vehicle=c.vehicle;env=teb.Prepare(c);result=cp.EmptyResult('TEB',c.id,'trajectory');
-state=rng;previous=maxNumCompThreads(1);cleanupRng=onCleanup(@()rng(state));cleanupThreads=onCleanup(@()maxNumCompThreads(previous));rng(o.seedBase+c.id); %#ok<NASGU>
-raw=parking.SearchHybridAStar(c,o.search);result.diagnostics=struct('options',o,'search',raw,'cycles',{{}});
+state=rng;previous=maxNumCompThreads(1);cleanupRng=onCleanup(@()rng(state));cleanupThreads=onCleanup(@()maxNumCompThreads(previous));rng(cp.TrialSeed(o.seedBase+c.id)); %#ok<NASGU>
+raw=cp.InitialSearch(c,o.search);result.diagnostics=struct('options',o,'search',raw,'cycles',{{}});
 candidates=struct('pose',{},'dt',{},'cost',{},'signature',{},'origin',{},'solver',{});
 if raw.success
  p=cp.PathFromArcs([c.task.x0 c.task.y0 c.task.theta0],raw.primitives,c.vehicle,o.spacing);
@@ -9,12 +10,14 @@ if raw.success
 end
 timer=tic;
 for cycle=1:o.planningCycles
+ if cp.Budget('remaining')<.6,break;end
  candidates=teb.Maintain(candidates,c,env,o);[candidates,exploration]=teb.Explore(candidates,c,env,o);
  entry=struct('exploration',exploration,'stages',{{}});keep=true(size(candidates));
  for k=1:numel(candidates)
+  if cp.Budget('remaining')<.6,break;end
   b=candidates(k);
   for resize=1:o.resizeCalls
-   if toc(timer)>o.maxSeconds,result.status.code='optimization_time_limit';result.diagnostics.candidates=candidates;return;end
+   if toc(timer)>o.maxSeconds||cp.Budget('remaining')<.6,break;end
    b=teb.Resize(b,o);[b,info]=teb.Optimize(b,env,o);entry.stages{k,resize}=info;
    if ~info.success,keep(k)=false;break;end
   end

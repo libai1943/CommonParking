@@ -1,5 +1,6 @@
 function result=Plan(c)
-ccp.EnsureNative();v=c.vehicle;o=sinsteer.Config(v);prior=rng;rng(o.seed+c.id);restore=onCleanup(@()rng(prior)); %#ok<NASGU>
+cp.Budget('check');
+ccp.EnsureNative();v=c.vehicle;o=sinsteer.Config(v);prior=rng;rng(cp.TrialSeed(o.seed+c.id));restore=onCleanup(@()rng(prior)); %#ok<NASGU>
 result=cp.EmptyResult('Sinusoid_RTR',c.id,'path');body=[v.lw+v.lf,v.lr,v.lb/2];ob=parking.PolygonData(c);t=c.task;start=[t.x0,t.y0,t.theta0];goal=[t.xf,t.yf,t.thetaf];
 [geometric,globalInfo]=rtr.Global(start,goal,ob.vertices,body,o);result.diagnostics=struct('options',o,'geometric_path',geometric,'global_search',globalInfo);result.solver=struct('success',false);
 if ~globalInfo.success,result.status.code='global_search_failed';result.status.message='The disclosed RTR adapter did not connect its geometric trees.';return;end

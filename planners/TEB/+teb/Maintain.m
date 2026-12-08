@@ -1,4 +1,5 @@
 function candidates=Maintain(candidates,c,env,o)
+cp.Budget('check');
 if isempty(candidates),return;end
 % Retain the lowest-cost representative if every candidate contains a detour.
 [~,order]=sort([candidates.cost]);candidates=candidates(order);keep=false(size(candidates));signatures=[];

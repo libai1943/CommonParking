@@ -1,6 +1,7 @@
 function result=Plan(c)
+cp.Budget('check');
 o=triangle.Config();result=cp.EmptyResult('TriangleArea',c.id,'trajectory');
-raw=parking.SearchHybridAStar(c,o.search);result.solver.search_success=raw.success;
+raw=cp.InitialSearch(c,o.search);result.solver.search_success=raw.success;
 result.diagnostics=struct('search',raw,'options',o);
 if ~raw.success,result.status.code='search_failed';result.status.message='Initialization search failed.';return;end
 initial=triangle.StoppedSteeringSeed(c,raw,o.nodes);

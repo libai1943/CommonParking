@@ -1,6 +1,7 @@
 function result=Plan(c)
+cp.Budget('check');
 o=tpckc.Config();result=cp.EmptyResult('TPCKC',c.id,'trajectory');previous=maxNumCompThreads(1);restore=onCleanup(@()maxNumCompThreads(previous)); %#ok<NASGU>
-raw=parking.SearchHybridAStar(c,o.search);result.diagnostics=struct('options',o,'search',raw);
+raw=cp.InitialSearch(c,o.search);result.diagnostics=struct('options',o,'search',raw);
 if ~raw.success,result.status.code='initialization_failed';result.status.message='Hybrid A* did not connect the task.';return;end
 t=c.task;path=cp.PathFromArcs([t.x0 t.y0 t.theta0],raw.primitives,c.vehicle,.05);[initial,details]=tpckc.Initialize(path,c,o);
 goalHeading=t.thetaf+2*pi*round((initial.theta(end)-t.thetaf)/(2*pi));keys=zeros(0,4);seeds=cell(0,1);certificates=cell(0,1);history={};

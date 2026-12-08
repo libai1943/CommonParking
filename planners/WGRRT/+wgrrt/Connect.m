@@ -1,5 +1,6 @@
 function [primitives,ok,tested]=Connect(connection,a,b,c,o)
 % Footnote 1 explicitly makes imax=1 the shortest RS path.
+cp.Budget('check');
 [paths,costs]=connect(connection,a,b,'PathSegments','all');[~,order]=sort(costs(:));
 primitives=zeros(0,2);ok=false;tested=0;
 for j=1:min(o.maximumRSPaths,numel(order))

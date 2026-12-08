@@ -1,4 +1,5 @@
 function [q,solver,native]=Solve(c,reference,keys,seeds,radius,o,goalHeading)
+cp.Budget('check');
 runtime=cp.AmplRuntime();folder=cp.RuntimeDirectory();root=fileparts(fileparts(mfilename('fullpath')));copyfile(fullfile(root,'model.mod'),fullfile(folder,'model.mod'));
 v=c.vehicle;N=numel(reference.x)-1;M=size(keys,1);polys=parking.PolygonData(c);body=[v.lw+v.lf,v.lb/2;v.lw+v.lf,-v.lb/2;-v.lr,-v.lb/2;-v.lr,v.lb/2];G=[1 0;0 1;-1 0;0 -1];g=[v.lw+v.lf;v.lb/2;v.lr;v.lb/2];
 f=fopen(fullfile(folder,'data.dat'),'w');close=onCleanup(@()fclose(f));

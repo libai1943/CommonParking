@@ -1,6 +1,7 @@
 function [value,gradient]=Potential(q,points,v)
 % Boundary-continuous point potential: minimum normalized penetration.
 % Coordinates are reflected into their quadrant; side lengths are positive.
+cp.Budget('check');
 n=size(q,2);value=zeros(1,n);gradient=zeros(3,n);ct=cos(q(3,:));st=sin(q(3,:));
 for k=1:size(points,1)
  dx=points(k,1)-q(1,:);dy=points(k,2)-q(2,:);x=ct.*dx+st.*dy;y=-st.*dx+ct.*dy;

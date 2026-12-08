@@ -1,4 +1,5 @@
 function points=Points(c,target)
+cp.Budget('check');
 polys=parking.PolygonData(c);total=0;
 for k=1:polys.count,q=polys.vertices{k};total=total+sum(vecnorm(q([2:end 1],:)-q,2,2));end
 points=zeros(0,2);

@@ -1,6 +1,7 @@
 function result=Plan(c)
+cp.Budget('check');
 o=vpf.Config();result=cp.EmptyResult('VPF',c.id,'trajectory');previous=maxNumCompThreads(1);restore=onCleanup(@()maxNumCompThreads(previous)); %#ok<NASGU>
-result.diagnostics=struct('options',o);raw=parking.SearchHybridAStar(c,o.search);result.diagnostics.search=raw;
+result.diagnostics=struct('options',o);raw=cp.InitialSearch(c,o.search);result.diagnostics.search=raw;
 if ~raw.success,result.status.code='initialization_failed';result.status.message='The paper Hybrid A* initialization did not find a path.';return;end
 t=c.task;seed=cp.EmptyResult('VPF_seed',c.id,'path');seed.path=cp.PathFromArcs([t.x0 t.y0 t.theta0],raw.primitives,c.vehicle,.05);
 ref=cpe.MakeReference(seed,c);initial=cpe.ReferenceAt(ref,linspace(0,ref.tf,o.intervals+1)',c.vehicle);

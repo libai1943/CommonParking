@@ -2,6 +2,7 @@ function [lambda,certificate]=PointDual(query,A,b,vertices)
 % Exact solution of the pose-fixed point/polytope SOCP in equation (22).
 % Project onto polygon edges, then express the supporting unit normal as a
 % nonnegative combination of the active normalized half-space normals.
+cp.Budget('check');
 lambda=zeros(size(A,1),1);query=query(:);distance=0;closest=query;
 if ~all(A*query<=b)
  distance=inf;

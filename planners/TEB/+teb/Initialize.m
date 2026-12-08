@@ -1,4 +1,5 @@
 function b=Initialize(pose,o,origin)
+cp.Budget('check');
 pose(:,3)=unwrap(pose(:,3));d=diff(pose(:,1:2));a=diff(pose(:,3));
 g=sign(sum(d.*[cos(pose(1:end-1,3)),sin(pose(1:end-1,3))],2));g(g==0)=1;
 L=vecnorm(d,2,2);arc=L;turn=abs(a)>1e-8;arc(turn)=L(turn).*abs(a(turn)./(2*sin(a(turn)/2)));

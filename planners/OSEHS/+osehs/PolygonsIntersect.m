@@ -1,5 +1,6 @@
 function hit=PolygonsIntersect(a,b)
 % Separating-axis test for two convex polygons; contact counts as collision.
+cp.Budget('check');
 hit=true;
 for polygon={a,b}
  p=polygon{1};edge=p([2:end 1],:)-p;axis=[-edge(:,2),edge(:,1)];

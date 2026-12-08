@@ -1,6 +1,7 @@
 function free=GeometricEdgeFree(a,b,c,options)
 % Conservative continuous check of linear SE(2) interpolation. The SAT gap is
 % a distance lower bound; a body-point displacement bound certifies intervals.
+cp.Budget('check');
 delta=b-a;delta(3)=atan2(sin(delta(3)),cos(delta(3)));b=a+delta;
 radius=hypot(max(c.vehicle.lr,c.vehicle.lw+c.vehicle.lf),c.vehicle.lb/2);
 motion=norm(delta(1:2))+radius*abs(delta(3));free=false;

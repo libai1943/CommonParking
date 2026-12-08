@@ -1,4 +1,5 @@
 function check=Check(q,lambda,keys,c,reference,radius,o,goalHeading)
+cp.Budget('check');
 v=c.vehicle;n=numel(q.x);h=q.t(end)/(n-1);a=q.a(1:end-1);w=q.omega(1:end-1);
 model=[diff(q.x)-h*q.v(2:end).*cos(q.theta(2:end)),diff(q.y)-h*q.v(2:end).*sin(q.theta(2:end)), ...
  diff(q.theta)-h*q.v(2:end).*tan(q.phi(2:end))/v.lw,diff(q.v)-h*a,diff(q.phi)-h*w];

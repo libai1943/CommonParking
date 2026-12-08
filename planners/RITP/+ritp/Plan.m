@@ -1,11 +1,12 @@
 function result=Plan(c)
+cp.Budget('check');
 o=ritp.Config();result=cp.EmptyResult('RITP',c.id,'trajectory');
 previous=maxNumCompThreads(1);restore=onCleanup(@()maxNumCompThreads(previous)); %#ok<NASGU>
 result.diagnostics=struct('options',o);seedCase=c;
 seedCase.vehicle.kappa_max=o.searchCurvatureFraction*c.vehicle.kappa_max;
 seedCase.vehicle.turning_radius_min=1/seedCase.vehicle.kappa_max;
 seedCase.vehicle.phimax=atan(seedCase.vehicle.kappa_max*c.vehicle.lw);
-raw=parking.SearchHybridAStar(seedCase,o.search);result.diagnostics.search=raw;
+raw=cp.InitialSearch(seedCase,o.search);result.diagnostics.search=raw;
 if ~raw.success,result.status.code='initialization_failed';result.status.message='Hybrid A* did not find the reference path.';return;end
 t=c.task;p=cp.PathFromArcs([t.x0 t.y0 t.theta0],raw.primitives,c.vehicle,o.referenceSpacing);
 result.diagnostics.initial_path=p;cuts=p.cusp_indices;count=numel(cuts)-1;phases=cell(count,1);q=[];

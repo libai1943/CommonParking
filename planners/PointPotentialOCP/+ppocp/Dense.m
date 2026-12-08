@@ -1,5 +1,6 @@
 function [q,derivative,interval]=Dense(z,vehicle,times)
 % Cubic Hermite physical poses and piecewise-linear speed/steering.
+cp.Budget('check');
 N=(numel(z)-1)/5;states=reshape(z(1:end-1),5,N);T=z(end);knots=linspace(0,T,N);h=T/(N-1);times=times(:)';
 interval=discretize(times,knots);assert(all(isfinite(interval)),'Dense query lies outside the native time horizon.');s=min(1,max(0,(times-knots(interval))/h));
 f=ppocp.Model(states,vehicle.lw);a=states(:,interval);b=states(:,interval+1);fa=f(:,interval);fb=f(:,interval+1);

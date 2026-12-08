@@ -1,4 +1,5 @@
 function [z,info]=Solve(z,ctx)
+cp.Budget('check');
 started=tic;o=ctx.options;trace=[];success=false;reason='iteration_limit';N=o.nodes;
 scale=repmat([1;1;1;1;1;10;10;10;10;10],N,1);scale=[scale;1];
 for iteration=1:o.maxIterations

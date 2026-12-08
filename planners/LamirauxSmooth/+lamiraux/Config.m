@@ -7,4 +7,5 @@ o.curveDepth=18;o.curveClearance=.002;o.minimumParameterSpeed=1e-8;
 o.cuspOffsetMax=12;o.cuspScales=[.125 .25 .5 1 2 4 8];
 o.shortcutSeconds=60;o.shortcutIterations=10000;o.shortcutFailures=1000;o.improvementTolerance=1e-5;
 o.outputSpacing=.02;o.seedBase=101000;
+o=cp.ApplyBudget(o);
 end

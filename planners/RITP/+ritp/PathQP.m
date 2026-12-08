@@ -1,4 +1,5 @@
 function [coeff,solver,problem]=PathQP(reference,gear,e,o)
+cp.Budget('check');
 S=[0;cumsum(hypot(diff(reference(:,1)),diff(reference(:,2))))];L=S(end);
 M=max(o.minimumSamples,round(o.samplesPerMetre*L));s=linspace(0,L,M)';
 B=ritp.Basis(S,L,o.degree,0);D=ritp.Basis(s,L,o.degree,1);DD=ritp.Basis(s,L,o.degree,2);

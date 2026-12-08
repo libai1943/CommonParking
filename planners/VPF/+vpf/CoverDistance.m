@@ -1,5 +1,6 @@
 function d=CoverDistance(alpha,velocity,acceleration,kappa,h,vehicle)
 % Equations (11)-(15), algebraically stabilized near zero curvature.
+cp.Budget('check');
 x=[vehicle.lw+vehicle.lf,vehicle.lw+vehicle.lf,vehicle.lr,vehicle.lr];
 y=vehicle.lb/2*[1 -1 -1 1];signs=[1 -1 -1 1];
 turn=(velocity*h+.5*acceleration*h^2).*kappa;

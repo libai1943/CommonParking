@@ -1,4 +1,5 @@
 function g=Geometry(coeff,s,L,gear,wheelbase)
+cp.Budget('check');
 degree=size(coeff,1)-1;p=ritp.Basis(s,L,degree,0)*coeff;
 d=ritp.Basis(s,L,degree,1)*coeff;dd=ritp.Basis(s,L,degree,2)*coeff;
 ddd=ritp.Basis(s,L,degree,3)*coeff;speed=hypot(d(:,1),d(:,2));

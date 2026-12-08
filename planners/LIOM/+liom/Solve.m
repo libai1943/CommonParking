@@ -1,4 +1,5 @@
 function [trajectory,solver] = Solve(c,initial,boxes,discs,options)
+cp.Budget('check');
 runtime=cp.AmplRuntime();folder=cp.RuntimeDirectory();
 root=fileparts(fileparts(mfilename('fullpath')));copyfile(fullfile(root,'model.mod'),fullfile(folder,'model.mod'));
 N=numel(initial.t);v=c.vehicle;f=fopen(fullfile(folder,'data.dat'),'w');closeFile=onCleanup(@()fclose(f));

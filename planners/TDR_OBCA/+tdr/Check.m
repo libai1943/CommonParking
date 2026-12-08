@@ -1,4 +1,5 @@
 function check = Check(c,q,lambda,mu,d,o,goalHeading)
+cp.Budget('check');
 v=c.vehicle;N=numel(q.t);h=q.t(2)-q.t(1);p=parking.PolygonData(c);
 X=[q.x,q.y,q.theta,q.v];U=[q.phi(1:end-1),q.a(1:end-1)];
 F=[q.v(1:end-1).*cos(q.theta(1:end-1)),q.v(1:end-1).*sin(q.theta(1:end-1)), ...

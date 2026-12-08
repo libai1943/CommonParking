@@ -1,5 +1,6 @@
 function result=Plan(c)
 % Complete-model lattice search followed by the paper's fixed-mode OCP.
+cp.Budget('check');
 lattice.EnsureNative();result=cp.EmptyResult('LatticeOCP',c.id,'path');options=lattice.Config(c.vehicle);
 root=fileparts(fileparts(mfilename('fullpath')));folder=getenv('COMMONPARKING_LATTICE_DATA');if isempty(folder),folder=fullfile(root,'assets');end
 stored=load(fullfile(folder,'primitive-library.mat'),'library');library=stored.library;

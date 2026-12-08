@@ -1,4 +1,5 @@
 function [q,solver,native] = Solve(c,initial,lambda,mu,d,o)
+cp.Budget('check');
 runtime=cp.AmplRuntime();folder=cp.RuntimeDirectory();root=fileparts(fileparts(mfilename('fullpath')));
 copyfile(fullfile(root,'model.mod'),fullfile(folder,'model.mod'));
 p=parking.PolygonData(c);N=numel(initial.t);M=p.count;counts=cellfun(@(z)size(z,1),p.A);

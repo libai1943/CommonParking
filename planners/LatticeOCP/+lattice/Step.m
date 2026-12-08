@@ -1,5 +1,6 @@
 function [next,cost]=Step(state,u,h,gear,vehicle,gamma)
 % Exact steering propagation; RK4 of position/heading with prescribed alpha(s).
+cp.Budget('check');
 alpha=state(:,4);omega=state(:,5);middle=alpha+.5*h.*omega+.125*h.^2.*u;
 last=alpha+h.*omega+.5*h.^2.*u;
 k1=gear.*tan(alpha)/vehicle.lw;k2=gear.*tan(middle)/vehicle.lw;k4=gear.*tan(last)/vehicle.lw;theta=state(:,3);

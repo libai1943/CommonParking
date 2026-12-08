@@ -1,5 +1,6 @@
 function value=Signature(xy,env)
 % Equations (20)-(22): minimum-absolute branch with its SIGN retained.
+cp.Budget('check');
 z=complex(xy(:,1),xy(:,2));value=0;
 for j=1:numel(env.markers)
  d=z-env.markers(j);if any(abs(d)<1e-10),value=NaN;return;end

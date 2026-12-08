@@ -6,4 +6,5 @@ o.search=struct('xyResolution',.2,'thetaResolution',pi/36,'step',.5, ...
  'steeringSamples',3,'variableStep',true,'stepScale',.1,'maximumStep',1);
 o.intervals=200;o.clearance=.01;o.speedCost=.01;o.minimumDt=.001;
 o.maxIterations=2000;o.maxCpuSeconds=30;o.feasibilityTolerance=1e-6;o.solverTolerance=1e-8;
+o=cp.ApplyBudget(o);
 end

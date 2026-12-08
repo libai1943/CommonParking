@@ -1,5 +1,6 @@
 function [pp,info]=Search(route,c,o,factor,seconds)
 % Algorithm 2: circle-guided primitives, circle-local continuous clustering.
+cp.Budget('check');
 clock=tic;start=[c.task.x0 c.task.y0 c.task.theta0];goal=[c.task.xf c.task.yf c.task.thetaf];k=c.vehicle.kappa_max;
 rs=reedsSheppConnection('MinTurningRadius',1/k,'ForwardCost',1,'ReverseCost',1);
 polygons=parking.PolygonData(c);points=[route.q(:,1:2);vertcat(polygons.vertices{:})];lower=min(points)-o.padding;upper=max(points)+o.padding;

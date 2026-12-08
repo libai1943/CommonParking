@@ -1,5 +1,6 @@
 function paths=Connector(start,goal,v,o)
 % Murray/Sastry 1990 Example 2: x, then sin(theta), then lateral translation.
+cp.Budget('check');
 paths={};difference=atan2(sin(goal(3)-start(3)),cos(goal(3)-start(3)));rotation=start(3)+difference/2;
 if abs(difference)/2>asin(o.alphaLimit),return;end
 R=[cos(rotation),sin(rotation);-sin(rotation),cos(rotation)];xy=(R*(start(1:2)-goal(1:2))'/v.lw)';alpha=sin(start(3)-rotation);target=sin(goal(3)-rotation);

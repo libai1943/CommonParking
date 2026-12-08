@@ -1,5 +1,6 @@
 function [boxes,info] = Corridors(c,reference,discs,options)
 % Algorithms 1-2; bounded eight-ray seed relocation follows supplied source.
+cp.Budget('check');
 n=numel(reference.x);d=discs.count;o=discs.offsets;
 ct=cos(reference.theta);st=sin(reference.theta);
 x=reference.x+ct*o(:,1)'-st*o(:,2)';y=reference.y+st*o(:,1)'+ct*o(:,2)';

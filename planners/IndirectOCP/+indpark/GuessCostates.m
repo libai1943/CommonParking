@@ -1,6 +1,7 @@
 function z=GuessCostates(z,ctx)
 % Least-squares recovery of the continuous adjoint/stationarity conditions.
 % This is only a numerical initial guess, not a primal trajectory optimizer.
+cp.Budget('check');
 N=ctx.options.nodes;h=1/(N-1);Y=reshape(z(1:end-1),10,N);T=exp(z(end));q=Y(1:5,:);mid=(q(:,1:end-1)+q(:,2:end))/2;
 u=diff(q(4:5,:),1,2)/(h*T);lim=[ctx.vehicle.amax;ctx.vehicle.wmax];u=max(-.9*lim,min(.9*lim,u));
 [bu,gu]=indpark.Barrier(u,lim,ctx.mu);

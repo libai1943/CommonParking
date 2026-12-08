@@ -1,5 +1,6 @@
 function [primitives,info]=ValuePath(graph)
 % Leaf trimming, finite-graph value iteration, then Bellman policy recovery.
+cp.Budget('check');
 n=size(graph.q,1);active=true(n,1);degree=accumarray([graph.from;graph.to],1,[n 1]);
 while true
  leaves=find(active&degree<=1);leaves=setdiff(leaves,[graph.start graph.goal]);if isempty(leaves),break;end

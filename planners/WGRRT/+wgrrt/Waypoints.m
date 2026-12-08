@@ -1,4 +1,5 @@
 function [path,details]=Waypoints(c,o)
+cp.Budget('check');
 [path,details]=wgrrt.GeometricPath(c,o);if ~details.success,return;end
 original=path;accepted=0;
 for attempt=1:o.waypointShortcutTrials

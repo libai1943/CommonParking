@@ -1,4 +1,5 @@
 function [pieces,info]=Subdivide(path,c,o)
+cp.Budget('check');
 clock=tic;radius=hypot(max(c.vehicle.lr,c.vehicle.lw+c.vehicle.lf),c.vehicle.lb/2);
 steps=vecnorm(diff(path(:,1:2)),2,2)+radius*abs(diff(path(:,3)));path=path([true;steps>1e-12],:);
 steps=vecnorm(diff(path(:,1:2)),2,2)+radius*abs(diff(path(:,3)));parameter=[0;cumsum(steps)];calls=0;deepest=0;accepted=0;success=true;

@@ -1,5 +1,6 @@
 function distance=Distance(q,env)
 % Exact Euclidean body/polygon distance outside; negative SAT penetration inside.
+cp.Budget('check');
 n=size(q,1);v=env.vehicle;ct=cos(q(:,3));st=sin(q(:,3));
 lo=[-v.lr,-v.lb/2];hi=[v.lw+v.lf,v.lb/2];mid=(lo+hi)/2;rad=(hi-lo)/2;
 distance=zeros(n,numel(env.polygons));corners=[lo;hi(1) lo(2);hi;lo(1) hi(2)];

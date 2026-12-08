@@ -1,5 +1,6 @@
 function [initial,info] = Initialize(c,options)
-raw=parking.SearchHybridAStar(c,options.search);info=struct('search',raw,'fallback_used',~raw.success);
+cp.Budget('check');
+raw=cp.InitialSearch(c,options.search);info=struct('search',raw,'fallback_used',~raw.success);
 start=[c.task.x0 c.task.y0 c.task.theta0];
 if raw.success
     p=cp.PathFromArcs(start,raw.primitives,c.vehicle,.05);

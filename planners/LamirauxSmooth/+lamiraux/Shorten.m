@@ -1,6 +1,8 @@
 function [pieces,info]=Shorten(pieces,c,o)
+cp.Budget('check');
 clock=tic;initial=sum([pieces.length]);length=initial;attempts=0;failures=0;accepted=0;
 for iteration=1:o.shortcutIterations
+    if cp.Budget('remaining')<1,break;end
  if failures>=o.shortcutFailures||toc(clock)>o.shortcutSeconds,break;end
  attempts=attempts+1;events=sort(rand(2,1))*length;q=lamiraux.PathPose(pieces,events);
  [candidate,ok]=lamiraux.Steer(q(1,:),q(2,:),c,o);

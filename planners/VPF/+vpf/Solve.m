@@ -1,4 +1,5 @@
 function [q,solver,native]=Solve(c,initial,alpha,o)
+cp.Budget('check');
 runtime=cp.AmplRuntime();folder=cp.RuntimeDirectory();root=fileparts(fileparts(mfilename('fullpath')));
 copyfile(fullfile(root,'model.mod'),fullfile(folder,'model.mod'));N=o.intervals;v=c.vehicle;polygons=parking.PolygonData(c);
 C=zeros(0,2);D=C;

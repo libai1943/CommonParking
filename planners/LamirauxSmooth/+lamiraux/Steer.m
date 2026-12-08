@@ -1,5 +1,6 @@
 function [pieces,success]=Steer(a,b,c,o)
 % Section III: Steer* blends canonical curves; Steer adds one canonical tail.
+cp.Budget('check');
 pieces=struct([]);success=false;
 if max(abs([a(1:2)-b(1:2),atan2(sin(a(3)-b(3)),cos(a(3)-b(3))),a(4)-b(4)]))<1e-11,success=true;return;end
 delta=b(1:2)-a(1:2);heading=abs(atan2(sin(b(3)-a(3)),cos(b(3)-a(3))));lateral=abs(delta*[-sin(a(3));cos(a(3))]);

@@ -1,5 +1,6 @@
 function [z,ctx,raw]=Initialize(c,o)
-raw=parking.SearchHybridAStar(c,o.search);z=[];ctx=[];if ~raw.success,return;end
+cp.Budget('check');
+raw=cp.InitialSearch(c,o.search);z=[];ctx=[];if ~raw.success,return;end
 r=cp.EmptyResult('initialization',c.id,'path');r.path=cp.PathFromArcs([c.task.x0 c.task.y0 c.task.theta0],raw.primitives,c.vehicle,.05);
 ref=cpe.MakeReference(r,c);q=cpe.ReferenceAt(ref,linspace(0,ref.tf,o.nodes)',c.vehicle);
 ctx=indpark.Context(c,o);ctx.goal(3)=q.theta(end);

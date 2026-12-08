@@ -1,4 +1,5 @@
 function result=Plan(c)
+cp.Budget('check');
 o=ppocp.Config();result=cp.EmptyResult('PointPotentialOCP',c.id,'trajectory');
 [local,points,frame]=ppocp.Frame(c,o);N=o.nodes(1);stages={};checks={};
 [z,info]=ppocp.Solve(local,N,zeros(0,2),ppocp.Guess(local,N,o,false),o);info.stage='obstacle_free_cold';stages{end+1}=info;

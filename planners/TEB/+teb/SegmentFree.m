@@ -1,5 +1,6 @@
 function yes=SegmentFree(a,b,env)
 % Exact line-segment / convex-polygon intersection for the holonomic graph.
+cp.Budget('check');
 yes=true;delta=b-a;
 for j=1:numel(env.polygons)
  p=env.polygons{j};area=sum(p(:,1).*p([2:end 1],2)-p(:,2).*p([2:end 1],1));

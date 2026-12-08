@@ -1,4 +1,5 @@
 function [free,index]=Edge(phases,polygons,body,o)
+cp.Budget('check');
 index=sinsteer.Index(phases);free=false;L=index.length;if L<1e-12,free=true;return;end
 s=unique([linspace(0,L,ceil(L/o.checkStep)+1)';index.segments(:,4);L]);q=sinsteer.Sample(phases,index,s);gap=cc_steer_mex('clearance',q,body,polygons,o.clearanceCap);
 if any(gap<=o.margin+1e-10),return;end

@@ -1,5 +1,6 @@
 function [valid,info]=Certify(piece,c,o,collision)
 % Continuous bounds, with conservative rejection when subdivision is exhausted.
+cp.Budget('check');
 valid=false;left=piece.range(1);right=piece.range(2);count=0;highest=0;
 bodyRadius=hypot(max(c.vehicle.lr,c.vehicle.lw+c.vehicle.lf),c.vehicle.lb/2);cap=c.vehicle.kappa_max;
 for depth=0:o.curveDepth

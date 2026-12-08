@@ -1,4 +1,5 @@
 function result=Plan(c)
+cp.Budget('check');
 o=indpark.Config();result=cp.EmptyResult('IndirectOCP',c.id,'trajectory');[z,ctx,raw]=indpark.Initialize(c,o);result.diagnostics=struct('options',o,'search',raw);result.solver=struct('success',false,'stages',{{}});
 if ~raw.success,result.status.code='initial_search_failed';result.status.message='Hybrid A* did not produce an initial path.';return;end
 [z,info]=indpark.Solve(z,ctx);result.solver.stages{end+1}=info;success=info.success;code='tracking_ocp_failed';

@@ -1,5 +1,6 @@
 function [ell,g,H]=Penalty(q,ctx)
 % Printed smooth rectangular penalty and its analytic first/second derivatives.
+cp.Budget('check');
 n=size(q,2);ell=zeros(1,n);g=zeros(3,n);H=zeros(3,3,n);
 ct=cos(q(3,:));st=sin(q(3,:));epsi=ctx.options.smoothing;
 for p=1:size(ctx.points,1)

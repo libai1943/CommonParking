@@ -1,5 +1,6 @@
 function [native,solver]=Solve(problem,initial,vehicle,options)
 % One common OCP for offline primitives and the online multiphase improvement.
+cp.Budget('check');
 runtime=cp.AmplRuntime();folder=cp.RuntimeDirectory();
 root=fileparts(fileparts(mfilename('fullpath')));copyfile(fullfile(root,'model.mod'),folder);
 E=size(initial.states,1)-1;P=numel(initial.lengths);B=size(problem.body,1);O=size(problem.obstacles,1);

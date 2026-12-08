@@ -1,4 +1,5 @@
 function phase=PathPhase(reference,gear,c,o)
+cp.Budget('check');
 e=ones(size(reference,1),1);phase=struct('success',false,'code','collision_iteration_limit', ...
  'reference',reference,'gear',gear,'iterations',0,'history',{{}});
 for iteration=1:o.maximumIterations

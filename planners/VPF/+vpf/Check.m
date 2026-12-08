@@ -1,4 +1,5 @@
 function report=Check(c,z,u,h,alpha,o)
+cp.Budget('check');
 prediction=vpf.Step(z(1:end-1,:),u,h,c.vehicle.lw);dynamics=max(abs(prediction-z(2:end,:)),[],'all');
 t=c.task;boundary=[z(1,:)-[t.x0 t.y0 t.theta0 0];z(end,:)-[t.xf t.yf t.thetaf 0]];boundary(:,3)=atan2(sin(boundary(:,3)),cos(boundary(:,3)));
 v=c.vehicle;violations=[abs(z(:,4))-v.vmax;abs(u(:,1))-v.amax;abs(u(:,2))-v.phimax; ...

@@ -1,5 +1,6 @@
 function p=Polyline(xy,c,o)
 % Initialize the geometric graph route at the paper's 0.3 m spacing.
+cp.Budget('check');
 p=zeros(0,3);
 for k=1:size(xy,1)-1
  d=xy(k+1,:)-xy(k,:);count=max(1,ceil(norm(d)/o.spacing));alpha=(0:count-1)'/count;

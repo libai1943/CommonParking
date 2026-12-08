@@ -1,4 +1,5 @@
 function [ineq,eq,GI,GE]=Constraints(z,ctx)
+cp.Budget('check');
 N=numel(ctx.grid);q=reshape(z(1:end-1),5,N);T=z(end);h=T*diff(ctx.grid);[f,A]=ppocp.Model(q,ctx.vehicle.lw);
 qm=(q(:,1:end-1)+q(:,2:end))/2;qm(1:3,:)=qm(1:3,:)+(f(:,1:end-1)-f(:,2:end)).*h/8;[fm,Am]=ppocp.Model(qm,ctx.vehicle.lw);
 eq=diff(q(1:3,:),1,2)-(f(:,1:end-1)+4*fm+f(:,2:end)).*h/6;eq=eq(:);

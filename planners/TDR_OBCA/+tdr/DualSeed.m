@@ -2,6 +2,7 @@ function [lambda,mu,d,info] = DualSeed(c,poses,polygons,o)
 % Exact solution of Eq. (5), followed by Proposition III.1 normalization.
 % Given Euclidean distance D, the optimal normal magnitude is beta*D/2:
 % min_{r>=0} r^2/beta-r*D. The polygon support dual gives its direction.
+cp.Budget('check');
 [lambda,mu,D] = hobca.DualSeed(c,poses,polygons);
 counts=cellfun(@(x)size(x,1),polygons.A);last=cumsum(counts);first=last-counts+1;
 magnitude=o.dualBeta*D/2;

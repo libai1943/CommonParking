@@ -1,5 +1,6 @@
 function path=ExportPath(native,vehicle,origin,R,heading)
 % Uniform true mileage by gear run, preserving zero-length-phase removal.
+cp.Budget('check');
 counts=accumarray(native.phase,1,[numel(native.lengths) 1]);h=native.lengths(native.phase)./counts(native.phase);
 active=h>1e-10;indices=find(active);step=h(active);gears=native.gear(native.phase(active));
 assert(~isempty(indices),'The optimized path has zero length.');

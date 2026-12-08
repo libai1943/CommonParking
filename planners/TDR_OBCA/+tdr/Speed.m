@@ -2,6 +2,7 @@ function [profile,info] = Speed(length,v,o)
 % Constant-jerk temporal discretization of the cited ITSC 2019 formulation.
 % TDR's modified QP omits the nonlinear centripetal term. Exact phase rest
 % and the unpublished weights below are explicit benchmark choices.
+cp.Budget('check');
 T = o.horizonFactor*(v.vmax^2+length*v.amax)/(v.amax*v.vmax);
 n = max(4,ceil(T/o.speedStep)+1);h = T/(n-1);
 D = spdiags([-ones(n-1,1),ones(n-1,1)],0:1,n-1,n)/h;

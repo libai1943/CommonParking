@@ -1,5 +1,6 @@
 function result=Plan(c)
-options=laumond.Config();result=cp.EmptyResult('LaumondRS',c.id,'path');state=rng;restore=onCleanup(@()rng(state));rng(options.seedBase+c.id); %#ok<NASGU>
+cp.Budget('check');
+options=laumond.Config();result=cp.EmptyResult('LaumondRS',c.id,'path');state=rng;restore=onCleanup(@()rng(state));rng(cp.TrialSeed(options.seedBase+c.id)); %#ok<NASGU>
 connection=reedsSheppConnection('MinTurningRadius',c.vehicle.turning_radius_min,'ReverseCost',1);
 [geometric,first]=laumond.GeometricPath(c,options);result.solver.geometric=first;
 if ~first.success,result.status.code='geometric_search_failed';result.status.message='The bounded holonomic search did not find a path.';return;end

@@ -1,5 +1,6 @@
 function cost=PathCost(q,pp,route,o,kappa)
 % Independent cost recomputation over an exported primitive sequence.
+cp.Budget('check');
 cost=0;previous=0;
 for j=1:size(pp,1)
  [circle,~]=osehs.Map(q,route,kappa);direction=sign(pp(j,1));preferred=route.direction(circle);

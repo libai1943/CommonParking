@@ -6,4 +6,5 @@ options.geometricClearance=.12;options.certificateDepth=18;
 options.subdivisionDepth=22;options.subdivisionCalls=12000;options.subdivisionSeconds=90;
 options.shortcutSeconds=30;options.shortcutIterations=1500;options.shortcutFailures=150;
 options.improvementTolerance=1e-5;options.seedBase=94000;
+options=cp.ApplyBudget(options);
 end

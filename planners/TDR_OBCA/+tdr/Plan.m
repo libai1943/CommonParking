@@ -1,6 +1,7 @@
 function result = Plan(c)
+cp.Budget('check');
 o=tdr.Config();result=cp.EmptyResult('TDR_OBCA',c.id,'trajectory');
-raw=parking.SearchHybridAStar(c,o.search);result.solver.search_success=raw.success;
+raw=cp.InitialSearch(c,o.search);result.solver.search_success=raw.success;
 result.diagnostics=struct('search',raw,'options',o);
 if ~raw.success,result.status.code='search_failed';result.status.message='Hybrid A* did not connect the task.';return;end
 [initial,temporal]=tdr.Initialize(c,raw.primitives,o);result.diagnostics.temporal=temporal;

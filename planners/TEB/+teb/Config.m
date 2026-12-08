@@ -12,4 +12,5 @@ o.signatureTolerance=1e-7;o.seedBase=201701;o.minimumDt=1e-5;
 o.clearance=.01;
 o.dynamicsWeight=1e5;o.limitsWeight=1e3;o.obstacleWeight=1e4;
 o.gradientTolerance=1e-7;o.stepTolerance=1e-9;o.finiteDifferenceStep=1e-6;
+o=cp.ApplyBudget(o);
 end

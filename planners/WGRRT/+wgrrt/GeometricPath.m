@@ -1,6 +1,7 @@
 function [path,info]=GeometricPath(c,options)
 % Section III-B2 permits a collision-free geometric planner for waypoints.
 % This implementation uses a bidirectional geometric RRT-Connect in SE(2).
+cp.Budget('check');
 clock=tic;t=c.task;start=[t.x0 t.y0 t.theta0];goal=[t.xf t.yf t.thetaf];
 info=struct('success',false,'iterations',0,'nodes',2,'time_s',0);path=zeros(0,3);
 if wgrrt.GeometricEdgeFree(start,goal,c,options),path=[start;goal];info.success=true;info.time_s=toc(clock);path(:,3)=unwrap(path(:,3));return;end

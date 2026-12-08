@@ -1,4 +1,5 @@
 function [candidates,report]=Explore(candidates,c,env,o)
+cp.Budget('check');
 start=[c.task.x0 c.task.y0];goal=[c.task.xf c.task.yf];delta=goal-start;L=norm(delta);
 if L<1e-9,direction=[cos(c.task.theta0) sin(c.task.theta0)];else,direction=delta/L;end
 normal=[-direction(2) direction(1)];points=start;trials=0;

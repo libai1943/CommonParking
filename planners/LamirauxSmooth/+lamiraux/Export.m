@@ -1,4 +1,5 @@
 function path=Export(pieces,vehicle,spacing)
+cp.Budget('check');
 directions=sign([pieces.v]);ends=[0 cumsum([pieces.length])];cuts=[1 find(diff(directions)~=0)+1 numel(pieces)+1];s=0;gear=zeros(0,1);cusps=1;
 for j=1:numel(cuts)-1
  left=ends(cuts(j));right=ends(cuts(j+1));count=max(1,ceil((right-left)/spacing));nodes=linspace(left,right,count+1)';

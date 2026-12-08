@@ -1,4 +1,5 @@
 function env=Prepare(c)
+cp.Budget('check');
 env.vehicle=c.vehicle;env.polygons=cell(c.obstacle.num_obs,1);markers=zeros(c.obstacle.num_obs,1);
 allxy=[c.task.x0 c.task.y0;c.task.xf c.task.yf];
 for j=1:c.obstacle.num_obs

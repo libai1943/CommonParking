@@ -1,4 +1,5 @@
 function phase=SolvePhase(reference,gear,c,o)
+cp.Budget('check');
 previous=maxNumCompThreads(1);restore=onCleanup(@()maxNumCompThreads(previous)); %#ok<NASGU>
 phase=ritp.PathPhase(reference,gear,c,o);if ~phase.success,return;end
 speed=ritp.Velocity(phase.problem.L,numel(phase.problem.s),c.vehicle,o);phase.velocity=speed;

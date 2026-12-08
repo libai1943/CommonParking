@@ -1,4 +1,5 @@
 function [alpha,info]=ProtectionAlpha(states,controls,h,vehicle,o)
+cp.Budget('check');
 kappa=tan(controls(:,2))/vehicle.lw;velocity=states(1:end-1,4);acceleration=controls(:,1);
 turn=(velocity*h+.5*acceleration*h^2).*kappa;
 info=struct('success',false,'code','turn_outside_lemma','maximum_turn',max(abs(turn)),'internal_speed_reversals',nnz(velocity.*(velocity+h*acceleration)<0));alpha=NaN;

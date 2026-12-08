@@ -1,5 +1,6 @@
 function speed=Velocity(L,numberOfPathSamples,v,o)
 % Equations (26)--(35), quintic time law with all six endpoint equalities.
+cp.Budget('check');
 if L<v.vmax^2/v.amax,Tmin=2*sqrt(L/v.amax);else,Tmin=v.vmax/v.amax+L/v.vmax;end
 T=o.timeRatio*Tmin;M=max(o.minimumSamples,floor(numberOfPathSamples*o.velocitySampleRatio));t=linspace(0,T,M)';
 B=ritp.Basis(t,T,5,0);D=ritp.Basis(t,T,5,1);DD=ritp.Basis(t,T,5,2);DDD=ritp.Basis(t,T,5,3);inside=2:M-1;

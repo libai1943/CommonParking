@@ -1,4 +1,5 @@
 function q=Sample(phases,index,s)
+cp.Budget('check');
 s=s(:);q=zeros(numel(s),4);assigned=false(size(s));
 for j=1:size(index.segments,1)
  z=index.segments(j,:);rows=find(s>=z(4)-1e-10&s<=z(4)+z(5)+1e-10);if isempty(rows),continue;end

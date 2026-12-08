@@ -1,5 +1,6 @@
 function [flow,D,ham,hgrad,u]=Kernel(y,ctx,reference)
 % Canonical state/costate ODE derived before midpoint discretization.
+cp.Budget('check');
 n=size(y,2);q=y(1:5,:);l=y(6:10,:);v=ctx.vehicle;mu=ctx.mu;
 [u,du,bu]=indpark.Control(l(4:5,:),[v.amax;v.wmax],mu);
 ct=cos(q(3,:));st=sin(q(3,:));sp=1./cos(q(5,:)).^2;tp=tan(q(5,:));speed=q(4,:);

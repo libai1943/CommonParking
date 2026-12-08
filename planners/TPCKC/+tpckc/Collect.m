@@ -1,5 +1,6 @@
 function keys=Collect(q,c,propagate)
 % Both V2P directions, including boundary contact. No edge-edge SAT repair.
+cp.Budget('check');
 polys=parking.PolygonData(c);v=c.vehicle;n=numel(q.x);keys=zeros(0,4);
 body=[v.lw+v.lf,v.lb/2;v.lw+v.lf,-v.lb/2;-v.lr,-v.lb/2;-v.lr,v.lb/2];
 co=cos(q.theta);si=sin(q.theta);

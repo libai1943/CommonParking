@@ -1,4 +1,5 @@
 function J=Jacobian(z,r,b,env,o,pattern,colors)
+cp.Budget('check');
 J=spalloc(numel(r),numel(z),nnz(pattern));h=o.finiteDifferenceStep*(1+abs(z));
 for color=1:max(colors)
  ids=find(colors==color);if isempty(ids),continue;end

@@ -1,4 +1,5 @@
 function [initial,details]=Initialize(path,c,o)
+cp.Budget('check');
 seed=cp.EmptyResult('TPCKC_seed',c.id,'path');seed.path=path;ref=cpe.MakeReference(seed,c);N=ceil(ref.tf/o.resamplingTime);
 assert(N<=o.maximumIntervals,'Initialization exceeds the disclosed interval resource cap.');scale=N*o.resamplingTime/ref.tf;
 time=(0:N)'*o.resamplingTime;query=time/scale;initial=cpe.ReferenceAt(ref,query,c.vehicle);

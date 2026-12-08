@@ -1,4 +1,5 @@
 function ctx=Context(c,o)
+cp.Budget('check');
 ctx.vehicle=c.vehicle;ctx.options=o;ctx.mu=o.barriers(1);ctx.mode='tracking';
 a=-c.vehicle.lr;b=c.vehicle.lw+c.vehicle.lf;w=c.vehicle.lb/2;t=linspace(a,b,5);
 ctx.points=[t(:),repmat(w,5,1);t(:),repmat(-w,5,1);a,0;b,0];

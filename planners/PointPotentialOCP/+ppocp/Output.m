@@ -1,4 +1,5 @@
 function [trajectory,native]=Output(z,v,frame,o)
+cp.Budget('check');
 N=(numel(z)-1)/5;states=reshape(z(1:end-1),5,N);knots=linspace(0,z(end),N);cusps=[];
 for k=1:N-1
     if states(4,k)*states(4,k+1)<0

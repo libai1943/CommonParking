@@ -1,5 +1,6 @@
 function result=Plan(c)
-o=lamiraux.Config();result=cp.EmptyResult('LamirauxSmooth',c.id,'path');state=rng;restore=onCleanup(@()rng(state));rng(o.seedBase+c.id); %#ok<NASGU>
+cp.Budget('check');
+o=lamiraux.Config();result=cp.EmptyResult('LamirauxSmooth',c.id,'path');state=rng;restore=onCleanup(@()rng(state));rng(cp.TrialSeed(o.seedBase+c.id)); %#ok<NASGU>
 [route,first]=lamiraux.GeometricPath(c,o);result.solver.geometric=first;
 if ~first.success,result.status.code='geometric_search_failed';result.status.message='The bounded holonomic planner did not find a route.';return;end
 [pieces,second]=lamiraux.Subdivide(route,c,o);result.solver.subdivision=second;result.diagnostics=struct('geometric_path',route,'options',o);

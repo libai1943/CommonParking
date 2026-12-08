@@ -1,5 +1,6 @@
 function H=Harmonic(t,b,n)
 % Integral_0^t sin(u)*tan(b*sin(n*u)) du, with exact period symmetries.
+cp.Budget('check');
 shape=size(t);t=mod(t(:),2*pi);
 % H.m supplies the nonzero complete-period integral for the n=1 endpoint.
 t=reshape(t,[],1);[z,w]=sinsteer.Gauss(24);quarter=pi/2;

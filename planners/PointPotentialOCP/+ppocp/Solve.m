@@ -1,4 +1,5 @@
 function [z,info]=Solve(c,N,points,z,o)
+cp.Budget('check');
 if nargin<5,o=ppocp.Config();end
 if nargin<4||isempty(z),z=ppocp.Guess(c,N,o,false);end
 ctx=struct('grid',linspace(0,1,N),'points',points,'vehicle',c.vehicle);t=c.task;

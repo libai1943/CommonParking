@@ -1,5 +1,6 @@
 function [trajectory,solver] = Solve(c,initial,polygons,lambda,mu,options)
 % MATLAB/AMPL port of the paper equations; dual initialization is solved first.
+cp.Budget('check');
 runtime=cp.AmplRuntime();folder=cp.RuntimeDirectory();root=fileparts(fileparts(mfilename('fullpath')));
 copyfile(fullfile(root,'model.mod'),folder);copyfile(fullfile(root,'dual.mod'),folder);
 N=numel(initial.t);M=polygons.count;counts=cellfun(@(a)size(a,1),polygons.A);E=sum(counts);last=cumsum(counts);first=last-counts+1;

@@ -1,5 +1,6 @@
 function [route,info]=Explore(c,o)
 % Orientation-aware circle search: Algorithm 1 and equation (1).
+cp.Budget('check');
 clock=tic;t=c.task;start=[t.x0 t.y0 t.theta0];goal=[t.xf t.yf t.thetaf];k=c.vehicle.kappa_max;
 polygons=parking.PolygonData(c);points=[start(1:2);goal(1:2);vertcat(polygons.vertices{:})];lower=min(points)-o.padding;upper=max(points)+o.padding;
 inner=min([c.vehicle.lb/2,c.vehicle.lr,c.vehicle.lw+c.vehicle.lf]);

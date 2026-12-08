@@ -1,4 +1,5 @@
 function result=Plan(c)
+cp.Budget('check');
 o=osehs.Config();result=cp.EmptyResult('OSEHS',c.id,'path');[route,exploration]=osehs.Explore(c,o);result.solver.exploration=exploration;
 result.diagnostics=struct('options',o,'circle_path',route);
 if ~exploration.success,result.status.code=exploration.code;result.status.message='Orientation-aware circle exploration found no route within its finite limits.';return;end

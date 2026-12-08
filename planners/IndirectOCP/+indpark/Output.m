@@ -1,4 +1,5 @@
 function [trajectory,native]=Output(z,ctx)
+cp.Budget('check');
 N=ctx.options.nodes;Y=reshape(z(1:end-1),10,N);T=exp(z(end));t=linspace(0,T,N)';mid=(Y(:,1:end-1)+Y(:,2:end))/2;
 u=indpark.Control(mid(9:10,:),[ctx.vehicle.amax;ctx.vehicle.wmax],ctx.mu);
 % The submitted representation is linear between midpoint-scheme node states.

@@ -1,4 +1,5 @@
 function z=Guess(c,N,o,perturbed)
+cp.Budget('check');
 t=c.task;a=[t.x0;t.y0];b=[t.xf;t.yf];corner=[b(1);a(2)];d1=norm(corner-a);d2=norm(b-corner);phase=linspace(0,1,N);s=phase*(d1+d2);q=zeros(5,N);
 for k=1:N
     if s(k)<=d1&&d1>0,q(1:2,k)=a+s(k)/d1*(corner-a);

@@ -1,5 +1,6 @@
 function q=Join(q,local,wmax)
 % At rest, rotate the steering at the common rate limit before moving.
+cp.Budget('check');
 if isempty(q)
  q=local;delta=q.phi(1);dt=abs(delta)/wmax;
  if dt>1e-10

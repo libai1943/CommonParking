@@ -1,4 +1,5 @@
 function [duals,certificates]=DualSeed(keys,q,c)
+cp.Budget('check');
 polys=parking.PolygonData(c);v=c.vehicle;body=[v.lw+v.lf,v.lb/2;v.lw+v.lf,-v.lb/2;-v.lr,-v.lb/2;-v.lr,v.lb/2];
 G=[1 0;0 1;-1 0;0 -1];g=[v.lw+v.lf;v.lb/2;v.lr;v.lb/2];duals=cell(size(keys,1),1);certificates=duals;
 for m=1:size(keys,1)
