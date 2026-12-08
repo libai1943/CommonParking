@@ -1,0 +1,1 @@
+{"planner":"NeuralFieldParking","case_id":10,"trial":1,"seed":261210001.0,"budget_ms":5000,"planning_wall_s":4.7063682,"planner_status":{"success":false,"code":"neural_dynamics_budget","message":"The evolving neural field did not reach the goal within the shared planning budget."}}

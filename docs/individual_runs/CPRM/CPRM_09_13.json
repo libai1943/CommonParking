@@ -1,0 +1,1 @@
+{"planner":"CPRM","case_id":9,"trial":13,"seed":261209913.0,"budget_ms":5000,"planning_wall_s":0.5554309,"planner_status":{"success":false,"code":"roadmap_query_failed","message":"The finite roadmap query did not find a validated path."}}

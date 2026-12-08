@@ -1,0 +1,1 @@
+{"planner":"DFTPAV_Path","case_id":4,"trial":1,"seed":261209401.0,"budget_ms":5000,"planning_wall_s":1.2364253,"planner_status":{"success":true,"code":"solved","message":"The paper static MINCO/gear-shift optimization converged; its optimized geometry is submitted as a path. Soft constraints are not a feasibility certificate."}}

@@ -1,6 +1,7 @@
 function settings = PaperRules(berthLength,steeringDegrees)
 % Original empirical settings, equations (4)-(5), for the paper's vehicle.
 % This does not claim these empirical coefficients transfer to CommonParking.
+cp.Budget('check');
 if nargin<2,steeringDegrees=35;end
 settings=struct('x0',0.3*berthLength+6,'y0',1.4, ...
     'steering_degrees',steeringDegrees, ...

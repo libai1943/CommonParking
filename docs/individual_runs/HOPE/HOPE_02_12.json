@@ -1,0 +1,1 @@
+{"planner":"HOPE","case_id":2,"trial":12,"seed":261209212.0,"budget_ms":5000,"planning_wall_s":0.21049540000779013,"planner_status":{"success":true,"code":"hope_arrived","message":"Author SAC/RS policy with the common terminal threshold."}}

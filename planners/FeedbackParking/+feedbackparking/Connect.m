@@ -1,6 +1,7 @@
 function con = Connect(a,ka,b,kb,c,g,o)
 % Source p.7-8 quintic endpoint connection, parameterized by local yn.
 % Corrected sign: x''(y)=-kappa/sin(psi)^3 follows directly from Eq.4.
+cp.Budget('check');
 con=struct('success',false,'code','not_run','q',[],'kappa',[], ...
     'gear',[],'ds',[],'coefficients',[],'endpoint_curvature_error',[]);
 D=b(2)-a(2);

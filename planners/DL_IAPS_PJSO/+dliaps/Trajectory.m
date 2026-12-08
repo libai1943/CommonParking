@@ -1,5 +1,6 @@
 function q=Trajectory(p,speed,v,o)
 % Evaluate the exact piecewise-constant-jerk speed and sampled spatial path.
+cp.Budget('check');
 t=speed.t(1);
 for k=1:numel(speed.t)-1
  nodes=linspace(speed.t(k),speed.t(k+1),max(1,ceil((speed.t(k+1)-speed.t(k))/o.outputTimeStep))+1)';

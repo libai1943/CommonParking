@@ -1,5 +1,6 @@
 function [minus,plus]=ENO2(a,h,dimension,periodic)
 % Second-order one-sided ENO derivatives, with linear nonperiodic ghosts.
+cp.Budget('check');
 n=size(a,dimension);order=[dimension,setdiff(1:3,dimension,'stable')];b=permute(a,order);
 if periodic,b=[b(end-1:end,:,:);b;b(1:2,:,:)];
 else,b=[3*b(1,:,:)-2*b(2,:,:);2*b(1,:,:)-b(2,:,:);b;2*b(end,:,:)-b(end-1,:,:);3*b(end,:,:)-2*b(end-1,:,:)];end

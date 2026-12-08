@@ -1,0 +1,1 @@
+{"planner":"Sinusoid_RTR","case_id":11,"trial":7,"seed":261210107.0,"budget_ms":5000,"planning_wall_s":0.2965001,"planner_status":{"success":true,"code":"solved","message":"Three-stage nonlinear sinusoidal steering with an explicitly separate RTR obstacle-planning adapter."}}

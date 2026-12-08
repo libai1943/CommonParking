@@ -1,0 +1,1 @@
+{"planner":"LatticeOCP","case_id":6,"trial":1,"seed":261209601.0,"budget_ms":5000,"planning_wall_s":0.0357371,"planner_status":{"success":false,"code":"endpoint_circle_cover_blocked","message":"The paper three-circle vehicle/obstacle cover blocks a required task endpoint."}}

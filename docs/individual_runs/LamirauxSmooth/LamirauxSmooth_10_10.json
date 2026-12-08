@@ -1,0 +1,1 @@
+{"planner":"LamirauxSmooth","case_id":10,"trial":10,"seed":261210010.0,"budget_ms":5000,"planning_wall_s":4.0885138,"planner_status":{"success":true,"code":"path_found","message":"Smooth canonical-curve approximation and shortening completed."}}

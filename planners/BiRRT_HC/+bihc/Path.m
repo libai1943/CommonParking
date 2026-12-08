@@ -1,5 +1,6 @@
 function path=Path(start,controls,vehicle,maxSpacing)
 % Exact clothoid/circle/line geometry, uniform mileage in each gear run.
+cp.Budget('check');
 controls=controls(abs(controls(:,1))>1e-12,:);direction=sign(controls(:,1));
 ends=[0;cumsum(abs(controls(:,1)))];cuts=[1;find(diff(direction)~=0)+1;size(controls,1)+1];
 s=0;gear=zeros(0,1);cusps=1;

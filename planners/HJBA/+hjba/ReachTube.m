@@ -1,6 +1,7 @@
 function [value,report]=ReachTube(target,grid,speed,omegaMax,horizon,cfl,forceMatlab)
 % HJ reachability in increasing look-back time: min_u grad(V)' f.
 % Lax-Friedrichs dissipation, ENO2 space, SSP-RK3 time, min with target.
+cp.Budget('check');
 if nargin<7,forceMatlab=false;end
 h=[grid.x(2)-grid.x(1),grid.y(2)-grid.y(1),2*pi/numel(grid.theta)];
 vx=reshape(speed*cos(grid.theta),1,1,[]);vy=reshape(speed*sin(grid.theta),1,1,[]);

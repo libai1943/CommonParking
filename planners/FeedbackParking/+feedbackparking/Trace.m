@@ -2,6 +2,7 @@ function tr = Trace(q,kappa,U,mode,c,g,o)
 % Forward simulation of the source equations, in the paper's local frame.
 % q=[xn,yn,psi]; U is +1/-1 normalized signed speed; kappa is an
 % unsaturated internal state for the line controller (source Eq.5/8).
+cp.Budget('check');
 timer=tic;v=c.vehicle;kapmax=tan(v.phimax)/v.lw;
 tr=struct('success',false,'code','not_run','q',q,'kappa',kappa, ...
     'gear',zeros(0,1),'ds',zeros(0,1),'switch_count',0, ...

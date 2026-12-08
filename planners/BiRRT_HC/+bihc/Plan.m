@@ -1,7 +1,8 @@
 function result=Plan(c)
 % Bidirectional RRT* with the authors' HC+- extension, not an HA* initializer.
+cp.Budget('check');
 bihc.EnsureNative();options=bihc.Config(c.vehicle);result=cp.EmptyResult('BiRRT_HC',c.id,'path');
-previous=rng;restore=onCleanup(@()rng(previous));rng(options.seed+c.id,'twister');
+previous=rng;restore=onCleanup(@()rng(previous));rng(cp.TrialSeed(options.seed+c.id),'twister');
 polygons=parking.PolygonData(c);v=c.vehicle;body=[v.lw+v.lf v.lr v.lb/2];
 limits=[options.kappa options.sigma];cap=options.hardClearance+options.softClearance;
 t=c.task;start=[t.x0 t.y0 t.theta0 0];goal=[t.xf t.yf t.thetaf 0];

@@ -1,0 +1,1 @@
+{"planner":"FeedbackParking","case_id":9,"trial":1,"seed":261209901.0,"budget_ms":5000,"planning_wall_s":0.0011043,"planner_status":{"success":false,"code":"not_applicable","message":"Two-sided approach alternatives and an extra pillar require an approach-selection rule absent from the source."}}

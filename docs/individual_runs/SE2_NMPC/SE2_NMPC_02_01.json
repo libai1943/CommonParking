@@ -1,0 +1,1 @@
+{"planner":"SE2_NMPC","case_id":2,"trial":1,"seed":261209201.0,"budget_ms":5000,"planning_wall_s":4.7328718,"planner_status":{"success":false,"code":"optimization_failed","message":"limit\n \nIpopt 3.13.4: Maximum CPU Time Exceeded.\n"}}

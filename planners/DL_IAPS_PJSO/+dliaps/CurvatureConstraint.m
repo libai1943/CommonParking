@@ -1,5 +1,6 @@
 function [g,J]=CurvatureConstraint(P,kappaMax,scale)
 % Entire quartic Eq. (2f), not a frozen reference-distance approximation.
+cp.Budget('check');
 n=size(P,1);v=P(2:end-1,:)-P(1:end-2,:);a=2*P(2:end-1,:)-P(1:end-2,:)-P(3:end,:);
 d2=sum(v.^2,2);g=(sum(a.^2,2)-kappaMax^2*d2.^2)/scale;
 if nargout<2,return;end

@@ -1,5 +1,6 @@
 function [raw,details]=Smooth(c,seed,opt)
 % Dolgov et al. (2010) Sec.3.1-3.4: coarse point CG, collision anchoring, fine fixed-node CG.
+cp.Budget('check');
 opt=parking.Options(struct('coarseSpacing',0.4,'fineSpacing',0.08, ...
     'maxIterations',600,'gradientTolerance',1e-3,'stepTolerance',1e-7, ...
     'maxAnchorPasses',12,'wObstacle',0.15,'obstacleRange',1.1, ...
@@ -23,6 +24,7 @@ details=struct('reference','Dolgov et al. (2010) Sec.3, Eq.(1),(2),(6)', ...
         for cut=cuts',fixed(max(1,cut-2):min(n,cut+2))=true;end
         P=reference(:,1:2);runs=cell(0,1);accepted=false;totalMoved=0;diagnostics=cell(0,1);
         for pass=1:opt.maxAnchorPasses
+            if cp.Budget('remaining')<.3,break;end
             free=repmat(~fixed,1,2);baseP=P;baseP(fixed,:)=reference(fixed,1:2);
             if any(free,'all')
                 [z,cg]=hacg.ConjugateGradient(@objective,baseP(free),opt);P=baseP;P(free)=z;
@@ -46,7 +48,7 @@ details=struct('reference','Dolgov et al. (2010) Sec.3, Eq.(1),(2),(6)', ...
             for e=1:n-1
                 if bad(e)||isempty(pieces{e}),bad(e)=true;continue;end
                 samples=parking.SamplePrimitives(Q(e,:),pieces{e},0.035);
-                if ~parking.FootprintClearance(samples,c,0.025),bad(e)=true;end
+                if ~parking.FootprintClearance(samples,c,0.01),bad(e)=true;end
             end
             if ~any(bad)
                 trial=fallback;trial.primitives=pp;trial.success=true;

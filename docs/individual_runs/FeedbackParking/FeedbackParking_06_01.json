@@ -1,0 +1,1 @@
+{"planner":"FeedbackParking","case_id":6,"trial":1,"seed":261209601.0,"budget_ms":5000,"planning_wall_s":0.0005314,"planner_status":{"success":false,"code":"not_applicable","message":"Staggered entrance pillars create multiple local obstacle corners beyond the source single-corner extraction."}}

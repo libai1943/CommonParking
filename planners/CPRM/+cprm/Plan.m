@@ -1,5 +1,6 @@
 function result=Plan(c)
-o=cprm.Config();result=cp.EmptyResult('CPRM',c.id,'path');previous=rng;restore=onCleanup(@()rng(previous));rng(o.seedBase+c.id); %#ok<NASGU>
+cp.Budget('check');
+o=cprm.Config();result=cp.EmptyResult('CPRM',c.id,'path');previous=rng;restore=onCleanup(@()rng(previous));rng(cp.TrialSeed(o.seedBase+c.id)); %#ok<NASGU>
 map=cprm.BuildRoadmap(c,o);result.solver.preprocessing=struct('control_points',size(map.control_points,1),'control_edges',size(map.control_edges,1),'configuration_nodes',size(map.nodes,1),'approximate_edges',size(map.ends,1),'time_s',map.time_s);
 [route,query]=cprm.Query(map,c,o);result.solver.query=query;
 if ~query.success,result.status.code='roadmap_query_failed';result.status.message='The finite roadmap query did not find a validated path.';return;end

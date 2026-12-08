@@ -1,0 +1,1 @@
+{"planner":"CC_PRM","case_id":12,"trial":11,"seed":261210211.0,"budget_ms":5000,"planning_wall_s":4.404931,"planner_status":{"success":false,"code":"roadmap_not_connected","message":"No directed roadmap path within the disclosed finite sample/time budget."}}

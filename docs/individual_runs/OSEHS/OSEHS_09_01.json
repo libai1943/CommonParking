@@ -1,0 +1,1 @@
+{"planner":"OSEHS","case_id":9,"trial":1,"seed":261209901.0,"budget_ms":5000,"planning_wall_s":4.4274366,"planner_status":{"success":false,"code":"kinematic_search_failed","message":"Circle-guided search exhausted its configured step refinements or resource bounds."}}

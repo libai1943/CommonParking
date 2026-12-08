@@ -1,0 +1,1 @@
+{"planner":"LatticeOCP","case_id":8,"trial":1,"seed":261209801.0,"budget_ms":5000,"planning_wall_s":4.8469053,"planner_status":{"success":false,"code":"improvement_failed","message":"The native fixed-mode OCP failed; the lattice warm-start is not relabelled as an optimized result."}}

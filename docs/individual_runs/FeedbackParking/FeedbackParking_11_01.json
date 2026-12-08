@@ -1,0 +1,1 @@
+{"planner":"FeedbackParking","case_id":11,"trial":1,"seed":261210101.0,"budget_ms":5000,"planning_wall_s":0.0002997,"planner_status":{"success":false,"code":"not_applicable","message":"The tandem carport and posts require traversal through another bay rather than the source single-bay extraction."}}

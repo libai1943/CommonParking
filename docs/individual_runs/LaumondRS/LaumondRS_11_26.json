@@ -1,0 +1,1 @@
+{"planner":"LaumondRS","case_id":11,"trial":26,"seed":261210126.0,"budget_ms":5000,"planning_wall_s":4.4357571,"planner_status":{"success":false,"code":"subdivision_failed","message":"Recursive Reeds-Shepp subdivision exceeded its resource bounds."}}

@@ -1,0 +1,1 @@
+{"planner":"Sinusoid_RTR","case_id":2,"trial":13,"seed":261209213.0,"budget_ms":5000,"planning_wall_s":4.4377669,"planner_status":{"success":false,"code":"global_search_failed","message":"The disclosed RTR adapter did not connect its geometric trees."}}

@@ -1,0 +1,6 @@
+{
+  "upstream": "https://github.com/jiamiya/HOPE",
+  "commit": "2accab93e8602bd7dac780078a012574cc2cb4d7",
+  "path": "src/model/ckpt/HOPE_SAC0.pt",
+  "sha256": "0c22521ba7fb8f7ea006d4cb69a33930794bfec2219698bb20eaec86caf94cab"
+}

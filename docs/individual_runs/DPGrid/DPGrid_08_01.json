@@ -1,0 +1,1 @@
+{"planner":"DPGrid","case_id":8,"trial":1,"seed":261209801.0,"budget_ms":5000,"planning_wall_s":2.3403534,"planner_status":{"success":true,"code":"path_found","message":"A backward-DP route was found, retaining the paper angular connection tolerance."}}

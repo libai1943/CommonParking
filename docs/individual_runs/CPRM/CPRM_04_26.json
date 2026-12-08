@@ -1,0 +1,1 @@
+{"planner":"CPRM","case_id":4,"trial":26,"seed":261209426.0,"budget_ms":5000,"planning_wall_s":0.4449033,"planner_status":{"success":true,"code":"path_found","message":"Customized roadmap query and cubic-spline smoothing/fallback completed."}}

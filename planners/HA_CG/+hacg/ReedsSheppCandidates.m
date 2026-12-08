@@ -6,6 +6,7 @@ function [paths,costs]=ReedsSheppCandidates(start,goal,kappa)
 % (Rice University, BSD-3-Clause). See accompanying third-party notices.
 % Unit forward/reverse cost; each candidate is [signed_length, curvature].
 % No obstacle checks or cached answers. MATLAB adaptation by CommonParking.
+cp.Budget('check');
 d=goal(1:2)-start(1:2);cs=cos(start(3));sn=sin(start(3));
 x=kappa*(cs*d(1)+sn*d(2));y=kappa*(-sn*d(1)+cs*d(2));phi=wrap(goal(3)-start(3));
 X=[x -x x -x];Y=[y y -y -y];P=[phi -phi -phi phi];

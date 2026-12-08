@@ -3,6 +3,7 @@ function [primitives,found]=CanonicalConnection(start,goal,data,margin,spacing)
 % This is called only after the numeric candidate screen finds a free arc,
 % not at every expansion. It prevents roundoff differences in equivalent
 % Reeds--Shepp words from perturbing the subsequent nonlinear CG iterations.
+cp.Budget('check');
 v=data.vehicle;rs=reedsSheppConnection('MinTurningRadius',v.turning_radius_min,'ReverseCost',1);
 [paths,costs]=connect(rs,start,goal,'PathSegments','all');[~,order]=sort(costs(:));
 found=false;primitives=zeros(0,2);

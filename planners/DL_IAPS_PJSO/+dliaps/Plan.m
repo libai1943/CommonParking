@@ -1,10 +1,11 @@
 function result=Plan(c)
+cp.Budget('check');
 o=dliaps.Config();result=cp.EmptyResult('DL_IAPS_PJSO',c.id,'trajectory');
 previous=maxNumCompThreads(1);restore=onCleanup(@()maxNumCompThreads(previous)); %#ok<NASGU>
 seedCase=c;seedCase.vehicle.kappa_max=o.searchCurvatureFraction*c.vehicle.kappa_max;
 seedCase.vehicle.turning_radius_min=1/seedCase.vehicle.kappa_max;
 seedCase.vehicle.phimax=atan(seedCase.vehicle.kappa_max*c.vehicle.lw);
-raw=parking.SearchHybridAStar(seedCase,o.search);result.solver.search_success=raw.success;
+raw=cp.InitialSearch(seedCase,o.search);result.solver.search_success=raw.success;
 result.diagnostics=struct('options',o,'search',raw,'maneuvers',{{}});
 if ~raw.success,result.status.code='search_failed';result.status.message='Hybrid A* initialization failed.';return;end
 t=c.task;path=cp.PathFromArcs([t.x0 t.y0 t.theta0],raw.primitives,c.vehicle,o.spacing);

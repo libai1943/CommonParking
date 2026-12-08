@@ -1,0 +1,1 @@
+{"planner":"SE2_NMPC","case_id":10,"trial":1,"seed":261210001.0,"budget_ms":5000,"planning_wall_s":1.901013,"planner_status":{"success":true,"code":"solved","message":"The wrapped-angle Crank-Nicolson NLP passed native convergence and independent discrete feasibility."}}

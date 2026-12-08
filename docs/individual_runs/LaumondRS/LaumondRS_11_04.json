@@ -1,0 +1,1 @@
+{"planner":"LaumondRS","case_id":11,"trial":4,"seed":261210104.0,"budget_ms":5000,"planning_wall_s":5.1619056,"planner_status":{"success":false,"code":"planning_deadline_exceeded","message":"No accepted output returned within the 5000 ms planning budget."}}

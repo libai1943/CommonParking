@@ -1,4 +1,5 @@
 function [q,speed,first]=Evaluate(piece,t)
+cp.Budget('check');
 t=t(:);
 if strcmp(piece.type,'arc')
  q=parking.IntegratePrimitive(piece.start,piece.primitive(1)*t,piece.primitive(2));speed=repmat(abs(piece.primitive(1)),size(t));

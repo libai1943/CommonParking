@@ -1,0 +1,1 @@
+{"planner":"VPF","case_id":9,"trial":1,"seed":261209901.0,"budget_ms":5000,"planning_wall_s":4.611352,"planner_status":{"success":false,"code":"optimization_failed","message":"limit\n \nIpopt 3.13.4: Maximum CPU Time Exceeded.\n"}}

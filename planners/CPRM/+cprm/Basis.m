@@ -1,5 +1,6 @@
 function B=Basis(t,knots,degree)
 % Cox-de Boor basis on a clamped knot vector. No spline toolbox dependency.
+cp.Budget('check');
 t=t(:);n=numel(knots)-1;B=zeros(numel(t),n);
 for j=1:n,B(:,j)=t>=knots(j)&t<knots(j+1);end
 last=find(knots<knots(end),1,'last');B(t==knots(end),last)=1;

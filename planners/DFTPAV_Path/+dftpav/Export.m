@@ -1,4 +1,5 @@
 function [path,native]=Export(detail,vehicle)
+cp.Budget('check');
 distance=[];poses=[];gear=[];cuts=1;offset=0;native=struct('t',[],'x',[],'y',[],'theta',[],'v',[],'phi',[],'a',[],'omega',[],'gear',[]);timeOffset=0;
 for i=1:numel(detail.segments)
  seg=detail.segments{i};M=seg.M;maps=cell(M,1);lengths=zeros(M,1);parameter=(0:.005:1)';

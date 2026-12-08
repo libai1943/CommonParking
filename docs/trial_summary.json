@@ -1,0 +1,2211 @@
+[
+  {
+    "planner": "BL_Dijkstra",
+    "paper_ids": [
+      "A0010"
+    ],
+    "selected_ids": [
+      "A0010"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "S",
+    "title": "Nonholonomic multibody mobile robots: Controllability and motion planning in the presence of obstacles",
+    "calls": 12,
+    "native": 0,
+    "evaluated": 0,
+    "terminal": 0,
+    "collision_free": 0,
+    "joint": 0,
+    "success_rate": 0.0,
+    "success_equivalent_cases": 0.0,
+    "failure_codes": {
+      "search_failed": 12
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "control_effort_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "steering_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "gear_changes": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "smoothness_cost": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      }
+    }
+  },
+  {
+    "planner": "BOMP",
+    "paper_ids": [
+      "A0263"
+    ],
+    "selected_ids": [
+      "A0263"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "O",
+    "title": "A bilevel optimal motion planning (BOMP) model with application to autonomous parking",
+    "calls": 12,
+    "native": 0,
+    "evaluated": 0,
+    "terminal": 0,
+    "collision_free": 0,
+    "joint": 0,
+    "success_rate": 0.0,
+    "success_equivalent_cases": 0.0,
+    "failure_codes": {
+      "optimization_failed": 8,
+      "planning_deadline_exceeded": 4
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "control_effort_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "steering_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "gear_changes": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "smoothness_cost": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      }
+    }
+  },
+  {
+    "planner": "BiRRT_HC",
+    "paper_ids": [
+      "A0007"
+    ],
+    "selected_ids": [
+      "A0007"
+    ],
+    "in_narrative": true,
+    "trials": 30,
+    "family_code": "G",
+    "title": "Hybrid curvature steer: A novel extend function for sampling-based nonholonomic motion planning in tight environments",
+    "calls": 360,
+    "native": 347,
+    "evaluated": 347,
+    "terminal": 186,
+    "collision_free": 338,
+    "joint": 184,
+    "success_rate": 0.5111111111111111,
+    "success_equivalent_cases": 6.133333333333334,
+    "failure_codes": {
+      "collision_or_terminal": 163,
+      "search_budget_exhausted": 13
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 184,
+        "mean": 60.87964224450351,
+        "median": 53.183644637875084,
+        "min": 26.168226175464707,
+        "max": 169.69697469108698,
+        "sample_variance": 961.8563462198456
+      },
+      "control_effort_integral": {
+        "n": 184,
+        "mean": 3.31345118785224,
+        "median": 3.081806245729316,
+        "min": 1.6139812006322114,
+        "max": 11.280265316111107,
+        "sample_variance": 1.61356446637281
+      },
+      "steering_integral": {
+        "n": 184,
+        "mean": 16.985852559548093,
+        "median": 14.190191740796106,
+        "min": 4.10648901498903,
+        "max": 46.67485618791438,
+        "sample_variance": 91.40817285059433
+      },
+      "gear_changes": {
+        "n": 184,
+        "mean": 6.934782608695652,
+        "median": 7.0,
+        "min": 3.0,
+        "max": 18.0,
+        "sample_variance": 10.924685198384415
+      },
+      "smoothness_cost": {
+        "n": 184,
+        "mean": 237.66695051748158,
+        "median": 207.61985261454646,
+        "min": 83.91733448266469,
+        "max": 610.2681653904076,
+        "sample_variance": 14426.102559020057
+      }
+    }
+  },
+  {
+    "planner": "CC_PRM",
+    "paper_ids": [
+      "A0064"
+    ],
+    "selected_ids": [
+      "A0064"
+    ],
+    "in_narrative": true,
+    "trials": 30,
+    "family_code": "G",
+    "title": "From Reeds and Shepp's to continuous-curvature paths",
+    "calls": 360,
+    "native": 207,
+    "evaluated": 207,
+    "terminal": 207,
+    "collision_free": 207,
+    "joint": 207,
+    "success_rate": 0.575,
+    "success_equivalent_cases": 6.9,
+    "failure_codes": {
+      "roadmap_not_connected": 153
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 207,
+        "mean": 28.625819222442907,
+        "median": 27.317515278112193,
+        "min": 13.60021077647115,
+        "max": 65.72550384960927,
+        "sample_variance": 61.322028715452696
+      },
+      "control_effort_integral": {
+        "n": 207,
+        "mean": 26.359615289704994,
+        "median": 25.684478149043038,
+        "min": 11.357184073326376,
+        "max": 57.75887693420124,
+        "sample_variance": 63.86602599934363
+      },
+      "steering_integral": {
+        "n": 207,
+        "mean": 2.7436027175245474,
+        "median": 2.346751613145374,
+        "min": 0.30773635716041237,
+        "max": 10.682078693904614,
+        "sample_variance": 3.333000671702054
+      },
+      "gear_changes": {
+        "n": 207,
+        "mean": 3.0676328502415457,
+        "median": 3.0,
+        "min": 0.0,
+        "max": 9.0,
+        "sample_variance": 3.0342385441583417
+      },
+      "smoothness_cost": {
+        "n": 207,
+        "mean": 306.37034432350316,
+        "median": 302.6677528669205,
+        "min": 133.70710070482477,
+        "max": 637.010828579097,
+        "sample_variance": 9043.487042622373
+      }
+    }
+  },
+  {
+    "planner": "CPRM",
+    "paper_ids": [
+      "A0267"
+    ],
+    "selected_ids": [
+      "A0267"
+    ],
+    "in_narrative": true,
+    "trials": 30,
+    "family_code": "S",
+    "title": "Randomized motion planning for car-like robots with C-PRM",
+    "calls": 360,
+    "native": 238,
+    "evaluated": 238,
+    "terminal": 104,
+    "collision_free": 226,
+    "joint": 103,
+    "success_rate": 0.2861111111111111,
+    "success_equivalent_cases": 3.433333333333333,
+    "failure_codes": {
+      "collision_or_terminal": 135,
+      "roadmap_query_failed": 122
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 103,
+        "mean": 54.487696585523324,
+        "median": 47.863252112509855,
+        "min": 32.00000268236196,
+        "max": 140.00003708842002,
+        "sample_variance": 443.91909745828514
+      },
+      "control_effort_integral": {
+        "n": 103,
+        "mean": 4.07683104675809,
+        "median": 3.606550728435278,
+        "min": 2.464873320549418,
+        "max": 9.339685159926898,
+        "sample_variance": 1.7246489961419766
+      },
+      "steering_integral": {
+        "n": 103,
+        "mean": 11.609707593209885,
+        "median": 10.276013082351005,
+        "min": 4.066838413985146,
+        "max": 32.125288813735786,
+        "sample_variance": 20.82250270933665
+      },
+      "gear_changes": {
+        "n": 103,
+        "mean": 5.621359223300971,
+        "median": 5.0,
+        "min": 3.0,
+        "max": 15.0,
+        "sample_variance": 5.296402055968018
+      },
+      "smoothness_cost": {
+        "n": 103,
+        "mean": 184.9721825161846,
+        "median": 162.52664582644468,
+        "min": 89.71767658511617,
+        "max": 464.98325276666486,
+        "sample_variance": 4145.048123009446
+      }
+    }
+  },
+  {
+    "planner": "DFTPAV_Path",
+    "paper_ids": [
+      "A0084"
+    ],
+    "selected_ids": [
+      "A0084"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "O",
+    "title": "An Efficient Spatial-Temporal Trajectory Planner for Autonomous Vehicles in Unstructured Environments",
+    "calls": 12,
+    "native": 10,
+    "evaluated": 10,
+    "terminal": 8,
+    "collision_free": 6,
+    "joint": 6,
+    "success_rate": 0.5,
+    "success_equivalent_cases": 6.0,
+    "failure_codes": {
+      "collision_or_terminal": 4,
+      "planning_deadline_exceeded": 1,
+      "optimization_failed": 1
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 6,
+        "mean": 21.90875451177414,
+        "median": 19.97311189049719,
+        "min": 17.691449859935418,
+        "max": 31.516059248624448,
+        "sample_variance": 26.41133758305652
+      },
+      "control_effort_integral": {
+        "n": 6,
+        "mean": 2.3380575998897597,
+        "median": 2.006889861683516,
+        "min": 1.6965483953541975,
+        "max": 4.283477733121053,
+        "sample_variance": 0.9425897506565475
+      },
+      "steering_integral": {
+        "n": 6,
+        "mean": 5.398388777176169,
+        "median": 4.653295642422243,
+        "min": 3.657520183631003,
+        "max": 8.617261711966389,
+        "sample_variance": 4.052331782106317
+      },
+      "gear_changes": {
+        "n": 6,
+        "mean": 1.5,
+        "median": 1.5,
+        "min": 1.0,
+        "max": 2.0,
+        "sample_variance": 0.3
+      },
+      "smoothness_cost": {
+        "n": 6,
+        "mean": 84.86446377065928,
+        "median": 71.59128998008565,
+        "min": 63.79013522659092,
+        "max": 123.37926247809763,
+        "sample_variance": 720.511774155259
+      }
+    }
+  },
+  {
+    "planner": "DL_IAPS_PJSO",
+    "paper_ids": [
+      "A0355"
+    ],
+    "selected_ids": [
+      "A0355"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "O",
+    "title": "Autonomous Driving Trajectory Optimization with Dual-Loop Iterative Anchoring Path Smoothing and Piecewise-Jerk Speed Optimization",
+    "calls": 12,
+    "native": 3,
+    "evaluated": 3,
+    "terminal": 3,
+    "collision_free": 3,
+    "joint": 3,
+    "success_rate": 0.25,
+    "success_equivalent_cases": 3.0,
+    "failure_codes": {
+      "path_iteration_limit": 4,
+      "path_time_limit": 5
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 3,
+        "mean": 62.759457636594284,
+        "median": 47.044086382657795,
+        "min": 30.909566333086357,
+        "max": 110.3247201940387,
+        "sample_variance": 1761.9213359264736
+      },
+      "control_effort_integral": {
+        "n": 3,
+        "mean": 0.5767555221001253,
+        "median": 0.5538805106978248,
+        "min": 0.4487746971984662,
+        "max": 0.7276113584040849,
+        "sample_variance": 0.019829920518065775
+      },
+      "steering_integral": {
+        "n": 3,
+        "mean": 11.298530436433973,
+        "median": 5.744745702901968,
+        "min": 3.3533857229220585,
+        "max": 24.79745988347789,
+        "sample_variance": 138.09547280066445
+      },
+      "gear_changes": {
+        "n": 3,
+        "mean": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "sample_variance": 0.0
+      },
+      "smoothness_cost": {
+        "n": 3,
+        "mean": 123.75285958534097,
+        "median": 69.72357061306052,
+        "min": 44.07266233619883,
+        "max": 257.46234580676355,
+        "sample_variance": 13573.16230305459
+      }
+    }
+  },
+  {
+    "planner": "FeedbackParking",
+    "paper_ids": [
+      "A0185"
+    ],
+    "selected_ids": [
+      "A0185"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "F",
+    "title": "Path planning for autonomous car parking",
+    "calls": 12,
+    "native": 4,
+    "evaluated": 4,
+    "terminal": 0,
+    "collision_free": 2,
+    "joint": 0,
+    "success_rate": 0.0,
+    "success_equivalent_cases": 0.0,
+    "failure_codes": {
+      "collision_or_terminal": 4,
+      "not_applicable": 8
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "control_effort_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "steering_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "gear_changes": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "smoothness_cost": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      }
+    }
+  },
+  {
+    "planner": "GuidanceRules",
+    "paper_ids": [
+      "A0276"
+    ],
+    "selected_ids": [
+      "A0276"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "K",
+    "title": "Guidance control for parallel parking tasks",
+    "calls": 12,
+    "native": 0,
+    "evaluated": 0,
+    "terminal": 0,
+    "collision_free": 0,
+    "joint": 0,
+    "success_rate": 0.0,
+    "success_equivalent_cases": 0.0,
+    "failure_codes": {
+      "unsupported_heading": 12
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "control_effort_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "steering_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "gear_changes": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "smoothness_cost": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      }
+    }
+  },
+  {
+    "planner": "HA_CG",
+    "paper_ids": [
+      "A0049"
+    ],
+    "selected_ids": [
+      "A0049"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "S",
+    "title": "Path planning for autonomous vehicles in unknown semi-structured environments",
+    "calls": 12,
+    "native": 12,
+    "evaluated": 12,
+    "terminal": 6,
+    "collision_free": 9,
+    "joint": 4,
+    "success_rate": 0.3333333333333333,
+    "success_equivalent_cases": 4.0,
+    "failure_codes": {
+      "collision_or_terminal": 8
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 4,
+        "mean": 26.319628608236926,
+        "median": 26.89494737770174,
+        "min": 24.01458159852909,
+        "max": 27.474038079015138,
+        "sample_variance": 2.4582372806859483
+      },
+      "control_effort_integral": {
+        "n": 4,
+        "mean": 2.5916986919415135,
+        "median": 2.357561193924967,
+        "min": 2.220792893521698,
+        "max": 3.430879486394422,
+        "sample_variance": 0.3183813943456737
+      },
+      "steering_integral": {
+        "n": 4,
+        "mean": 6.438552454432177,
+        "median": 6.7239026968638616,
+        "min": 3.9758779145474206,
+        "max": 8.330526509453563,
+        "sample_variance": 3.3304227305723226
+      },
+      "gear_changes": {
+        "n": 4,
+        "mean": 1.75,
+        "median": 2.0,
+        "min": 1.0,
+        "max": 2.0,
+        "sample_variance": 0.25
+      },
+      "smoothness_cost": {
+        "n": 4,
+        "mean": 99.0525114637369,
+        "median": 98.3146389078883,
+        "min": 84.06757400941842,
+        "max": 115.51319402975261,
+        "sample_variance": 189.24683706469582
+      }
+    }
+  },
+  {
+    "planner": "HJBA",
+    "paper_ids": [
+      "A0036"
+    ],
+    "selected_ids": [
+      "A0036"
+    ],
+    "in_narrative": true,
+    "trials": 30,
+    "family_code": "S",
+    "title": "Fast Path Planning for Autonomous Vehicle Parking With Safety-Guarantee Using Hamilton-Jacobi Reachability",
+    "calls": 360,
+    "native": 358,
+    "evaluated": 358,
+    "terminal": 269,
+    "collision_free": 308,
+    "joint": 232,
+    "success_rate": 0.6444444444444445,
+    "success_equivalent_cases": 7.733333333333333,
+    "failure_codes": {
+      "collision_or_terminal": 126,
+      "search_budget_exhausted": 2
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 232,
+        "mean": 34.12489284432505,
+        "median": 32.28576504796591,
+        "min": 22.67207066705314,
+        "max": 98.46188963821706,
+        "sample_variance": 81.15542496837648
+      },
+      "control_effort_integral": {
+        "n": 232,
+        "mean": 3.4181887262412842,
+        "median": 3.176194229489226,
+        "min": 1.8168809911536443,
+        "max": 8.362421715432532,
+        "sample_variance": 1.1831722658853085
+      },
+      "steering_integral": {
+        "n": 232,
+        "mean": 9.887536413670464,
+        "median": 9.242148585037171,
+        "min": 5.444527595675067,
+        "max": 33.49800179611859,
+        "sample_variance": 9.901615622646366
+      },
+      "gear_changes": {
+        "n": 232,
+        "mean": 2.8836206896551726,
+        "median": 2.0,
+        "min": 1.0,
+        "max": 9.0,
+        "sample_variance": 1.9041461412151068
+      },
+      "smoothness_cost": {
+        "n": 232,
+        "mean": 147.47535484739333,
+        "median": 137.11968138052197,
+        "min": 86.27197479361806,
+        "max": 463.6042351155112,
+        "sample_variance": 1948.030909889851
+      }
+    }
+  },
+  {
+    "planner": "HOPE",
+    "paper_ids": [
+      "A0109"
+    ],
+    "selected_ids": [
+      "A0109"
+    ],
+    "in_narrative": true,
+    "trials": 30,
+    "family_code": "L",
+    "title": "HOPE: A Reinforcement Learning-Based Hybrid Policy Path Planner for Diverse Parking Scenarios",
+    "calls": 360,
+    "native": 353,
+    "evaluated": 353,
+    "terminal": 148,
+    "collision_free": 306,
+    "joint": 136,
+    "success_rate": 0.37777777777777777,
+    "success_equivalent_cases": 4.533333333333333,
+    "failure_codes": {
+      "collision_or_terminal": 217,
+      "hope_outtime": 7
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 136,
+        "mean": 46.49249314679715,
+        "median": 27.961576320957576,
+        "min": 14.473827112834098,
+        "max": 236.0247543110107,
+        "sample_variance": 1547.9278104844836
+      },
+      "control_effort_integral": {
+        "n": 136,
+        "mean": 3.4581839044784335,
+        "median": 3.219266757443161,
+        "min": 1.4543275216593945,
+        "max": 9.110188678373328,
+        "sample_variance": 2.6017928312209904
+      },
+      "steering_integral": {
+        "n": 136,
+        "mean": 11.426646271324492,
+        "median": 6.969553550318686,
+        "min": 2.4830643018588177,
+        "max": 54.015265855808295,
+        "sample_variance": 126.73103176560129
+      },
+      "gear_changes": {
+        "n": 136,
+        "mean": 5.360294117647059,
+        "median": 3.0,
+        "min": 1.0,
+        "max": 35.0,
+        "sample_variance": 42.91367102396514
+      },
+      "smoothness_cost": {
+        "n": 136,
+        "mean": 175.64977234626454,
+        "median": 105.26508865112474,
+        "min": 65.43676183977537,
+        "max": 806.2545453418163,
+        "sample_variance": 23167.691980164636
+      }
+    }
+  },
+  {
+    "planner": "H_OBCA",
+    "paper_ids": [
+      "A0334",
+      "A0339"
+    ],
+    "selected_ids": [
+      "A0339"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "O",
+    "title": "Optimization-Based Collision Avoidance",
+    "calls": 12,
+    "native": 12,
+    "evaluated": 12,
+    "terminal": 12,
+    "collision_free": 4,
+    "joint": 4,
+    "success_rate": 0.3333333333333333,
+    "success_equivalent_cases": 4.0,
+    "failure_codes": {
+      "collision_or_terminal": 8
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 4,
+        "mean": 10.688896846305314,
+        "median": 10.967812435745213,
+        "min": 9.672921236384095,
+        "max": 11.147041277346736,
+        "sample_variance": 0.47404640306627915
+      },
+      "control_effort_integral": {
+        "n": 4,
+        "mean": 7.409499078517096,
+        "median": 6.835862123637588,
+        "min": 6.5435264563860525,
+        "max": 9.422745610407155,
+        "sample_variance": 1.8265199749880743
+      },
+      "steering_integral": {
+        "n": 4,
+        "mean": 2.187043632496595,
+        "median": 2.262966204210702,
+        "min": 1.7552762767314434,
+        "max": 2.4669658448335325,
+        "sample_variance": 0.11633268824904289
+      },
+      "gear_changes": {
+        "n": 4,
+        "mean": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "sample_variance": 0.0
+      },
+      "smoothness_cost": {
+        "n": 4,
+        "mean": 100.96542711013691,
+        "median": 97.96150034741254,
+        "min": 91.15848887433658,
+        "max": 116.78021887138598,
+        "sample_variance": 121.97361400392577
+      }
+    }
+  },
+  {
+    "planner": "IndirectOCP",
+    "paper_ids": [
+      "A0231"
+    ],
+    "selected_ids": [
+      "A0231"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "O",
+    "title": "Fast Planning and Tracking of Complex Autonomous Parking Maneuvers With Optimal Control and Pseudo-Neural Networks",
+    "calls": 12,
+    "native": 0,
+    "evaluated": 0,
+    "terminal": 0,
+    "collision_free": 0,
+    "joint": 0,
+    "success_rate": 0.0,
+    "success_equivalent_cases": 0.0,
+    "failure_codes": {
+      "planning_deadline_exceeded": 12
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "control_effort_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "steering_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "gear_changes": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "smoothness_cost": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      }
+    }
+  },
+  {
+    "planner": "LIOM",
+    "paper_ids": [
+      "A0173"
+    ],
+    "selected_ids": [
+      "A0173"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "O",
+    "title": "Optimization-Based Trajectory Planning for Autonomous Parking With Irregularly Placed Obstacles: A Lightweight Iterative Framework",
+    "calls": 12,
+    "native": 9,
+    "evaluated": 9,
+    "terminal": 5,
+    "collision_free": 5,
+    "joint": 3,
+    "success_rate": 0.25,
+    "success_equivalent_cases": 3.0,
+    "failure_codes": {
+      "optimization_failed": 1,
+      "endpoint_cover_blocked": 2,
+      "collision_or_terminal": 6
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 3,
+        "mean": 13.160528995279945,
+        "median": 11.929488568951623,
+        "min": 11.05532756091798,
+        "max": 16.49677085597023,
+        "sample_variance": 8.53892168175823
+      },
+      "control_effort_integral": {
+        "n": 3,
+        "mean": 8.688271803278703,
+        "median": 7.94044533641522,
+        "min": 7.32413655006214,
+        "max": 10.800233523358749,
+        "sample_variance": 3.440245860346601
+      },
+      "steering_integral": {
+        "n": 3,
+        "mean": 2.2877609891147057,
+        "median": 2.1533280811888265,
+        "min": 1.8393371562800291,
+        "max": 2.8706177298752613,
+        "sample_variance": 0.2794390604187837
+      },
+      "gear_changes": {
+        "n": 3,
+        "mean": 2.6666666666666665,
+        "median": 3.0,
+        "min": 2.0,
+        "max": 3.0,
+        "sample_variance": 0.3333333333333333
+      },
+      "smoothness_cost": {
+        "n": 3,
+        "mean": 123.09366125726741,
+        "median": 116.94754279937402,
+        "min": 110.93773417604046,
+        "max": 141.39570679638777,
+        "sample_variance": 260.25310310929996
+      }
+    }
+  },
+  {
+    "planner": "LamirauxSmooth",
+    "paper_ids": [
+      "A0140"
+    ],
+    "selected_ids": [
+      "A0140"
+    ],
+    "in_narrative": true,
+    "trials": 30,
+    "family_code": "G",
+    "title": "Smooth motion planning for car-like vehicles",
+    "calls": 360,
+    "native": 203,
+    "evaluated": 202,
+    "terminal": 202,
+    "collision_free": 200,
+    "joint": 200,
+    "success_rate": 0.5555555555555556,
+    "success_equivalent_cases": 6.666666666666667,
+    "failure_codes": {
+      "planning_deadline_exceeded": 38,
+      "subdivision_failed": 119,
+      "reference_resource_limit": 1,
+      "collision_or_terminal": 2
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 200,
+        "mean": 41.06766105217867,
+        "median": 22.86794245791142,
+        "min": 13.640952619733637,
+        "max": 565.9593899443022,
+        "sample_variance": 5041.972738716435
+      },
+      "control_effort_integral": {
+        "n": 200,
+        "mean": 8.912038592148424,
+        "median": 5.14367611158049,
+        "min": 1.62605095519519,
+        "max": 154.86505810856028,
+        "sample_variance": 293.96697355690105
+      },
+      "steering_integral": {
+        "n": 200,
+        "mean": 4.100687601265861,
+        "median": 3.334299346111406,
+        "min": 1.4153291224564972,
+        "max": 16.628286854606955,
+        "sample_variance": 6.953082132666306
+      },
+      "gear_changes": {
+        "n": 200,
+        "mean": 8.88,
+        "median": 3.0,
+        "min": 1.0,
+        "max": 215.0,
+        "sample_variance": 660.6387939698493
+      },
+      "smoothness_cost": {
+        "n": 200,
+        "mean": 174.52726193414284,
+        "median": 98.28361585489085,
+        "min": 62.03270763684297,
+        "max": 2779.732093632607,
+        "sample_variance": 99715.1895077436
+      }
+    }
+  },
+  {
+    "planner": "LatticeOCP",
+    "paper_ids": [
+      "A0012"
+    ],
+    "selected_ids": [
+      "A0012"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "O",
+    "title": "Improved Path Planning by Tightly Combining Lattice-Based Path Planning and Optimal Control",
+    "calls": 12,
+    "native": 0,
+    "evaluated": 0,
+    "terminal": 0,
+    "collision_free": 0,
+    "joint": 0,
+    "success_rate": 0.0,
+    "success_equivalent_cases": 0.0,
+    "failure_codes": {
+      "lattice_search_failed": 3,
+      "endpoint_circle_cover_blocked": 7,
+      "improvement_failed": 2
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "control_effort_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "steering_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "gear_changes": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "smoothness_cost": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      }
+    }
+  },
+  {
+    "planner": "LaumondRS",
+    "paper_ids": [
+      "A0145"
+    ],
+    "selected_ids": [
+      "A0145"
+    ],
+    "in_narrative": true,
+    "trials": 30,
+    "family_code": "G",
+    "title": "A Motion Planner for Nonholonomic Mobile Robots",
+    "calls": 360,
+    "native": 350,
+    "evaluated": 327,
+    "terminal": 152,
+    "collision_free": 96,
+    "joint": 41,
+    "success_rate": 0.11388888888888889,
+    "success_equivalent_cases": 1.3666666666666667,
+    "failure_codes": {
+      "collision_or_terminal": 286,
+      "planning_deadline_exceeded": 4,
+      "reference_resource_limit": 12,
+      "subdivision_failed": 6,
+      "tracking_failed": 11
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 41,
+        "mean": 27.24876351142638,
+        "median": 24.01457801012453,
+        "min": 24.01457801012453,
+        "max": 58.851143483618024,
+        "sample_variance": 77.46959236865678
+      },
+      "control_effort_integral": {
+        "n": 41,
+        "mean": 2.7771117591106678,
+        "median": 2.4027328786787825,
+        "min": 2.090830643634975,
+        "max": 6.7001869537829855,
+        "sample_variance": 1.0156333690139783
+      },
+      "steering_integral": {
+        "n": 41,
+        "mean": 8.507705206097768,
+        "median": 7.015872091706199,
+        "min": 7.015872091706199,
+        "max": 21.50003184914808,
+        "sample_variance": 14.503725852494897
+      },
+      "gear_changes": {
+        "n": 41,
+        "mean": 2.4146341463414633,
+        "median": 2.0,
+        "min": 2.0,
+        "max": 8.0,
+        "sample_variance": 1.698780487804878
+      },
+      "smoothness_cost": {
+        "n": 41,
+        "mean": 124.92134038379167,
+        "median": 104.18604970384982,
+        "min": 104.18604970384982,
+        "max": 322.0021880293107,
+        "sample_variance": 2846.5412921913867
+      }
+    }
+  },
+  {
+    "planner": "NeuralFieldParking",
+    "paper_ids": [
+      "A0319"
+    ],
+    "selected_ids": [
+      "A0319"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "F",
+    "title": "Real-time collision-free motion planning of a mobile robot using a neural dynamics-based approach",
+    "calls": 12,
+    "native": 0,
+    "evaluated": 0,
+    "terminal": 0,
+    "collision_free": 0,
+    "joint": 0,
+    "success_rate": 0.0,
+    "success_equivalent_cases": 0.0,
+    "failure_codes": {
+      "neural_dynamics_budget": 12
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "control_effort_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "steering_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "gear_changes": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "smoothness_cost": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      }
+    }
+  },
+  {
+    "planner": "OSEHS",
+    "paper_ids": [
+      "A0028"
+    ],
+    "selected_ids": [
+      "A0028"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "S",
+    "title": "Path planning with orientation-aware space exploration guided heuristic search for autonomous parking and maneuvering",
+    "calls": 12,
+    "native": 4,
+    "evaluated": 4,
+    "terminal": 2,
+    "collision_free": 3,
+    "joint": 1,
+    "success_rate": 0.08333333333333333,
+    "success_equivalent_cases": 1.0,
+    "failure_codes": {
+      "collision_or_terminal": 3,
+      "kinematic_search_failed": 8
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 1,
+        "mean": 48.48587461647966,
+        "median": 48.48587461647966,
+        "min": 48.48587461647966,
+        "max": 48.48587461647966,
+        "sample_variance": null
+      },
+      "control_effort_integral": {
+        "n": 1,
+        "mean": 4.7185521854565415,
+        "median": 4.7185521854565415,
+        "min": 4.7185521854565415,
+        "max": 4.7185521854565415,
+        "sample_variance": null
+      },
+      "steering_integral": {
+        "n": 1,
+        "mean": 12.931972156611858,
+        "median": 12.931972156611858,
+        "min": 12.931972156611858,
+        "max": 12.931972156611858,
+        "sample_variance": null
+      },
+      "gear_changes": {
+        "n": 1,
+        "mean": 7.0,
+        "median": 7.0,
+        "min": 7.0,
+        "max": 7.0,
+        "sample_variance": null
+      },
+      "smoothness_cost": {
+        "n": 1,
+        "mean": 211.505243420684,
+        "median": 211.505243420684,
+        "min": 211.505243420684,
+        "max": 211.505243420684,
+        "sample_variance": null
+      }
+    }
+  },
+  {
+    "planner": "PointPotentialOCP",
+    "paper_ids": [
+      "A0132"
+    ],
+    "selected_ids": [
+      "A0132"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "O",
+    "title": "Computation of time optimal movements for autonomous parking of non-holonomic mobile platforms",
+    "calls": 12,
+    "native": 0,
+    "evaluated": 0,
+    "terminal": 0,
+    "collision_free": 0,
+    "joint": 0,
+    "success_rate": 0.0,
+    "success_equivalent_cases": 0.0,
+    "failure_codes": {
+      "planning_deadline_exceeded": 12
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "control_effort_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "steering_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "gear_changes": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "smoothness_cost": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      }
+    }
+  },
+  {
+    "planner": "RITP",
+    "paper_ids": [
+      "A0176"
+    ],
+    "selected_ids": [
+      "A0176"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "O",
+    "title": "A rapid iterative trajectory planning method for automated parking through differential flatness",
+    "calls": 12,
+    "native": 0,
+    "evaluated": 0,
+    "terminal": 0,
+    "collision_free": 0,
+    "joint": 0,
+    "success_rate": 0.0,
+    "success_equivalent_cases": 0.0,
+    "failure_codes": {
+      "steering_bound_exceeded": 12
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "control_effort_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "steering_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "gear_changes": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "smoothness_cost": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      }
+    }
+  },
+  {
+    "planner": "RRTStarConnect",
+    "paper_ids": [
+      "A0130"
+    ],
+    "selected_ids": [
+      "A0130"
+    ],
+    "in_narrative": true,
+    "trials": 30,
+    "family_code": "S",
+    "title": "RRT\u2217-Connect: Faster, asymptotically optimal motion planning",
+    "calls": 360,
+    "native": 358,
+    "evaluated": 358,
+    "terminal": 213,
+    "collision_free": 334,
+    "joint": 202,
+    "success_rate": 0.5611111111111111,
+    "success_equivalent_cases": 6.733333333333333,
+    "failure_codes": {
+      "collision_or_terminal": 156,
+      "no_bidirectional_connection": 2
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 202,
+        "mean": 42.996170582515546,
+        "median": 39.47840053544905,
+        "min": 23.516181206592435,
+        "max": 104.85311363347583,
+        "sample_variance": 242.9293938590565
+      },
+      "control_effort_integral": {
+        "n": 202,
+        "mean": 4.1753749177225385,
+        "median": 3.831821249965826,
+        "min": 1.853960154708521,
+        "max": 10.022755856071393,
+        "sample_variance": 2.4491061733511756
+      },
+      "steering_integral": {
+        "n": 202,
+        "mean": 12.3732634909421,
+        "median": 11.314786602964624,
+        "min": 4.800630706642882,
+        "max": 28.80271655698973,
+        "sample_variance": 25.221232984969028
+      },
+      "gear_changes": {
+        "n": 202,
+        "mean": 4.316831683168317,
+        "median": 4.0,
+        "min": 1.0,
+        "max": 13.0,
+        "sample_variance": 4.695138170533471
+      },
+      "smoothness_cost": {
+        "n": 202,
+        "mean": 187.070542502488,
+        "median": 172.08112488043042,
+        "min": 74.27721233389452,
+        "max": 430.7804794488385,
+        "sample_variance": 5188.545723752783
+      }
+    }
+  },
+  {
+    "planner": "ReedsSheppBaseline",
+    "paper_ids": [
+      "A0250"
+    ],
+    "selected_ids": [
+      "A0250"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "G",
+    "title": "Optimal paths for a car that goes both forwards and backwards",
+    "calls": 12,
+    "native": 1,
+    "evaluated": 1,
+    "terminal": 1,
+    "collision_free": 1,
+    "joint": 1,
+    "success_rate": 0.08333333333333333,
+    "success_equivalent_cases": 1.0,
+    "failure_codes": {
+      "shortest_connection_collision": 11
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 1,
+        "mean": 24.01457801012453,
+        "median": 24.01457801012453,
+        "min": 24.01457801012453,
+        "max": 24.01457801012453,
+        "sample_variance": null
+      },
+      "control_effort_integral": {
+        "n": 1,
+        "mean": 2.4027328786787825,
+        "median": 2.4027328786787825,
+        "min": 2.4027328786787825,
+        "max": 2.4027328786787825,
+        "sample_variance": null
+      },
+      "steering_integral": {
+        "n": 1,
+        "mean": 7.015872091706199,
+        "median": 7.015872091706199,
+        "min": 7.015872091706199,
+        "max": 7.015872091706199,
+        "sample_variance": null
+      },
+      "gear_changes": {
+        "n": 1,
+        "mean": 2.0,
+        "median": 2.0,
+        "min": 2.0,
+        "max": 2.0,
+        "sample_variance": null
+      },
+      "smoothness_cost": {
+        "n": 1,
+        "mean": 104.18604970384982,
+        "median": 104.18604970384982,
+        "min": 104.18604970384982,
+        "max": 104.18604970384982,
+        "sample_variance": null
+      }
+    }
+  },
+  {
+    "planner": "SE2_NMPC",
+    "paper_ids": [
+      "A0255"
+    ],
+    "selected_ids": [
+      "A0255"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "O",
+    "title": "Online Motion Planning based on Nonlinear Model Predictive Control with Non-Euclidean Rotation Groups",
+    "calls": 12,
+    "native": 6,
+    "evaluated": 6,
+    "terminal": 6,
+    "collision_free": 6,
+    "joint": 6,
+    "success_rate": 0.5,
+    "success_equivalent_cases": 6.0,
+    "failure_codes": {
+      "optimization_failed": 6
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 6,
+        "mean": 10.99519613792441,
+        "median": 10.240767525924081,
+        "min": 9.229607829003593,
+        "max": 15.414974688720266,
+        "sample_variance": 5.196043039777584
+      },
+      "control_effort_integral": {
+        "n": 6,
+        "mean": 14.351027115695848,
+        "median": 13.791677302268909,
+        "min": 12.123487003428108,
+        "max": 18.24252157029769,
+        "sample_variance": 5.772016435745844
+      },
+      "steering_integral": {
+        "n": 6,
+        "mean": 1.8907255091074866,
+        "median": 1.8536415567660272,
+        "min": 1.3532057086628133,
+        "max": 2.7176985929913027,
+        "sample_variance": 0.21923399851462935
+      },
+      "gear_changes": {
+        "n": 6,
+        "mean": 1.3333333333333333,
+        "median": 1.0,
+        "min": 1.0,
+        "max": 3.0,
+        "sample_variance": 0.6666666666666666
+      },
+      "smoothness_cost": {
+        "n": 6,
+        "mean": 169.08419291470003,
+        "median": 160.50378158435836,
+        "min": 143.92571532784416,
+        "max": 224.60220163288994,
+        "sample_variance": 898.4528942937005
+      }
+    }
+  },
+  {
+    "planner": "Sinusoid_RTR",
+    "paper_ids": [
+      "A0222"
+    ],
+    "selected_ids": [
+      "A0222"
+    ],
+    "in_narrative": true,
+    "trials": 30,
+    "family_code": "G",
+    "title": "Steering nonholonomic systems using sinusoids",
+    "calls": 360,
+    "native": 322,
+    "evaluated": 322,
+    "terminal": 322,
+    "collision_free": 305,
+    "joint": 305,
+    "success_rate": 0.8472222222222222,
+    "success_equivalent_cases": 10.166666666666666,
+    "failure_codes": {
+      "collision_or_terminal": 17,
+      "subdivision_failed": 35,
+      "global_search_failed": 1,
+      "planning_deadline_exceeded": 2
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 305,
+        "mean": 110.39637851584438,
+        "median": 86.4869028542848,
+        "min": 36.967924324411854,
+        "max": 371.3047873279972,
+        "sample_variance": 4433.272450474822
+      },
+      "control_effort_integral": {
+        "n": 305,
+        "mean": 12.505087985485794,
+        "median": 9.660533886311601,
+        "min": 3.732763751679072,
+        "max": 47.72364377434773,
+        "sample_variance": 75.454261792037
+      },
+      "steering_integral": {
+        "n": 305,
+        "mean": 12.00689497150713,
+        "median": 10.236355316822452,
+        "min": 3.734487378172447,
+        "max": 55.20054465504889,
+        "sample_variance": 53.24244728982226
+      },
+      "gear_changes": {
+        "n": 305,
+        "mean": 22.35081967213115,
+        "median": 16.0,
+        "min": 2.0,
+        "max": 108.0,
+        "sample_variance": 457.1890207075065
+      },
+      "smoothness_cost": {
+        "n": 305,
+        "mean": 356.87392793058495,
+        "median": 281.26937432088397,
+        "min": 91.37721362650453,
+        "max": 1163.9815584271273,
+        "sample_variance": 54095.86332142912
+      }
+    }
+  },
+  {
+    "planner": "TDR_OBCA",
+    "paper_ids": [
+      "A0086"
+    ],
+    "selected_ids": [
+      "A0086"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "O",
+    "title": "TDR-OBCA: A Reliable Planner for Autonomous Driving in Free-Space Environment",
+    "calls": 12,
+    "native": 11,
+    "evaluated": 11,
+    "terminal": 11,
+    "collision_free": 5,
+    "joint": 5,
+    "success_rate": 0.4166666666666667,
+    "success_equivalent_cases": 5.0,
+    "failure_codes": {
+      "optimization_failed": 1,
+      "collision_or_terminal": 6
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 5,
+        "mean": 15.887670574065687,
+        "median": 15.182266455182345,
+        "min": 13.820108781070633,
+        "max": 19.58381335798346,
+        "sample_variance": 5.032593478735438
+      },
+      "control_effort_integral": {
+        "n": 5,
+        "mean": 11.401189601427198,
+        "median": 11.046044142282076,
+        "min": 9.478173366678858,
+        "max": 14.752466784699179,
+        "sample_variance": 3.9964220207823233
+      },
+      "steering_integral": {
+        "n": 5,
+        "mean": 1.8252130834887144,
+        "median": 1.4739760102425787,
+        "min": 1.2796890565064234,
+        "max": 3.1469325552887804,
+        "sample_variance": 0.6140985673231312
+      },
+      "gear_changes": {
+        "n": 5,
+        "mean": 1.2,
+        "median": 1.0,
+        "min": 1.0,
+        "max": 2.0,
+        "sample_variance": 0.2
+      },
+      "smoothness_cost": {
+        "n": 5,
+        "mean": 138.2640268491591,
+        "median": 130.8371166311575,
+        "min": 122.23178917605847,
+        "max": 171.79996769365667,
+        "sample_variance": 376.4820715126507
+      }
+    }
+  },
+  {
+    "planner": "TEB",
+    "paper_ids": [
+      "A0254"
+    ],
+    "selected_ids": [
+      "A0254"
+    ],
+    "in_narrative": true,
+    "trials": 30,
+    "family_code": "S",
+    "title": "Integrated online trajectory planning and optimization in distinctive topologies",
+    "calls": 360,
+    "native": 360,
+    "evaluated": 360,
+    "terminal": 330,
+    "collision_free": 240,
+    "joint": 211,
+    "success_rate": 0.5861111111111111,
+    "success_equivalent_cases": 7.033333333333333,
+    "failure_codes": {
+      "collision_or_terminal": 149
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 211,
+        "mean": 17.205127431935548,
+        "median": 17.570508376485034,
+        "min": 12.698730537470098,
+        "max": 24.335462583390736,
+        "sample_variance": 12.70815676886843
+      },
+      "control_effort_integral": {
+        "n": 211,
+        "mean": 4.267565010975958,
+        "median": 4.707714918483374,
+        "min": 2.347962191856225,
+        "max": 5.9806373192809215,
+        "sample_variance": 1.6674316420276907
+      },
+      "steering_integral": {
+        "n": 211,
+        "mean": 4.171197892265016,
+        "median": 4.207832052252482,
+        "min": 2.5551219778517735,
+        "max": 5.680689098010873,
+        "sample_variance": 0.9444250168542418
+      },
+      "gear_changes": {
+        "n": 211,
+        "mean": 1.995260663507109,
+        "median": 2.0,
+        "min": 1.0,
+        "max": 4.0,
+        "sample_variance": 0.8618821936357481
+      },
+      "smoothness_cost": {
+        "n": 211,
+        "mean": 94.36393234994529,
+        "median": 88.72746739091426,
+        "min": 68.60051161756522,
+        "max": 122.57103333526106,
+        "sample_variance": 366.98213595765367
+      }
+    }
+  },
+  {
+    "planner": "TPCKC",
+    "paper_ids": [
+      "A0072"
+    ],
+    "selected_ids": [
+      "A0072"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "O",
+    "title": "Fast Optimization-Based Trajectory Planning With Cumulative Key Constraints for Automated Parking in Unstructured Environments",
+    "calls": 12,
+    "native": 4,
+    "evaluated": 4,
+    "terminal": 4,
+    "collision_free": 3,
+    "joint": 3,
+    "success_rate": 0.25,
+    "success_equivalent_cases": 3.0,
+    "failure_codes": {
+      "planning_deadline_exceeded": 7,
+      "intermediate_failed": 1,
+      "collision_or_terminal": 1
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 3,
+        "mean": 9.750342221573447,
+        "median": 9.771417435394946,
+        "min": 9.20976803826435,
+        "max": 10.269841191061046,
+        "sample_variance": 0.28127189579829787
+      },
+      "control_effort_integral": {
+        "n": 3,
+        "mean": 9.273676412445473,
+        "median": 9.640457316679292,
+        "min": 8.100289740320381,
+        "max": 10.080282180336745,
+        "sample_variance": 1.0809886894134224
+      },
+      "steering_integral": {
+        "n": 3,
+        "mean": 1.9531670831636463,
+        "median": 1.8771986621658918,
+        "min": 1.840897830139876,
+        "max": 2.141404757185171,
+        "sample_variance": 0.02690450404222063
+      },
+      "gear_changes": {
+        "n": 3,
+        "mean": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "sample_variance": 0.0
+      },
+      "smoothness_cost": {
+        "n": 3,
+        "mean": 117.26843495609118,
+        "median": 122.81862073864463,
+        "min": 104.41187570460256,
+        "max": 124.57480842502636,
+        "sample_variance": 124.7393856377279
+      }
+    }
+  },
+  {
+    "planner": "TriangleArea",
+    "paper_ids": [
+      "A0161"
+    ],
+    "selected_ids": [
+      "A0161"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "O",
+    "title": "A unified motion planning method for parking an autonomous vehicle in the presence of irregularly placed obstacles",
+    "calls": 12,
+    "native": 7,
+    "evaluated": 7,
+    "terminal": 7,
+    "collision_free": 2,
+    "joint": 2,
+    "success_rate": 0.16666666666666666,
+    "success_equivalent_cases": 2.0,
+    "failure_codes": {
+      "collision_or_terminal": 5,
+      "optimization_failed": 5
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 2,
+        "mean": 9.425846396303236,
+        "median": 9.425846396303236,
+        "min": 8.949547175049224,
+        "max": 9.902145617557247,
+        "sample_variance": 0.4537218963343558
+      },
+      "control_effort_integral": {
+        "n": 2,
+        "mean": 10.122233226559846,
+        "median": 10.122233226559846,
+        "min": 9.2808581567868,
+        "max": 10.963608296332893,
+        "sample_variance": 1.4158240160711968
+      },
+      "steering_integral": {
+        "n": 2,
+        "mean": 1.9073216640783952,
+        "median": 1.9073216640783952,
+        "min": 1.7680818943058916,
+        "max": 2.046561433850899,
+        "sample_variance": 0.038775426972599635
+      },
+      "gear_changes": {
+        "n": 2,
+        "mean": 1.0,
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "sample_variance": 0.0
+      },
+      "smoothness_cost": {
+        "n": 2,
+        "mean": 125.29554890638242,
+        "median": 125.29554890638242,
+        "min": 115.48940051092691,
+        "max": 135.10169730183793,
+        "sample_variance": 192.32109270738928
+      }
+    }
+  },
+  {
+    "planner": "VPF",
+    "paper_ids": [
+      "A0338"
+    ],
+    "selected_ids": [
+      "A0338"
+    ],
+    "in_narrative": true,
+    "trials": 1,
+    "family_code": "O",
+    "title": "A guaranteed collision-free trajectory planning method for autonomous parking",
+    "calls": 12,
+    "native": 0,
+    "evaluated": 0,
+    "terminal": 0,
+    "collision_free": 0,
+    "joint": 0,
+    "success_rate": 0.0,
+    "success_equivalent_cases": 0.0,
+    "failure_codes": {
+      "planning_deadline_exceeded": 1,
+      "optimization_failed": 11
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "control_effort_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "steering_integral": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "gear_changes": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      },
+      "smoothness_cost": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "min": null,
+        "max": null,
+        "sample_variance": null
+      }
+    }
+  },
+  {
+    "planner": "WGRRT",
+    "paper_ids": [
+      "A0298"
+    ],
+    "selected_ids": [
+      "A0298"
+    ],
+    "in_narrative": true,
+    "trials": 30,
+    "family_code": "S",
+    "title": "A two-stage RRT path planner for automated parking",
+    "calls": 360,
+    "native": 304,
+    "evaluated": 304,
+    "terminal": 162,
+    "collision_free": 105,
+    "joint": 40,
+    "success_rate": 0.1111111111111111,
+    "success_equivalent_cases": 1.3333333333333333,
+    "failure_codes": {
+      "collision_or_terminal": 264,
+      "waypoint_connection_failed": 56
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 40,
+        "mean": 28.120934139426748,
+        "median": 24.03433477646724,
+        "min": 23.728813153681873,
+        "max": 52.05997679588938,
+        "sample_variance": 81.448474610446
+      },
+      "control_effort_integral": {
+        "n": 40,
+        "mean": 2.5878820991467646,
+        "median": 2.4052409485009196,
+        "min": 1.8606821519827972,
+        "max": 5.194557161955331,
+        "sample_variance": 0.4710127018706342
+      },
+      "steering_integral": {
+        "n": 40,
+        "mean": 8.963737722026886,
+        "median": 7.060530497614827,
+        "min": 6.876732799378688,
+        "max": 20.013476386488744,
+        "sample_variance": 16.93824254961416
+      },
+      "gear_changes": {
+        "n": 40,
+        "mean": 2.5,
+        "median": 2.0,
+        "min": 1.0,
+        "max": 5.0,
+        "sample_variance": 1.0769230769230769
+      },
+      "smoothness_cost": {
+        "n": 40,
+        "mean": 128.0161982117365,
+        "median": 104.55272651321977,
+        "min": 96.6022425926613,
+        "max": 265.6479194921917,
+        "sample_variance": 2581.907501322262
+      }
+    }
+  },
+  {
+    "planner": "DPGrid",
+    "paper_ids": [
+      "A0256"
+    ],
+    "selected_ids": [],
+    "in_narrative": false,
+    "trials": 1,
+    "family_code": "Additional control",
+    "title": "DPGrid",
+    "calls": 12,
+    "native": 11,
+    "evaluated": 11,
+    "terminal": 10,
+    "collision_free": 11,
+    "joint": 10,
+    "success_rate": 0.8333333333333334,
+    "success_equivalent_cases": 10.0,
+    "failure_codes": {
+      "search_failed": 1,
+      "collision_or_terminal": 1
+    },
+    "quality": {
+      "execution_time_s": {
+        "n": 10,
+        "mean": 30.475441477366065,
+        "median": 30.23543691473812,
+        "min": 14.898809386935161,
+        "max": 44.94529082904768,
+        "sample_variance": 163.26297423281056
+      },
+      "control_effort_integral": {
+        "n": 10,
+        "mean": 7.711044419362028,
+        "median": 7.1825312698934205,
+        "min": 2.7339824539690207,
+        "max": 14.991925623474843,
+        "sample_variance": 17.451752446192256
+      },
+      "steering_integral": {
+        "n": 10,
+        "mean": 4.180991831154718,
+        "median": 3.7487011910000607,
+        "min": 0.8838615034359815,
+        "max": 13.01930110489822,
+        "sample_variance": 14.633320230213124
+      },
+      "gear_changes": {
+        "n": 10,
+        "mean": 2.7,
+        "median": 2.5,
+        "min": 1.0,
+        "max": 5.0,
+        "sample_variance": 1.3444444444444446
+      },
+      "smoothness_cost": {
+        "n": 10,
+        "mean": 132.42036250516745,
+        "median": 116.9561456331682,
+        "min": 98.65068151282199,
+        "max": 182.5328355886724,
+        "sample_variance": 922.4904931347064
+      }
+    }
+  }
+]

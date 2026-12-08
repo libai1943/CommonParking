@@ -1,5 +1,6 @@
 function [trajectory,solver,native] = Solve(c,options)
 % Algorithm 1: constant initial guess, decreasing MAKKT relaxation, PSOC NLP.
+cp.Budget('check');
 runtime=cp.AmplRuntime();folder=cp.RuntimeDirectory();root=fileparts(fileparts(mfilename('fullpath')));
 copyfile(fullfile(root,'model.mod'),folder);N=options.nodes;v=c.vehicle;polygons=parking.PolygonData(c);
 [tau,D,weight,barycentric]=cp.LegendreLobatto(N);M=polygons.count;counts=cellfun(@(p)size(p,1),polygons.vertices);

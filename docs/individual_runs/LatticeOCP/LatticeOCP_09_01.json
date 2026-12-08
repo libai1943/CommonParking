@@ -1,0 +1,1 @@
+{"planner":"LatticeOCP","case_id":9,"trial":1,"seed":261209901.0,"budget_ms":5000,"planning_wall_s":0.7976317,"planner_status":{"success":false,"code":"lattice_search_failed","message":"The specified primitive graph did not find a route within the resource bounds."}}

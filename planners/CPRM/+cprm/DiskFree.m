@@ -1,5 +1,6 @@
 function valid=DiskFree(points,c,radius)
 % The paper explicitly permits a small orientation-free disk in control space.
+cp.Budget('check');
 valid=true(size(points,1),1);polygons=parking.PolygonData(c);
 for j=1:polygons.count
  p=polygons.vertices{j};distance=inf(size(points,1),1);

@@ -1,0 +1,1 @@
+{"planner":"FeedbackParking","case_id":7,"trial":1,"seed":261209701.0,"budget_ms":5000,"planning_wall_s":0.0005805,"planner_status":{"success":false,"code":"not_applicable","message":"An end wall and several skewed side-row vehicles do not define the source single quadrangular bay/aisle structure."}}

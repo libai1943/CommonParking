@@ -1,4 +1,5 @@
 function [z,problem]=Prepare(path,c,o)
+cp.Budget('check');
 seed=cp.EmptyResult('DFTPAV_seed',c.id,'path');seed.path=path;ref=cpe.MakeReference(seed,c);
 n=numel(path.cusp_indices)-1;z=[];segments=cell(n,1);T=zeros(n,1);v=c.vehicle;
 for i=1:n

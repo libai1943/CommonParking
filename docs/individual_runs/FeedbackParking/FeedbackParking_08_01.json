@@ -1,0 +1,1 @@
+{"planner":"FeedbackParking","case_id":8,"trial":1,"seed":261209801.0,"budget_ms":5000,"planning_wall_s":0.0007538,"planner_status":{"success":false,"code":"not_applicable","message":"A post enclosure has no pair of adjoining bay-side obstacles for the source corner-and-aisle construction."}}

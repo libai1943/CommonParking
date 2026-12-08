@@ -1,0 +1,1 @@
+{"planner":"FeedbackParking","case_id":10,"trial":1,"seed":261210001.0,"budget_ms":5000,"planning_wall_s":0.0003719,"planner_status":{"success":false,"code":"not_applicable","message":"The aisle-end wall and single side vehicle do not supply the two-neighbor aisle construction used by this adapter."}}

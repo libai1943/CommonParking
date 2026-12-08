@@ -1,0 +1,1 @@
+{"planner":"TEB","case_id":10,"trial":26,"seed":261210026.0,"budget_ms":5000,"planning_wall_s":1.7038717,"planner_status":{"success":true,"code":"finite_budget_completed","message":"Topology exploration and the fixed-budget soft-constraint LM completed; feasibility is assessed separately."}}

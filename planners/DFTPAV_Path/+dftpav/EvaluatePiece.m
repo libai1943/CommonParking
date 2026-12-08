@@ -1,4 +1,5 @@
 function [pose,speed,native]=EvaluatePiece(C,u,eta,h,vehicle)
+cp.Budget('check');
 xy=dftpav.Basis(u,0)*C;d=dftpav.Basis(u,1)*C;dd=dftpav.Basis(u,2)*C;ddd=dftpav.Basis(u,3)*C;
 speed=vecnorm(d,2,2);cross=d(:,1).*dd(:,2)-d(:,2).*dd(:,1);curvature=eta*cross./speed.^3;
 theta=atan2(eta*d(:,2),eta*d(:,1));pose=[xy theta curvature];

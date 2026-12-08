@@ -1,0 +1,1 @@
+{"planner":"OSEHS","case_id":1,"trial":1,"seed":261209101.0,"budget_ms":5000,"planning_wall_s":1.4824832,"planner_status":{"success":true,"code":"path_found","message":"Directed-circle exploration and circle-guided heuristic search reached the task pose."}}

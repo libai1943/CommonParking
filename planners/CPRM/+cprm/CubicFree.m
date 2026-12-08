@@ -1,4 +1,5 @@
 function valid=CubicFree(piece,c,o)
+cp.Budget('check');
 valid=false;if piece.minimum_speed<=o.minimumSpeed||piece.maximum_curvature>c.vehicle.kappa_max,return;end
 bodyRadius=hypot(max(c.vehicle.lr,c.vehicle.lw+c.vehicle.lf),c.vehicle.lb/2);left=0;right=1;coef=piece.coefficients;
 for depth=0:o.collisionDepth

@@ -1,13 +1,17 @@
 function [x,info]=ConjugateGradient(fun,x,opt)
 % Handwritten nonlinear Polak-Ribiere+ CG with Armijo backtracking and restarts.
 % No fminunc/fmincon/third-party CG is used. Paper does not prescribe a CG variant.
+cp.Budget('check');
 [f,g]=fun(x);direction=-g;history=zeros(opt.maxIterations+1,3);history(1,:)=[f,norm(g,inf),0];
 flag=0;message='iteration_limit';iter=0;
 for iter=1:opt.maxIterations
+    if cp.Budget('remaining')<.6,message='planning_budget';break;end
+    if cp.Budget('remaining')<.3,break;end
     if norm(g,inf)<opt.gradientTolerance,flag=1;message='gradient_tolerance';break;end
     if direction'*g>=-1e-12*norm(g)*max(norm(direction),1),direction=-g;end
     slope=g'*direction;step=min(1,0.3/max(norm(direction,inf),1e-12));accepted=false;
     for back=1:35
+        if cp.Budget('remaining')<.3,break;end
         candidate=x+step*direction;[fn,gn]=fun(candidate);
         if isfinite(fn)&&all(isfinite(gn))&&fn<=f+1e-4*step*slope,accepted=true;break;end
         step=step/2;

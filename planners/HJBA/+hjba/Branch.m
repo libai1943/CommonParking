@@ -1,5 +1,6 @@
 function out=Branch(c,connected,bounds,o)
 % Algorithms 1-2: two independent searches toward ONE connected state.
+cp.Budget('check');
 previous=maxNumCompThreads(1);restore=onCleanup(@()maxNumCompThreads(previous)); %#ok<NASGU>
 t=c.task;roots={[t.x0 t.y0 t.theta0],[t.xf t.yf t.thetaf]};res=[o.forwardResolution,o.backwardResolution];
 connection=reedsSheppConnection('MinTurningRadius',1/c.vehicle.kappa_max,'ForwardCost',1,'ReverseCost',1);

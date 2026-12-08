@@ -1,0 +1,1 @@
+{"planner":"BiRRT_HC","case_id":3,"trial":27,"seed":261209327.0,"budget_ms":5000,"planning_wall_s":4.4089404,"planner_status":{"success":true,"code":"solved","message":"Bidirectional RRT* found a collision-checked HC-Steer path within its search budget."}}

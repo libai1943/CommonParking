@@ -1,6 +1,7 @@
 function result = Plan(c)
+cp.Budget('check');
 options=hobca.Config();result=cp.EmptyResult('H_OBCA',c.id,'trajectory');
-raw=parking.SearchHybridAStar(c,options.search);result.solver.search_success=raw.success;
+raw=cp.InitialSearch(c,options.search);result.solver.search_success=raw.success;
 result.diagnostics=struct('search',raw,'options',options);
 if ~raw.success,result.status.code='search_failed';result.status.message='Hybrid A* did not connect the task.';return;end
 seed=cp.EmptyResult('H_OBCA_initial_path',c.id,'path');

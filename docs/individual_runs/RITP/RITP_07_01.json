@@ -1,0 +1,1 @@
+{"planner":"RITP","case_id":7,"trial":1,"seed":261209701.0,"budget_ms":5000,"planning_wall_s":0.2337103,"planner_status":{"success":false,"code":"steering_bound_exceeded","message":"A phase failed its QP, collision or physical steering check."}}

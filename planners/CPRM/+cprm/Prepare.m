@@ -1,4 +1,5 @@
 function p=Prepare(p)
+cp.Budget('check');
 if strcmp(p.type,'arc'),p.table_t=[0;1];p.table_s=[0;p.length];return;end
 last=inf;
 for count=[16 32 64 128 256 512 1024 2048]

@@ -1,0 +1,1 @@
+{"planner":"TDR_OBCA","case_id":12,"trial":1,"seed":261210201.0,"budget_ms":5000,"planning_wall_s":0.9972164,"planner_status":{"success":true,"code":"solved","message":"TDR-OBCA fixed-time NLP with the common five-state bicycle and exact terminal state converged."}}

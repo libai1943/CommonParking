@@ -1,5 +1,6 @@
 function [maximumCurvature,minimumSpeed]=Extrema(coefficients)
 % Stationary curvature and speed of an individual cubic polynomial span.
+cp.Budget('check');
 px=flipud(coefficients(:,1))';py=flipud(coefficients(:,2))';dx=polyder(px);dy=polyder(py);ddx=polyder(dx);ddy=polyder(dy);
 N=conv(dx,ddy)-conv(dy,ddx);V=conv(dx,dx)+conv(dy,dy);
 stationary=subtract(conv(polyder(N),V),1.5*conv(N,polyder(V)));

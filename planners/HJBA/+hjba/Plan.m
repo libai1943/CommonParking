@@ -1,5 +1,6 @@
 function result=Plan(c)
-o=hjba.Config();result=cp.EmptyResult('HJBA',c.id,'path');previous=maxNumCompThreads(1);restore=onCleanup(@()maxNumCompThreads(previous));old=rng;rng(o.seedBase+c.id);restoreRng=onCleanup(@()rng(old)); %#ok<NASGU>
+cp.Budget('check');
+o=hjba.Config();result=cp.EmptyResult('HJBA',c.id,'path');previous=maxNumCompThreads(1);restore=onCleanup(@()maxNumCompThreads(previous));old=rng;rng(cp.TrialSeed(o.seedBase+c.id));restoreRng=onCleanup(@()rng(old)); %#ok<NASGU>
 folder=getenv('COMMONPARKING_HJBA_DIR');if isempty(folder),folder=fullfile(tempdir,'CommonParking','hjba',computer('arch'));end;if isfolder(folder),addpath(folder);end
 clock=tic;[samples,guidance]=hjba.Guidance(c,o);preparation=toc(clock);result.diagnostics=struct('options',o,'guidance',guidance);
 if isempty(samples),result.status.code='empty_guidance';result.status.message='No collision-free numerical BRT node satisfies the paper global-coordinate sampling quadrant.';return;end
@@ -14,7 +15,22 @@ if owned
  cleanup=onCleanup(@()delete(pool)); %#ok<NASGU>
 end
 workers=min(o.maximumWorkers,pool.NumWorkers);
-parfor (k=1:count,workers),branches{k}=hjba.Branch(c,samples(k,:),guidance.bounds,o);end
+o.branchSeconds=max(.001,min(o.branchSeconds,cp.Budget('remaining')-.3));
+futures=parallel.FevalFuture.empty;
+for k=1:count
+ futures(k)=parfeval(pool,@hjba.Branch,1,c,samples(k,:),guidance.bounds,o);
+end
+cancelPending=onCleanup(@()cancel(futures)); %#ok<NASGU>
+while cp.Budget('remaining')>.25
+ [index,value]=fetchNext(futures,max(.001,cp.Budget('remaining')-.25));
+ if isempty(index)||index==0,break;end
+ branches{index}=value;
+ if all(~cellfun(@isempty,branches)),break;end
+end
+cancel(futures);
+for k=1:count
+ if isempty(branches{k}),branches{k}=struct('cost',Inf,'primitives',zeros(0,2));end
+end
 costs=cellfun(@(a)a.cost,branches);[cost,best]=min(costs);result.solver=struct('success',isfinite(cost),'connected_states',count,'successful_branches',nnz(isfinite(costs)),'branch_costs',costs,'workers',workers,'pool_startup_attempts',startupAttempts,'guidance_time_s',preparation,'best_branch',best);
 result.diagnostics.branches=branches;
 if ~isfinite(cost),result.status.code='search_budget_exhausted';result.status.message='All connected-state branches failed within their disclosed finite search budgets.';return;end

@@ -1,5 +1,6 @@
 function [P,info]=Inner(reference,bubble,kappaMax,o,timer)
 % Algorithm 1: penalty, successive linearization, and trust-region loops.
+cp.Budget('check');
 n=size(reference,1);P=reference;scale=(mean(vecnorm(diff(reference),2,2)))^4;
 D=spdiags([ones(n-2,1),-2*ones(n-2,1),ones(n-2,1)],0:2,n-2,n);
 Q=kron(speye(2),D'*D)/scale;H=blkdiag(2*Q,sparse(n-2,n-2));

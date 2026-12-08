@@ -1,0 +1,22 @@
+{
+  "protocol_id": "CommonParking-5000ms-20261209",
+  "online_planning_budget_ms": 5000,
+  "deadline_rule": "A call returning after 5000 ms is unsuccessful even when a candidate is available later.",
+  "deterministic_repetitions_per_case": 1,
+  "stochastic_repetitions_per_case": 30,
+  "case_count": 12,
+  "primary_population": "Executable implementations associated with the final 167-study narrative bibliography.",
+  "additional_controls": "Other implemented references with at least 10/12 joint successes in the fixed-budget assessment; stochastic controls require an average joint rate of at least 10/12 across all prescribed repetitions.",
+  "primary_outputs": ["joint success rate", "executed duration", "control effort", "steering integral", "gear changes", "fixed weighted effort index"],
+  "runtime_ranking": false,
+  "terminal_tolerance": {"per_position_axis_m": 0.01, "heading_deg": 1},
+  "collision_rule": "Zero collision frames during the unchanged shared execution assessment, sampled at 1 ms including the endpoint.",
+  "configured_distance_safety_margin_m": 0.01,
+  "initialization": "A common, 0.05 m arc-length sampled Hybrid A* path and cusp-to-cusp minimum-time longitudinal profile are prepared for modules requiring a geometric initializer. Native search, steering, rule and learned-policy mechanisms remain in place.",
+  "offline_preparation": "Common seed construction, lattice primitive/heuristic preparation, HJBA reachable guidance, fixed neural-network topology, native compilation and learned-model loading are recorded outside the online budget.",
+  "convergent_methods": "Return on normal convergence or the shared deadline.",
+  "anytime_methods": "Retain a native admissible incumbent and improve it while the shared deadline permits.",
+  "evaluation": "Execution assessment follows planning and has its own solver resources. It does not extend the planning budget.",
+  "implementation": "MATLAB R2024a drivers, existing native geometry modules and AMPL/Ipopt solves; the author-released HOPE checkpoint is executed with CPU PyTorch.",
+  "reporting": "Per-run repetitions, seeds, failures and configuration details are supplied in the accompanying web records. Paper conclusions concern these cases, implementations and budget."
+}

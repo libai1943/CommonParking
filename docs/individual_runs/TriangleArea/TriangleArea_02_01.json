@@ -1,0 +1,1 @@
+{"planner":"TriangleArea","case_id":2,"trial":1,"seed":261209201.0,"budget_ms":5000,"planning_wall_s":4.557946,"planner_status":{"success":true,"code":"solved","message":"solved\n \nIpopt 3.13.4: Optimal Solution Found\n"}}

@@ -1,0 +1,1 @@
+{"planner":"LaumondRS","case_id":2,"trial":7,"seed":261209207.0,"budget_ms":5000,"planning_wall_s":0.681731,"planner_status":{"success":true,"code":"path_found","message":"Geometric path, recursive shortest-curve subdivision and collision-free random shortening completed."}}

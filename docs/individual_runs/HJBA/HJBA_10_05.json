@@ -1,0 +1,1 @@
+{"planner":"HJBA","case_id":10,"trial":5,"seed":261210005.0,"budget_ms":5000,"planning_wall_s":4.7591232,"planner_status":{"success":false,"code":"search_budget_exhausted","message":"All connected-state branches failed within their disclosed finite search budgets."}}

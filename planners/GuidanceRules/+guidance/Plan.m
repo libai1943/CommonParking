@@ -1,6 +1,7 @@
 function result = Plan(c)
 % Independently written RSS guidance-rule adapter, based on Tan et al. (2020).
 % No search planner, trajectory optimizer, or fallback mechanism is called.
+cp.Budget('check');
 started=tic;
 result=cp.EmptyResult('GuidanceRules',c.id,'path');
 o=guidance.Config(c.vehicle);t=c.task;

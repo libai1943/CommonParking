@@ -1,6 +1,7 @@
 function [f,G,terms]=Objective(P,gear,c,field,opt)
 % Dolgov et al. (2010) Eq.(1),(2),(6): obstacle, curvature, smoothness, Voronoi terms.
 % Analytical gradients, including chain rule through all three curvature nodes.
+cp.Budget('check');
 n=size(P,1);G=zeros(size(P));terms=zeros(1,4);i=(2:n-1)';
 if ~isempty(i)
     d1=gear(i-1);d2=gear(i);

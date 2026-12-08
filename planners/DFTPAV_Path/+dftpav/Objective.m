@@ -1,5 +1,6 @@
 function [f,gradient,detail]=Objective(z,p)
 % Analytic MINCO adjoint, including both sides of every movable cusp.
+cp.Budget('check');
 o=p.options;vehicle=p.caseData.vehicle;n=numel(p.segments);[T,dT]=dftpav.TimeMap(z(p.time_indices));
 positions=[p.start(1:2);reshape(z(p.position_indices),n-1,2);p.goal(1:2)];headings=[p.start(3);z(p.angle_indices);p.goal(3)];
 gradient=zeros(size(z));gp=zeros(n+1,2);gh=zeros(n+1,1);f=o.timeWeight*sum(T);pieces=cell(n,1);parts=[0 f 0];maxViolation=zeros(1,5);

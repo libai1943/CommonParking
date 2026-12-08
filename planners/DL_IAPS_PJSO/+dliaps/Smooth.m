@@ -1,4 +1,5 @@
 function [p,info]=Smooth(reference,gear,c,o,timer)
+cp.Budget('check');
 P=reference(:,1:2);n=size(P,1);
 % The terminal segment points INTO the endpoint. Eq. (2d)'s printed plus
 % sign is interpreted using the authors' gear-aware Apollo implementation.

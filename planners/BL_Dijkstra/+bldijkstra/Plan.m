@@ -1,4 +1,5 @@
 function result=Plan(c)
+cp.Budget('check');
 o=bldijkstra.Config();result=cp.EmptyResult('BL_Dijkstra',c.id,'path');
 folder=getenv('COMMONPARKING_BL_DIJKSTRA_DIR');if isempty(folder),folder=fullfile(tempdir,'CommonParking','bl-dijkstra',computer('arch'));end
 if isfolder(folder),addpath(folder);end

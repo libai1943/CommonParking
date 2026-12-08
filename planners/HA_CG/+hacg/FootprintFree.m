@@ -1,6 +1,7 @@
 function ok=FootprintFree(q,g,margin)
 % Same separating axes and strict margin as parking.FootprintClearance.
 % Only a Boolean is needed; stop as soon as any pose is blocked.
+cp.Budget('check');
 v=g.vehicle;ct=cos(q(:,3));st=sin(q(:,3));cx=q(:,1)+(v.length/2-v.lr)*ct;cy=q(:,2)+(v.length/2-v.lr)*st;
 for j=1:numel(g.polygons)
  ob=g.polygons{j};p=ob.p;best=-inf(size(q,1),1);

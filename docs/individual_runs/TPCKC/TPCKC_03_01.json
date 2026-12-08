@@ -1,0 +1,1 @@
+{"planner":"TPCKC","case_id":3,"trial":1,"seed":261209301.0,"budget_ms":5000,"planning_wall_s":1.1189931,"planner_status":{"success":true,"code":"solved","message":"The final-trial implicit-Euler NLP and native vertex-intrusion checks passed. Full-body execution is evaluated independently."}}

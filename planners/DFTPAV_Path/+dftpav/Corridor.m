@@ -1,5 +1,6 @@
 function corridor=Corridor(pose,c,o)
 % Section IV-B's direct expansion in fixed directions, here the seed body axes.
+cp.Budget('check');
 v=c.vehicle;R=[cos(pose(3)) -sin(pose(3));sin(pose(3)) cos(pose(3))];polys=parking.PolygonData(c);
 local=cellfun(@(p)(p-pose(1:2))*R,polys.vertices,'UniformOutput',false);
 box=[-v.lr v.lw+v.lf -v.lb/2 v.lb/2];active=true(1,4);growth=zeros(1,4);

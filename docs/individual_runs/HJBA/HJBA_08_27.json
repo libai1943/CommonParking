@@ -1,0 +1,1 @@
+{"planner":"HJBA","case_id":8,"trial":27,"seed":261209827.0,"budget_ms":5000,"planning_wall_s":4.7653445,"planner_status":{"success":true,"code":"path_found","message":"Numerical HJ guidance and connected-state bidirectional search returned the shortest successful branch; continuous full-body arc checks passed."}}

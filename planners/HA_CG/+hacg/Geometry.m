@@ -1,5 +1,6 @@
 function backend=Geometry(c)
 % Per-call exact geometry; no saved paths and no reuse across planner calls.
+cp.Budget('check');
 data=hacg.PrepareGeometry(c);
 backend=struct('distance',@hacg.ReedsSheppDistance, ...
     'candidates',@hacg.ReedsSheppCandidates, ...

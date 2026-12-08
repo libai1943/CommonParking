@@ -1,0 +1,1 @@
+{"planner":"LamirauxSmooth","case_id":8,"trial":19,"seed":261209819.0,"budget_ms":5000,"planning_wall_s":4.4041284,"planner_status":{"success":false,"code":"subdivision_failed","message":"Smooth admissible subdivision exhausted its finite resource budget."}}

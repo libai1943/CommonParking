@@ -1,0 +1,1 @@
+{"planner":"DL_IAPS_PJSO","case_id":4,"trial":1,"seed":261209401.0,"budget_ms":5000,"planning_wall_s":4.4131596,"planner_status":{"success":false,"code":"path_time_limit","message":"DL-IAPS failed in maneuver 1."}}

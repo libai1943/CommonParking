@@ -1,0 +1,1 @@
+{"planner":"RRTStarConnect","case_id":5,"trial":15,"seed":261209515.0,"budget_ms":5000,"planning_wall_s":4.4036358,"planner_status":{"success":true,"code":"path_found","message":"Bidirectional extension and rewiring produced a checked path."}}

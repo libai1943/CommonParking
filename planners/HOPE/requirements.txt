@@ -1,0 +1,13 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+numpy==1.26.4
+scipy==1.17.1
+torch==2.15.0+cpu
+shapely==2.2.0
+pygame==2.6.1
+gym==0.26.2
+HeapDict==1.0.1
+opencv-python==4.10.0.84
+einops==0.8.2
+tqdm==4.70.1
+matplotlib==3.11.2
+tensorboard==2.21.0

@@ -1,6 +1,7 @@
 function peak=SteeringPeak(p,speed,lw)
 % Exact velocity extrema on each constant spatial steering-slope interval.
 % Distance is a monotone cubic and velocity is quadratic in every time cell.
+cp.Budget('check');
 phi=atan(lw*p.kappa);slope=diff(phi)./diff(p.s);peak=0;
 for k=1:numel(speed.jerk)
  h=speed.t(k+1)-speed.t(k);s0=speed.s(k);v0=speed.v(k);a0=speed.a(k);j=speed.jerk(k);

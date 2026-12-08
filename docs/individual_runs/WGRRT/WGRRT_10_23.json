@@ -1,0 +1,1 @@
+{"planner":"WGRRT","case_id":10,"trial":23,"seed":261210023.0,"budget_ms":5000,"planning_wall_s":3.3060214,"planner_status":{"success":true,"code":"path_found","message":"Waypoint-guided bi-RRT, value iteration and exact collision-checked RS shortening completed."}}

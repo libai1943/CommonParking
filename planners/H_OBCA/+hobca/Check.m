@@ -1,5 +1,6 @@
 function check=Check(c,q,lambda,mu,polygons,referenceTime,o)
 % Independently reconstruct the five-state RK2 defects and distance duals.
+cp.Budget('check');
 v=c.vehicle;z=[q.x q.y q.theta q.v q.phi];h=diff(q.t);N=size(z,1);
 u=[q.a(1:end-1) q.omega(1:end-1)];left=z(1:end-1,:);
 f=@(p)[p(:,4).*cos(p(:,3)),p(:,4).*sin(p(:,3)),p(:,4).*tan(p(:,5))/v.lw,u];

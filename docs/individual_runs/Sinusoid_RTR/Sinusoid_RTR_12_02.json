@@ -1,0 +1,1 @@
+{"planner":"Sinusoid_RTR","case_id":12,"trial":2,"seed":261210202.0,"budget_ms":5000,"planning_wall_s":4.5460505,"planner_status":{"success":false,"code":"subdivision_failed","message":"The sinusoidal connection adapter exhausted its finite subdivision budget."}}

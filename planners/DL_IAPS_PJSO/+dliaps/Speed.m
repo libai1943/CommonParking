@@ -1,5 +1,6 @@
 function [speed,info]=Speed(p,v,o)
 % Equations (4)-(6), with exact terminal rest as in the authors' source.
+cp.Budget('check');
 L=p.s(end);h=o.timeStep;amax=min(v.a_accel,v.a_brake);
 if p.gear>0,vmax=v.v_forward;else,vmax=v.v_reverse;end
 vmax=min(vmax,sqrt(o.maxLateralAcceleration/max(max(abs(p.kappa)),realmin)));

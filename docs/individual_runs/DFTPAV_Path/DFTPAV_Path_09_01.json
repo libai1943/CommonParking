@@ -1,0 +1,1 @@
+{"planner":"DFTPAV_Path","case_id":9,"trial":1,"seed":261209901.0,"budget_ms":5000,"planning_wall_s":3.7564156,"planner_status":{"success":false,"code":"optimization_failed","message":"fminunc \u5df2\u7531\u8f93\u51fa\u6216\u7ed8\u56fe\u51fd\u6570\u505c\u6b62\u3002"}}

@@ -1,0 +1,1 @@
+{"planner":"BL_Dijkstra","case_id":6,"trial":1,"seed":261209601.0,"budget_ms":5000,"planning_wall_s":4.562986,"planner_status":{"success":false,"code":"search_failed","message":"No goal-cell route was selected before exhausting the finite indexed search or its resource limits."}}

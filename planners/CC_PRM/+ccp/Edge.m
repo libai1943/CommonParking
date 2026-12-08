@@ -1,6 +1,7 @@
 function free=Edge(q,u,polygons,body,o)
 % Complete-body distance plus arc-length Lipschitz certificate on each interval.
 % Every body point has speed <= 1 + rear-axle-to-corner radius * max curvature.
+cp.Budget('check');
 free=false;L=sum(abs(u(:,1)));if L<1e-12,free=true;return;end
 ends=[0;cumsum(abs(u(:,1)))];s=unique([linspace(0,L,ceil(L/o.checkStep)+1)';ends]);
 poses=cc_steer_mex('sample',q,u,s);gap=cc_steer_mex('clearance',poses,body,polygons,o.clearanceCap);

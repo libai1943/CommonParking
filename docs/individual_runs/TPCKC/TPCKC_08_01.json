@@ -1,0 +1,1 @@
+{"planner":"TPCKC","case_id":8,"trial":1,"seed":261209801.0,"budget_ms":5000,"planning_wall_s":3.6468117,"planner_status":{"success":false,"code":"intermediate_failed","message":"TPCKC did not finish a successful, native vertex-clear final trial; no fallback trajectory was substituted."}}

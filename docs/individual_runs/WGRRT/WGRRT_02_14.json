@@ -1,0 +1,1 @@
+{"planner":"WGRRT","case_id":2,"trial":14,"seed":261209214.0,"budget_ms":5000,"planning_wall_s":0.9122823,"planner_status":{"success":false,"code":"waypoint_connection_failed","message":"Waypoint-guided kinematic bi-RRT did not connect every waypoint."}}

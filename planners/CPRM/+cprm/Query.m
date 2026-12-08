@@ -1,4 +1,5 @@
 function [route,info]=Query(map,c,o)
+cp.Budget('check');
 clock=tic;route=struct([]);info=struct('success',false,'candidate_paths',0,'validated_edges',0,'rejected_edges',0,'time_s',0);
 keep=map.curvature<=c.vehicle.kappa_max;ends=map.ends(keep,:);weights=map.weight(keep);primitives=map.primitives(keep);via=map.via(keep);q=map.nodes;
 start=[c.task.x0 c.task.y0 c.task.theta0];goal=[c.task.xf c.task.yf c.task.thetaf];q=[q;start;goal];source=size(q,1)-1;target=size(q,1);connection=reedsSheppConnection('MinTurningRadius',c.vehicle.turning_radius_min,'ReverseCost',1);

@@ -1,0 +1,1 @@
+{"planner":"LaumondRS","case_id":10,"code":"reference_resource_limit","message":"Timed path exceeds 600 s.","evaluated":false,"metrics":{"collision_percent":null,"terminal_reached":null,"execution_time_s":null,"control_effort_integral":null,"steering_integral":null,"gear_changes":null,"smoothness_cost":null},"terminal_error":[]}

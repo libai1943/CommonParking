@@ -1,6 +1,7 @@
 function result = ResampleResult(result,c,maxSpacing)
 % Pure output resampling. Does not solve, smooth, shorten, or repair a path.
 % Mileage, first/last poses, gear order and all cusps are exactly retained.
+cp.Budget('check');
 timer=tic;if nargin<3,maxSpacing=0.001;end
 assert(maxSpacing>0&&maxSpacing<=0.05);
 if ~result.status.success,return;end

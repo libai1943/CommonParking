@@ -1,6 +1,7 @@
 function result = Plan(c,o,g)
 % Independently written Lin-Zhu four-phase feedback-simulation adaptation.
 % No search planner, numerical optimizer, or fallback is invoked.
+cp.Budget('check');
 timer=tic;if nargin<2,o=feedbackparking.Config();end
 if nargin<3,g=feedbackparking.CommonGeometry(c);end
 result=cp.EmptyResult('FeedbackParking',c.id,'path');

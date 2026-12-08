@@ -1,0 +1,1 @@
+{"planner":"FeedbackParking","case_id":5,"trial":1,"seed":261209501.0,"budget_ms":5000,"planning_wall_s":0.0009139,"planner_status":{"success":false,"code":"not_applicable","message":"Four independently rotated neighboring cars form a pocket without a declared single quadrangular bay mouth."}}

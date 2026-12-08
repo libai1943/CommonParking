@@ -1,6 +1,7 @@
 function [lambda,mu,clearance] = DualSeed(c,poses,polygons)
 % Exact geometric solution of the disjoint-polytopes distance dual.
 % The subsequent auxiliary NLP independently refines/checks this warm start.
+cp.Budget('check');
 N=size(poses,1);M=polygons.count;nv=cellfun(@(p)size(p,1),polygons.vertices);
 lambda=zeros(N,sum(nv));mu=zeros(N,M,4);clearance=zeros(N,M);start=[0;cumsum(nv)];
 for i=1:N

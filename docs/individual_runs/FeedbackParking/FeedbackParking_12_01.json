@@ -1,0 +1,1 @@
+{"planner":"FeedbackParking","case_id":12,"trial":1,"seed":261210201.0,"budget_ms":5000,"planning_wall_s":0.0003071,"planner_status":{"success":false,"code":"not_applicable","message":"An offset wall doorway requires an additional doorway transition not described by the source four-phase construction."}}

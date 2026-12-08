@@ -2,6 +2,7 @@ function [safe,info] = Certify(start,primitives,c,o)
 % Conservative continuous-arc certificate using the common full-body test.
 % A separating-axis gap at the interval midpoint is a lower bound on distance.
 % A corner travels at most (1+rho*abs(kappa))*ds from that midpoint.
+cp.Budget('check');
 v=c.vehicle; rho=hypot(max(v.lw+v.lf,v.lr),v.lb/2);
 info=struct('samples',0,'minimum_sample_gap',Inf,'certified',false, ...
     'collision_detected',false,'unresolved_intervals',0,'clearance',o.clearance);

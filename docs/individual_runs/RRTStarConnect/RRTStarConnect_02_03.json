@@ -1,0 +1,1 @@
+{"planner":"RRTStarConnect","case_id":2,"trial":3,"seed":261209203.0,"budget_ms":5000,"planning_wall_s":4.4038101,"planner_status":{"success":false,"code":"no_bidirectional_connection","message":"The finite search found no common vertex before its resource limit."}}

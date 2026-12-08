@@ -1,0 +1,1 @@
+{"planner":"FeedbackParking","case_id":3,"trial":1,"seed":261209301.0,"budget_ms":5000,"planning_wall_s":0.4387956,"planner_status":{"success":true,"code":"solved","message":"Four source phases completed with disclosed geometry/numerical adaptation; no fallback."}}

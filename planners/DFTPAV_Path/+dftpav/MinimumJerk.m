@@ -1,5 +1,6 @@
 function [C,system]=MinimumJerk(q,p0,p1,v0,v1,h)
 % Normalized local time u in [0,1]. C4 joins give the minimum-jerk solution.
+cp.Budget('check');
 M=size(q,1)+1;A=zeros(6*M);B=zeros(6*M,2);row=0;waypointRows=zeros(M-1,1);
 for d=0:2,row=row+1;A(row,1:6)=dftpav.Basis(0,d);end
 B(1,:)=p0;B(2,:)=h*v0;

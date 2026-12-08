@@ -1,0 +1,1 @@
+{"planner":"LIOM","case_id":2,"trial":1,"seed":261209201.0,"budget_ms":5000,"planning_wall_s":2.3420092,"planner_status":{"success":false,"code":"optimization_failed","message":"LIOM did not meet native solve and paper feasibility criteria within the configured attempts."}}

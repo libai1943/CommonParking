@@ -1,0 +1,1 @@
+{"planner":"ReedsSheppBaseline","case_id":3,"trial":1,"seed":261209301.0,"budget_ms":5000,"planning_wall_s":0.0034379,"planner_status":{"success":false,"code":"shortest_connection_collision","message":"The shortest obstacle-free connection intersects an obstacle."}}

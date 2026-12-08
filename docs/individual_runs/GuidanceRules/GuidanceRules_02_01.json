@@ -1,0 +1,1 @@
+{"planner":"GuidanceRules","case_id":2,"trial":1,"seed":261209201.0,"budget_ms":5000,"planning_wall_s":0.0008453,"planner_status":{"success":false,"code":"unsupported_heading","message":"The fixed RSS rule requires parallel initial and terminal headings."}}

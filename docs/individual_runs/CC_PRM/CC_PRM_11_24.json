@@ -1,0 +1,1 @@
+{"planner":"CC_PRM","case_id":11,"trial":24,"seed":261210124.0,"budget_ms":5000,"planning_wall_s":4.4061847,"planner_status":{"success":true,"code":"path_found","message":"The directed roadmap connects exact poses with continuous-curvature CC-Steer and certified full-body edge separation."}}

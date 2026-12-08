@@ -1,0 +1,1 @@
+{"planner":"BiRRT_HC","case_id":12,"trial":3,"seed":261210203.0,"budget_ms":5000,"planning_wall_s":4.40955,"planner_status":{"success":false,"code":"search_budget_exhausted","message":"No connecting path found within the fixed paper search budget."}}

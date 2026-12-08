@@ -1,0 +1,1 @@
+{"planner":"OSEHS","case_id":5,"code":"planner_failed","message":"Planner reported failure.","evaluated":false,"metrics":{"collision_percent":null,"terminal_reached":null,"execution_time_s":null,"control_effort_integral":null,"steering_integral":null,"gear_changes":null,"smoothness_cost":null},"terminal_error":[]}
