@@ -1,0 +1,17 @@
+{
+  "captured_at": "2026-12-09T00:30:20.3049998+08:00",
+  "cpu": "12th Gen Intel(R) Core(TM) i9-12900",
+  "logical_processors": 24,
+  "os": "Microsoft Windows NT 10.0.19045.0",
+  "matlab": "R2024a Update 2",
+  "ipopt": "3.13.4",
+  "planning_budget_ms": 5000,
+  "native_planning_processes": 1,
+  "default_matlab_computational_threads": 1,
+  "hjba_process_workers": 8,
+  "hjba_pool_initialization": "Before online planning timing",
+  "memory_gib": 95.6,
+  "policy_device": "CPU, PyTorch single thread",
+  "assessment_processes_maximum": 8,
+  "assessment_scheduling": "After all native planning calls have completed"
+}
