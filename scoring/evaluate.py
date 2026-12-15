@@ -7,6 +7,15 @@ import numpy as np
 from scipy.io import loadmat, savemat
 from local_tracking import evaluate, FIELDS
 from submission import submitted, OPT
+from goal_visit import goal_visit
+
+def assess(q,case,poses,commands=None,retain=False):
+    info=evaluate(q,case,poses,commands,keep_trace=True)
+    if info['valid']:
+        info['goal_visit']=goal_visit(info.pop('trace'),case['task'])
+        if not retain:
+            info.pop('control_updates')
+    return info
 
 def replay(path, retrack=False):
     data=loadmat(path,simplify_cells=True)
@@ -15,7 +24,7 @@ def replay(path, retrack=False):
         if t.shape!=(400,) or len(data['submitted'])!=400 or t[-1]<=0 or not np.allclose(t,np.linspace(0,t[-1],400),rtol=0,atol=1e-10):
             raise ValueError('Invalid replay mesh')
     row={k:data[k] for k in ('planner','case_id','trial')}
-    row.update(evaluate(data['reference'],data['caseData'],data['submitted'],
+    row.update(assess(data['reference'],data['caseData'],data['submitted'],
                         None if retrack else data['control_updates']))
     row['success']=row.pop('valid')
     return row
@@ -37,10 +46,9 @@ def score(receipt,archive):
         raise ValueError('Receipt, output and case must agree')
     p,t=submitted(r)
     q=f['q'];c=f['caseData']
-    info=evaluate(q,c,p,keep_trace=bool(archive))
+    info=assess(q,c,p,retain=bool(archive))
     row['success']=info.pop('valid')
     if archive and row['success']:
-        info.pop('trace')
         data={k:row[k] for k in ('planner','case_id','trial')}
         data.update(reference={k:q[k] for k in ['t']+FIELDS},caseData={k:c[k] for k in ('id','vehicle','obstacle','task')},
                     submitted=p,mesh_t=t,control_updates=info.pop('control_updates'))

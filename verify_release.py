@@ -54,9 +54,41 @@ def verify(examples):
     assert len(rows)==len(keys)==status['trial_rows']==5736
     assert set(keys)=={(p,i,j) for p,n in expected.items() for i in range(1,13) for j in range(1,n+1)}
     assert Counter(r['planner'] for r in rows if r['success'])==status['valid_by_method']
+    visits=read('results/goal_visits.json')
+    visits_by_id={(r['planner'],r['case_id'],r['trial']):r for r in visits}
+    assert len(visits)==len(visits_by_id)==5304
+    assert set(visits_by_id)=={k for k,r in keys.items() if r['success']}
+    for r in visits:
+        assert r['entered_pose']==(r['first_pose_s'] is not None)
+        assert not r['entered_pose'] or r['entered_position']
+        assert not r['final_pose'] or r['entered_pose']
+        assert r['final_pose']==(max(abs(r['final_dx_m']),abs(r['final_dy_m']))<=.05+1e-10 and r['final_heading_error_deg']<=1+1e-10)
+    assert sum(r['entered_position'] for r in visits)==5304
+    assert sum(r['entered_pose'] for r in visits)==5299
     for r in rows:check(r)
     totals,best=compare(rows,verify=True)
     assert len(totals)==43 and len(best)==12
+    import numpy as np
+    from scipy.io import loadmat
+    from scene_geometry import footprint_collision
+    for i in range(1,13):
+        trial=keys['HA_CG',i,1]
+        case=loadmat(root/'cases'/f'Case{i:02}.mat',simplify_cells=True)['caseData']
+        with np.load(root/'figures/data'/f'HA_CG_{i:02}_01.npz') as data:
+            path,profile=data['path'],data['profiles']
+            assert np.isfinite(path).all() and np.isfinite(profile).all()
+            task=case['task']
+            for idx,fields in ((0,('x0','y0','theta0')),(-1,('xf','yf','thetaf'))):
+                err=path[idx]-[task[k] for k in fields]
+                assert max(abs(err[:2]))<.05 and abs(np.arctan2(np.sin(err[2]),np.cos(err[2])))<np.pi/180
+            assert profile.shape==(1501,5) and np.all(np.diff(profile[:,0])>0)
+            near(profile[-1,0],trial['tf_s'])
+            mesh=data['mesh']
+            assert mesh.shape==(400,3) and np.allclose(data['mesh_t'],np.linspace(0,data['mesh_t'][-1],400),rtol=0,atol=1e-10)
+            assert int(footprint_collision(mesh,case).sum())==trial['open_hit_count']
+            assert (root/'figures'/f'case-{i:02}.png').is_file()
+    import subprocess
+    subprocess.run([sys.executable,'-B',str(root/'results/build_readme.py'),'--check'],check=True)
     if (root/'SHA256SUMS').exists():
         for line in (root/'SHA256SUMS').read_text(encoding='utf8').splitlines():
             sha,name=line.split('  ',1)
@@ -67,6 +99,10 @@ def verify(examples):
         for p in sorted((root/'results/examples').glob('*.mat')):
             r=replay(p);orig=keys[r['planner'],r['case_id'],r['trial']]
             assert r['success'] and orig['success']
+            goal=visits_by_id[r['planner'],r['case_id'],r['trial']]
+            for k,v in r['goal_visit'].items():
+                if isinstance(v,float):near(v,goal[k])
+                else:assert v==goal[k]
             for k,v in r.items():
                 if isinstance(v,(float,int)):near(v,orig[k])
             covered.add(r['planner'])
