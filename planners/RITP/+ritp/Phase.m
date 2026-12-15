@@ -3,7 +3,8 @@ function phase=Phase(reference,gear,c,o)
 % Both degrees use the same objective, endpoint and common physical checks.
 cp.Budget('check');
 history={};
-for degree=o.degree:o.maximumDegree
+degrees=[o.degree:o.maximumDegree o.degree-1:-1:3];
+for degree=degrees
  local=o;local.degree=degree;
  phase=ritp.SolvePhase(reference,gear,c,local);
  entry=struct('degree',degree,'success',phase.success,'code',phase.code);

@@ -3,8 +3,18 @@ cp.Budget('check');
 clock=tic;route=struct([]);info=struct('success',false,'candidate_paths',0,'validated_edges',0,'rejected_edges',0,'time_s',0);
 keep=map.curvature<=c.vehicle.kappa_max;ends=map.ends(keep,:);weights=map.weight(keep);primitives=map.primitives(keep);via=map.via(keep);q=map.nodes;
 start=[c.task.x0 c.task.y0 c.task.theta0];goal=[c.task.xf c.task.yf c.task.thetaf];q=[q;start;goal];source=size(q,1)-1;target=size(q,1);connection=reedsSheppConnection('MinTurningRadius',c.vehicle.turning_radius_min,'ReverseCost',1);
+pp=cprm.Shortest(connection,start,goal,c.vehicle.kappa_max);
+if cprm.ArcsFree(start,pp,c)
+ route=struct('start',start,'goal',goal,'primitives',pp,'via',0,'control',zeros(0,2));
+ info.success=true;info.candidate_paths=1;info.validated_edges=1;info.time_s=toc(clock);info.direct_query=true;return;
+end
+pp=cprm.Shortest(connection,start,goal,c.vehicle.kappa_max);
+if cprm.ArcsFree(start,pp,c)
+ route=struct('start',start,'goal',goal,'primitives',pp,'via',0,'control',zeros(0,2));
+ info.success=true;info.candidate_paths=1;info.validated_edges=1;info.time_s=toc(clock);info.direct_query=true;return;
+end
 for id=[source,target]
- distance=hypot(map.nodes(:,1)-q(id,1),map.nodes(:,2)-q(id,2));distance(~map.valid_nodes)=inf;[sorted,index]=sort(distance);index=index(isfinite(sorted));index=index(1:min(o.queryNeighbors,numel(index)));
+ distance=hypot(map.nodes(:,1)-q(id,1),map.nodes(:,2)-q(id,2));if isfield(o,'queryHeadingWeight'),angle=atan2(sin(map.nodes(:,3)-q(id,3)),cos(map.nodes(:,3)-q(id,3)));distance=hypot(distance,o.queryHeadingWeight*angle);end;distance(~map.valid_nodes)=inf;[sorted,index]=sort(distance);index=index(isfinite(sorted));index=index(1:min(o.queryNeighbors,numel(index)));
  for near=index'
   pp=cprm.Shortest(connection,q(id,:),q(near,:),c.vehicle.kappa_max);
   ends(end+1,:)=[id near];weights(end+1,1)=sum(abs(pp(:,1)));primitives{end+1,1}=pp;via(end+1,1)=0; %#ok<AGROW>

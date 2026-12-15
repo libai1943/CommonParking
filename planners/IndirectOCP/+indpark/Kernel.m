@@ -15,7 +15,8 @@ if strcmp(ctx.mode,'tracking')||strcmp(ctx.mode,'blend')
 else
  [ell,gg,HH]=indpark.Penalty(q(1:3,:),ctx);g(1:3,:)=gg;H(1:3,1:3,:)=HH;
 end
-[bv,bg,bh]=indpark.Barrier(q(4:5,:),[v.vmax;v.phimax],mu);ell=ell+sum(bv,1)+sum(bu,1);g(4:5,:)=bg;
+reserve=1;if isfield(ctx.options,'stateReserve'),reserve=ctx.options.stateReserve;end;
+[bv,bg,bh]=indpark.Barrier(q(4:5,:),reserve*[v.vmax;v.phimax],mu);ell=ell+sum(bv,1)+sum(bu,1);g(4:5,:)=bg;
 H(4,4,:)=reshape(bh(1,:),1,1,n);H(5,5,:)=reshape(bh(2,:),1,1,n);
 A=zeros(5,5,n);A(1,3,:)=reshape(-speed.*st,1,1,n);A(1,4,:)=reshape(ct,1,1,n);A(2,3,:)=reshape(speed.*ct,1,1,n);A(2,4,:)=reshape(st,1,1,n);
 A(3,4,:)=reshape(tp/v.lw,1,1,n);A(3,5,:)=reshape(speed.*sp/v.lw,1,1,n);

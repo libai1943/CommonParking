@@ -1,0 +1,15 @@
+{
+  "BOMP": {
+    "nodes": 31,
+    "constraintNodes": 400,
+    "warmStart": true,
+    "separationWarmStart": true,
+    "maxCpuSeconds": 80,
+    "maxTime": 300,
+    "maxIterations": 800,
+    "epsilon": [1e-6, 1e-8, 1e-10],
+    "inexactContinuation": false,
+    "controlReserve": 0.9,
+    "collisionMargin": 0
+  }
+}

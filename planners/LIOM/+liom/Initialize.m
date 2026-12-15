@@ -20,8 +20,12 @@ else
 end
 seed=cp.EmptyResult('LIOM_initial_path',c.id,'path');seed.path=p;
 reference=cpe.MakeReference(seed,c);initial=cpe.ReferenceAt(reference,linspace(0,reference.tf,options.nodes)',c.vehicle);
-initial.omega=max(-c.vehicle.wmax,min(c.vehicle.wmax,gradient(initial.phi,initial.t)));
-initial.a=max(-c.vehicle.amax,min(c.vehicle.amax,initial.a));
+if isfield(options,'stoppedSeed')&&options.stoppedSeed&&raw.success
+ mode='uniform_phase';if isfield(options,'seedMode'),mode=options.seedMode;end;initial=cp.OptimizationSeed(c,raw,options.nodes,mode);
+end
+% The time grid is uniform and the paper uses forward Euler dynamics.
+initial.omega=max(-c.vehicle.wmax,min(c.vehicle.wmax,[diff(initial.phi)./diff(initial.t);0]));
+initial.a=max(-c.vehicle.amax,min(c.vehicle.amax,[diff(initial.v)./diff(initial.t);0]));
 initial.v([1 end])=0;initial.phi([1 end])=0;initial.a([1 end])=0;initial.omega([1 end])=0;
 info.success=true;
 end

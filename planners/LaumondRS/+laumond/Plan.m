@@ -7,7 +7,7 @@ if ~first.success,result.status.code='geometric_search_failed';result.status.mes
 [primitives,second]=laumond.Subdivide(geometric,c,options,connection);result.solver.subdivision=second;
 result.diagnostics=struct('geometric_path',geometric,'options',options);
 if ~second.success,result.status.code='subdivision_failed';result.status.message='Recursive Reeds-Shepp subdivision exceeded its resource bounds.';return;end
-start=[c.task.x0 c.task.y0 c.task.theta0];raw=primitives;
+start=[c.task.x0 c.task.y0 c.task.theta0];raw=primitives;cp.SaveNativePath(c,'LaumondRS',raw);cp.Budget('first');
 [primitives,third]=laumond.Shorten(start,primitives,c,options,connection);result.solver.shortening=third;
 cfg=BenchmarkConfig();result.path=cp.PathFromArcs(start,primitives,c.vehicle,cfg.output.path_spacing_max_m);
 endPose=[result.path.x(end),result.path.y(end),result.path.theta(end)];target=[c.task.xf c.task.yf c.task.thetaf];error=endPose-target;error(3)=atan2(sin(error(3)),cos(error(3)));

@@ -1,4 +1,7 @@
 function [trajectory,solver] = Solve(c,initial,boxes,discs,options)
+% All free disc centre coordinates enter the original corridor NLP at once.
+% The start pose and its centres are fixed analytically.
+ax=true(numel(initial.t),discs.count);ax(1,:)=false;ay=ax;
 cp.Budget('check');
 runtime=cp.AmplRuntime();folder=cp.RuntimeDirectory();
 root=fileparts(fileparts(mfilename('fullpath')));copyfile(fullfile(root,'model.mod'),fullfile(folder,'model.mod'));
@@ -13,7 +16,11 @@ fprintf(f,'param box :=\n');
 for j=1:discs.count
     for side=1:4,fprintf(f,['%d ',num2str(j),' ',num2str(side),' %.17g\n'],[(1:N)' boxes(:,j,side)]');end
 end
-fprintf(f,';\n');clear closeFile;
+fprintf(f,';\n');
+[ix,jx]=find(ax);[iy,jy]=find(ay);
+fprintf(f,'set AX:=\n');fprintf(f,'(%d,%d)\n',[ix jx]');fprintf(f,';\n');
+fprintf(f,'set AY:=\n');fprintf(f,'(%d,%d)\n',[iy jy]');fprintf(f,';\n');
+clear closeFile;
 f=fopen(fullfile(folder,'initial.run'),'w');closeFile=onCleanup(@()fclose(f));
 fprintf(f,'let tf := %.17g;\n',min(initial.t(end),options.maxTime));
 fields={'x','y','theta','v','phi','a','omega'};variables={'x','y','theta','v','phi','a','w'};
@@ -26,15 +33,14 @@ else
     cy=initial.y+sin(initial.theta)*o(:,1)'+cos(initial.theta)*o(:,2)';
 end
 cx=min(max(cx,boxes(:,:,1)),boxes(:,:,2));cy=min(max(cy,boxes(:,:,3)),boxes(:,:,4));
-for j=1:discs.count
-    fprintf(f,['let cx[%d,',num2str(j),'] := %.17g;\n'],[(1:N)' cx(:,j)]');
-    fprintf(f,['let cy[%d,',num2str(j),'] := %.17g;\n'],[(1:N)' cy(:,j)]');
-end
+fprintf(f,'let ux[%d,%d] := %.17g;\n',[ix jx cx(ax)]');
+fprintf(f,'let uy[%d,%d] := %.17g;\n',[iy jy cy(ay)]');
 clear closeFile;
+objectiveScaling=1;if isfield(options,'objectiveScaling'),objectiveScaling=options.objectiveScaling;end
 f=fopen(fullfile(folder,'solve.run'),'w');closeFile=onCleanup(@()fclose(f));
 fprintf(f,'reset;\nmodel model.mod;\ndata data.dat;\ninclude initial.run;\n');
 fprintf(f,'option solver "%s";\n',strrep(runtime.ipopt,'\','/'));
-fprintf(f,'option ipopt_options "tol=1e-8 acceptable_tol=1e-8 max_iter=%d max_cpu_time=%.9g print_level=3 nlp_scaling_method=none mu_strategy=monotone mu_init=1e-12 bound_push=1e-12 bound_frac=1e-12 bound_mult_init_val=1e-12 linear_solver=ma97";\n',options.maxIterations,options.maxCpuSeconds);
+fprintf(f,'option ipopt_options "tol=1e-8 acceptable_tol=1e-8 max_iter=%d max_cpu_time=%.9g print_level=3 nlp_scaling_method=none obj_scaling_factor=%.12g mu_strategy=monotone mu_init=1e-12 bound_push=1e-12 bound_frac=1e-12 bound_mult_init_val=1e-12 linear_solver=ma97";\n',options.maxIterations,options.maxCpuSeconds,objectiveScaling);
 fprintf(f,'solve;\nprintf "%%d\\n%%s\\n%%s\\n",solve_result_num,solve_result,solve_message > "status.txt";\n');
 fprintf(f,'printf "%%.17g %%.17g %%.17g %%.17g %%.17g\\n",infeasibility,dynamic_penalty,geometry_penalty,heading_penalty,nominal_cost > "costs.txt";\n');
 fprintf(f,'printf {i in 1..N} "%%.17g %%.17g %%.17g %%.17g %%.17g %%.17g %%.17g %%.17g\\n",tf*(i-1)/(N-1),x[i],y[i],theta[i],v[i],phi[i],a[i],w[i] > "candidate.txt";\n');
@@ -45,6 +51,7 @@ old=pwd;restore=onCleanup(@()cd(old));cd(folder);
 f=fopen('solver.log','w');fprintf(f,'%s',log);fclose(f);
 solver=struct('success',false,'process_exit_code',process,'solve_result_num',NaN,'message','', ...
     'infeasibility',inf,'working_directory',folder);trajectory=[];
+solver.full_corridor_coordinates=nnz(ax)+nnz(ay);
 if isfile('status.txt')
     lines=splitlines(string(fileread('status.txt')));solver.solve_result_num=str2double(lines(1));solver.message=char(join(lines(2:end),newline));
     solver.success=process==0&&solver.solve_result_num>=0&&solver.solve_result_num<100&&strcmp(lines(2),'solved');

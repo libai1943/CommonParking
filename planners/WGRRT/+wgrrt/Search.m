@@ -10,7 +10,8 @@ for stage=1:size(W,1)-1
  delta=W(stage+1,:)-W(stage,:);delta(3)=atan2(sin(delta(3)),cos(delta(3)));
  mean=W(stage,:)+o.meanFraction*delta;covariance=o.gaussianWeights*norm((1-o.meanFraction)*delta);
  for sample=1:o.stageSampleLimit
-  if size(graph.q,1)-initialCount>=o.addedNodesPerStage||toc(clock)>o.kinematicSeconds,break;end
+  cap=o.addedNodesPerStage;if isfield(o,'maximumStageNodes'),cap=o.maximumStageNodes;end
+  if (joined&&size(graph.q,1)-initialCount>=o.addedNodesPerStage)||size(graph.q,1)-initialCount>=cap||toc(clock)>o.kinematicSeconds,break;end
   samples=sample;target=mean+randn(1,3).*sqrt(max(covariance,1e-12));target(3)=atan2(sin(target(3)),cos(target(3)));
   if any(target(1:2)<lower|target(1:2)>upper)||~parking.FootprintClearance(target,c,0),continue;end
   node=0;nearS=nearest(S,target);nearG=nearest(G,target);
@@ -23,6 +24,9 @@ for stage=1:size(W,1)-1
    if ok
     if node==0,graph.q(end+1,:)=target;node=size(graph.q,1);G(end+1)=node;else,joined=true;end %#ok<AGROW>
     add(nearG,node,pp);
+    if joined&&stage==size(W,1)-1
+     graph.goal=goal;[complete,~]=wgrrt.ValuePath(graph);cp.SaveNativePath(c,'WGRRT',complete);cp.Budget('first');
+    end
    end
   end
  end

@@ -1,71 +1,67 @@
 # CommonParking
 
-CommonParking provides twelve terminal-parking cases, 33 implemented motion generators, a common vehicle model and an execution evaluator. The current comparison uses a **5000 ms online planning budget**. It compares success and motion quality within that budget.
+**43 planners · 12 parking cases · 5,736 timed attempts**
 
-## Current methods
+[Download the comparison workbook](results/CommonParking.xlsx?raw=true) · [Scoring rules](scoring/README.md) · [Planner setup](SETUP.md) · [Trial records](results/trials400.json) · [Method sources](results/methods.json)
 
-| Planner | Population | Runs per case | Joint success (%) |
-|---|---|---:|---:|
-| [BL_Dijkstra](planners/BL_Dijkstra) | Reviewed method | 1 | 0.0 |
-| [BOMP](planners/BOMP) | Reviewed method | 1 | 0.0 |
-| [BiRRT_HC](planners/BiRRT_HC) | Reviewed method | 30 | 51.1 |
-| [CC_PRM](planners/CC_PRM) | Reviewed method | 30 | 57.5 |
-| [CPRM](planners/CPRM) | Reviewed method | 30 | 28.6 |
-| [DFTPAV_Path](planners/DFTPAV_Path) | Reviewed method | 1 | 50.0 |
-| [DL_IAPS_PJSO](planners/DL_IAPS_PJSO) | Reviewed method | 1 | 25.0 |
-| [FeedbackParking](planners/FeedbackParking) | Reviewed method | 1 | 0.0 |
-| [GuidanceRules](planners/GuidanceRules) | Reviewed method | 1 | 0.0 |
-| [HA_CG](planners/HA_CG) | Reviewed method | 1 | 33.3 |
-| [HJBA](planners/HJBA) | Reviewed method | 30 | 64.4 |
-| [HOPE](planners/HOPE) | Reviewed method | 30 | 37.8 |
-| [H_OBCA](planners/H_OBCA) | Reviewed method | 1 | 33.3 |
-| [IndirectOCP](planners/IndirectOCP) | Reviewed method | 1 | 0.0 |
-| [LIOM](planners/LIOM) | Reviewed method | 1 | 25.0 |
-| [LamirauxSmooth](planners/LamirauxSmooth) | Reviewed method | 30 | 55.6 |
-| [LatticeOCP](planners/LatticeOCP) | Reviewed method | 1 | 0.0 |
-| [LaumondRS](planners/LaumondRS) | Reviewed method | 30 | 11.4 |
-| [NeuralFieldParking](planners/NeuralFieldParking) | Reviewed method | 1 | 0.0 |
-| [OSEHS](planners/OSEHS) | Reviewed method | 1 | 8.3 |
-| [PointPotentialOCP](planners/PointPotentialOCP) | Reviewed method | 1 | 0.0 |
-| [RITP](planners/RITP) | Reviewed method | 1 | 0.0 |
-| [RRTStarConnect](planners/RRTStarConnect) | Reviewed method | 30 | 56.1 |
-| [ReedsSheppBaseline](planners/ReedsSheppBaseline) | Reviewed method | 1 | 8.3 |
-| [SE2_NMPC](planners/SE2_NMPC) | Reviewed method | 1 | 50.0 |
-| [Sinusoid_RTR](planners/Sinusoid_RTR) | Reviewed method | 30 | 84.7 |
-| [TDR_OBCA](planners/TDR_OBCA) | Reviewed method | 1 | 41.7 |
-| [TEB](planners/TEB) | Reviewed method | 30 | 58.6 |
-| [TPCKC](planners/TPCKC) | Reviewed method | 1 | 25.0 |
-| [TriangleArea](planners/TriangleArea) | Reviewed method | 1 | 16.7 |
-| [VPF](planners/VPF) | Reviewed method | 1 | 0.0 |
-| [WGRRT](planners/WGRRT) | Reviewed method | 30 | 11.1 |
-| [DPGrid](planners/DPGrid) | Additional control | 1 | 83.3 |
+CommonParking compares low-speed parking planners on fixed vehicle geometry and obstacle maps. Each implementation has a [planner folder](planners), a common MATLAB entry point and a source publication. The release includes the submitted-configuration checks, a shared tracking simulation and the inputs needed to replay one example per planner.
 
-Reviewed methods correspond to the final survey bibliography. Additional controls satisfy at least 10/12 joint successes under the prescribed complete-run assessment. Conclusions about the reviewed mechanisms use the reviewed-method population; the additional controls provide reusable reference implementations.
+## Read the results
 
-## Run a case
+The **Summary** sheet reports success rate, mean planning time and mean relative loss. It also gives each method's family, its contribution, the publication and DOI. **○** marks a method with at least one source among the 167 studies discussed in the survey. **×** marks a method whose sources occur only in the wider collection of 805. All 43 methods have a source in that collection.
 
-Open this directory in MATLAB R2024a and run `RunMe.m`. Select a planner and case. `RunPlanner` generates a path or trajectory and `EvaluateResult` performs shared execution assessment. The HOPE directory supplies its CPU PyTorch policy entry point and the MATLAB importer.
+The twelve case sheets show the cost breakdown, each case's lowest observed cost and individual attempts. The [machine-readable records](results/trials400.json) include collision counts, denominators, raw cost inputs, solver status and elapsed time. The recorded planning calls and NMPC commands are reused for scoring. Replay and postprocessing time are excluded from planning time.
 
-The common vehicle uses a 2.8 m wheelbase, 1.942 m width, signed speed bounded by 2.5 m/s, acceleration by 1 m/s², steering by 0.7 rad and steering rate by 0.5 rad/s. Terminal attainment requires each position-axis error at most 1 cm and wrapped heading error at most 1 degree. Full-body contact is checked at 1 ms execution frames, including the endpoint. Joint success requires both conditions on the same execution and a planning output within the budget.
+| Summary measure | Calculation |
+|---|---|
+| Success rate | Valid plans divided by all attempts. Each of 28 deterministic methods has 12 attempts. Each of 15 stochastic methods has 360, with 30 trials per case. |
+| Mean planning time | Arithmetic mean of the recorded seconds across all attempts, including failures and timeouts. |
+| Mean relative loss | For each valid attempt, compute 100 × (cost / lowest valid cost in the same case − 1). Average within each case and then equally across cases with a valid plan. Zero loss counts. The coverage column gives the number of cases contributing to this mean. |
 
-Convergent methods stop normally on convergence. Continuing methods retain a native admissible incumbent and improve it while the shared deadline permits. A call returning after 5000 ms is unsuccessful. Compiler/model/pool preparation, shared initialization, native offline libraries and reachable/network guidance are prepared outside online timing. Execution assessment follows planning under its own solver resources.
+The reference is the best **observed** valid cost for each case in this release. A method that solves fewer cases has a different loss denominator. Read mean loss alongside coverage and success rate. Missing costs remain blank. A collision adds cost and leaves the completion flag unchanged.
 
-## Shared inputs and configuration
+## Check the records
 
-The `cases` folder contains the immutable polygons and endpoint tasks. `data` contains the common Hybrid A* initial paths and longitudinal timing, HJ reachable guidance, neural-network topology and the comparison plan. A generic initializer is supplied where the method needs one; the defining search, steering, rule, lattice or policy mechanisms remain in place. Low-level numerical settings are visible in each module and the common deadline handler.
+Use Python 3.12 from the repository root. Verification of saved commands needs NumPy and SciPy. Fresh NMPC runs also need CasADi with IPOPT.
 
-MATLAB Navigation Toolbox and Optimization Toolbox are used by the relevant modules. HJBA uses a process pool prepared before online timing. Native geometric modules are built from the included C++ source using the module's `Build...` function and a configured MATLAB compiler, or the documented optional Zig argument. AMPL/Ipopt is configured with `setpref('CommonParking','AmplDirectory','path/to/runtime')`; solver executables and licenses are supplied by the user. HOPE uses the authors' pretrained CPU PyTorch model. Source and third-party license notices accompany the included components.
+~~~sh
+python -m pip install -r scoring/requirements.txt
+python verify_release.py
+python verify_release.py --replay
+python scoring/aggregate.py
+~~~
 
-Run `BuildNativeModules` once after configuring `mex -setup C++`, then `WarmupFiveSecond('data/benchmark_plan.json')` before measuring a batch. `RunTests` exercises the equation/geometry and budget contracts. The complete comparison can be run with `RunFiveSecondTrials('data/benchmark_plan.json','my-results','plan')`, followed by the separate HOPE entry/import and `RunFiveSecondTrials('data/benchmark_plan.json','my-results','evaluate')`. Runtime compilers, solver executables, checkpoints and temporary files remain outside this source distribution.
+The first check verifies file hashes, the planner registry, every trial identifier, each cost component, the case minima and the resulting losses. The replay check integrates the stored control signals for [43 individual examples](results/examples) at steps of at most 1 ms and checks their scores against the trial records. To inspect one example, run the following command. Append `--retrack` to solve the tracking problem again.
 
-## Results and evidence
+~~~sh
+python scoring/evaluate.py results/examples/LIOM_01_01.mat
+~~~
 
-- [Protocol](docs/protocol.json) and [environment](docs/environment.json).
-- [Algorithm contracts](docs/algorithm_contracts.csv) link each implementation to its mechanism and publication identity.
-- [All prescribed outcomes](docs/trial_outcomes.csv), [case results](docs/case_outcomes.csv) and [quality distributions](docs/trial_summary.json).
-- [Within-case quality statistics](docs/case_quality.json) report means, medians, extrema and sample variances across the prescribed repetitions, conditional on joint passes.
-- [Equation and geometry checks](docs/equation_geometry_tests.json).
+## Run a planner
 
-The `results` folder supplies each method's first prescribed call for every case, including failures. Use `LoadPublishedResult(planner,caseId)` to inspect a saved output; use `RunPlanner` to generate a fresh one. The complete repeated-call outcomes and seeds are in `docs`. `python scripts/verify_release.py` checks the current source, result files and complete-run statistics.
+Follow [SETUP.md](SETUP.md) for MATLAB, external solvers, compiled modules, policy weights and preprocessing. In a fresh MATLAB session at the repository root, run one trial and prepare its scoring input.
 
-Deterministic planners have one call per case. Stochastic planners have thirty seeded calls per case. Quality distributions condition on joint passes; unsuccessful calls stay in the success denominator. Runtime is retained in the raw records for the deadline check. The manuscript compares solution quality and success under the fixed budget. These results concern the frozen cases, common vehicle, implemented generators and stated protocol.
+~~~matlab
+[result, receipt] = RunAndExport('GuidanceRules',1,1,'runs');
+~~~
+
+From the same directory, use Python to score the returned plan and save a replay file.
+
+~~~sh
+python scoring/evaluate.py runs/receipts/GuidanceRules_01_01.json --archive runs/example.mat --out runs/score.json
+~~~
+
+For all prescribed trials, use a separate output folder. First run the MATLAB commands, then the Python command.
+
+~~~matlab
+RunReconditioned('protocol/evaluated_methods.json','runs/full/native','plan');
+ExportBatch('runs/full');
+~~~
+
+~~~sh
+python scoring/batch.py runs/full
+~~~
+
+The batch writes new trial records and a summary inside `runs/full`. The [repeat counts](protocol/evaluated_methods.json) and [method settings](protocol/selected_settings.json) apply to all twelve cases. The settings were adapted on these cases. Reported outcomes describe these implementations and conditions. An optimizer, CPU, numerical library or random stream change may alter a rerun.
+
+See the [license](LICENSE) and the component notices in the planner folders.

@@ -1,6 +1,6 @@
 function result=Plan(c)
 cp.Budget('check');
-o=hjba.Config();result=cp.EmptyResult('HJBA',c.id,'path');previous=maxNumCompThreads(1);restore=onCleanup(@()maxNumCompThreads(previous));old=rng;rng(cp.TrialSeed(o.seedBase+c.id));restoreRng=onCleanup(@()rng(old)); %#ok<NASGU>
+o=hjba.Config();o.seedBase=cp.TrialSeed(o.seedBase+c.id);result=cp.EmptyResult('HJBA',c.id,'path');previous=maxNumCompThreads(1);restore=onCleanup(@()maxNumCompThreads(previous));old=rng;rng(cp.TrialSeed(o.seedBase+c.id));restoreRng=onCleanup(@()rng(old)); %#ok<NASGU>
 folder=getenv('COMMONPARKING_HJBA_DIR');if isempty(folder),folder=fullfile(tempdir,'CommonParking','hjba',computer('arch'));end;if isfolder(folder),addpath(folder);end
 clock=tic;[samples,guidance]=hjba.Guidance(c,o);preparation=toc(clock);result.diagnostics=struct('options',o,'guidance',guidance);
 if isempty(samples),result.status.code='empty_guidance';result.status.message='No collision-free numerical BRT node satisfies the paper global-coordinate sampling quadrant.';return;end
@@ -22,9 +22,21 @@ for k=1:count
 end
 cancelPending=onCleanup(@()cancel(futures)); %#ok<NASGU>
 while cp.Budget('remaining')>.25
- [index,value]=fetchNext(futures,max(.001,cp.Budget('remaining')-.25));
+ try
+  [index,value]=fetchNext(futures,max(.001,cp.Budget('remaining')-.25));
+ catch problem
+  if contains(lower(problem.message),'timeout')||contains(lower(problem.identifier),'timeout')||cp.Budget('remaining')<cp.Budget('reserve'),break;end
+  rethrow(problem);
+ end
  if isempty(index)||index==0,break;end
  branches{index}=value;
+ if isfinite(value.cost)
+  best=cp.Incumbent('get');
+  if isempty(best)||~isfield(best.solver,'native_cost')||value.cost<best.solver.native_cost
+   cp.SaveNativePath(c,'HJBA',value.primitives);best=cp.Incumbent('get');best.solver.native_cost=value.cost;cp.Incumbent('set',best);
+  end
+  cp.Budget('first');
+ end
  if all(~cellfun(@isempty,branches)),break;end
 end
 cancel(futures);

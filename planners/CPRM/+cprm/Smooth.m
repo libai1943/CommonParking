@@ -12,7 +12,7 @@ while j<=numel(route)
   control=[route(j).start(1:2);vertcat(route(j:last).control);route(last).goal(1:2)];
   spans=size(control,1)-3;knots=[zeros(1,3),linspace(0,1,spans+1),ones(1,3)];best=struct([]);bestPeak=inf;info.attempted_runs=info.attempted_runs+1;
   for iteration=0:o.splineIterations
-      if cp.Budget('remaining')<.3,break;end
+      if cp.Budget('remaining')<cp.Budget('reserve'),break;end
    candidate=cprm.SplinePieces(control,knots,direction);peak=max([candidate.maximum_curvature]);
    if any([candidate.minimum_speed]<=o.minimumSpeed)||~isfinite(peak),break;end
    if peak>=bestPeak-o.splineImprovement,break;end

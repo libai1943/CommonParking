@@ -1,11 +1,12 @@
 # LaumondRS
 
-Holonomic collision-free routing, recursive RS replacement and same-homotopy random shortening.
+Nonholonomic local connections use Reeds-Shepp motions. [Method reference](https://doi.org/10.1109/70.326564).
 
-[Official publication](https://doi.org/10.1109/70.326564). Archive identity: A0145.
+From the [engine directory](../../SETUP.md), run one trial in MATLAB.
 
-The common driver applies a 5000 ms online planning budget. Configurable hard distance margins use 0.01 m; native geometric abstractions are preserved. Algorithm parameters are explicit in the source configuration. All methods use the frozen common vehicle and cases.
+~~~matlab
+SetupCommonParking();
+[result, record] = Run_LaumondRS(1, 1, fullfile(tempdir,'parking_raw'));
+~~~
 
-Per-case outcomes and repeated-trial results are in [the current results](../../docs/case_outcomes.csv). Quality statistics include joint terminal/collision passes; every prescribed call remains in the success denominator.
-
-From this planner directory, `Run_LaumondRS(1)` runs case 1. The shared `RunPlanner` entry accepts this module name and any case from 1 to 12.
+The arguments select the scene (1 through 12), trial and output directory. Use trial numbers 1 through 30. Omit the directory to return the result in memory. The [shared runner](../../RunRawPlanner.m) applies the [method settings](../../protocol/selected_settings.json) and saves native status separately from subsequent scoring.

@@ -15,7 +15,7 @@ bridges=struct('a',{},'b',{},'controls',{},'stats',{});best=inf;bestControls=zer
 % A direct root connection is the initial bidirectional connection attempt.
 [u,~]=hc_steer_mex('connect',start,goal,limits);[valid,stats]=edge(start,u{1});
 if valid,bridges(1)=struct('a',1,'b',1,'controls',u{1},'stats',stats);updateBest();end
-while toc(clock)<options.seconds&&iteration<options.maxIterations
+while toc(clock)<options.seconds&&iteration<options.maxIterations&&~cp.Budget('expired')
     iteration=iteration+1;side=1+mod(iteration-1,2);other=3-side;T=trees{side};U=trees{other};
     if rand<options.goalBias,sample=U.q(1,:);sample(4)=options.kappa*(2*(rand>.5)-1);
     else,sample=[lower+rand(1,2).*(upper-lower),2*pi*rand-pi,options.kappa*(2*(rand>.5)-1)];end
@@ -116,7 +116,8 @@ end
             b=bridges(connection);s=append(append(trees{1}.stats(b.a,:),b.stats),reverseStats(trees{2}.stats(b.b,:)));value=cost(s);
             if value+1e-10<best
                 best=value;bestControls=[branch(trees{1},b.a);b.controls;bihc.Reverse(branch(trees{2},b.b))];
-                if isnan(firstSolution),firstSolution=toc(clock);end
+                candidate=cp.EmptyResult('BiRRT_HC',c.id,'path');candidate.path=bihc.Path(start,bestControls,v,.05);candidate.status=struct('success',true,'code','native_incumbent','message','Native HC/HCR solution retained.');candidate.solver.success=true;candidate.solver.native_cost=best;cp.Incumbent('set',candidate);
+                if isnan(firstSolution),firstSolution=toc(clock);cp.Budget('first');end
             end
         end
     end

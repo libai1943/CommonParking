@@ -22,13 +22,15 @@ for outer=1:o.maxCollisionIterations
   if toc(timer)>o.maxOptimizationSeconds,info.code='time_limit';return;end
   continue;
  end
- % Check the sampled path representation, including each position interval.
- pose=[p.x p.y p.theta];sample=[];owners=[];
- for edge=1:n-1
-  count=max(1,ceil((p.s(edge+1)-p.s(edge))/.01));alpha=(0:count)'/count;
-  sample=[sample;pose(edge,:)+alpha.*(pose(edge+1,:)-pose(edge,:))]; %#ok<AGROW>
-  owners=[owners;repmat(edge,numel(alpha),1)]; %#ok<AGROW>
- end
+ local=o;
+ if isfield(o,'fixedSpeedMesh')&&o.fixedSpeedMesh,local.speedNodes=n;end
+ [speed,speedInfo]=dliaps.Speed(p,c.vehicle,local);
+ info.speed=speed;info.speed_solver=speedInfo;
+ if ~speedInfo.success,info.code='speed_qp_failed';return;end
+ if isempty(o.activeTimes),info.success=true;info.code='global_mesh_candidate';return;end
+ pose=[p.x p.y p.theta];
+ [sample,distance,owners]=dliaps.AtFractions(p,speed,o.activeTimes);
+ info.check_poses=sample;info.check_s=distance;
  [~,gap]=parking.FootprintClearance(sample,c,o.clearance);bad=unique(owners(gap<=o.clearance));
  colliding=false(n,1);colliding(bad)=true;colliding(bad+1)=true;
  info.iterations{end}.colliding_nodes=find(colliding);

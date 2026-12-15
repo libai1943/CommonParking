@@ -1,6 +1,6 @@
-function result=Run_DL_IAPS_PJSO(caseId)
-% Run this planner on one immutable CommonParking case.
-if nargin<1,caseId=1;end
-root=fileparts(fileparts(fileparts(mfilename('fullpath'))));addpath(root);
-result=RunPlanner('DL_IAPS_PJSO',caseId);
+function [result,metadata]=Run_DL_IAPS_PJSO(caseId,trial,outputDir)
+% One common raw run. Call SetupCommonParking once from the engine directory.
+if nargin<2,trial=1;end
+if nargin<3,outputDir="";end
+[result,metadata]=RunRawPlanner('DL_IAPS_PJSO',caseId,trial,outputDir);
 end

@@ -1,0 +1,57 @@
+function [states,sensitivities]=Flow(root,accel,steerRate,signedSteps,wheelbase,commands)
+% Evaluate the explicit RK4 stages in dependency order, preserving every interval.
+cp.Budget('check');
+shots=size(signedSteps,2);
+dv=signedSteps.*accel;dp=signedSteps.*steerRate;
+speed=cumsum([repmat(root(4),1,shots);dv],1);
+steer=cumsum([repmat(root(5),1,shots);dp],1);
+v1=speed(1:end-1,:);v2=v1+dv/2;v4=v1+dv;
+p1=steer(1:end-1,:);p2=p1+dp/2;p4=p1+dp;
+rate1=v1.*tan(p1)/wheelbase;
+rate2=v2.*tan(p2)/wheelbase;
+rate4=v4.*tan(p4)/wheelbase;
+rotation=signedSteps.*(rate1+4*rate2+rate4)/6;
+heading=cumsum([repmat(root(3),1,shots);rotation],1);
+angle1=heading(1:end-1,:);
+angle2=angle1+signedSteps.*rate1/2;
+angle3=angle1+signedSteps.*rate2/2;
+angle4=angle1+signedSteps.*rate2;
+positionX=signedSteps.*(v1.*cos(angle1)+2*v2.*cos(angle2)+2*v2.*cos(angle3)+v4.*cos(angle4))/6;
+positionY=signedSteps.*(v1.*sin(angle1)+2*v2.*sin(angle2)+2*v2.*sin(angle3)+v4.*sin(angle4))/6;
+posX=cumsum([repmat(root(1),1,shots);positionX],1);
+posY=cumsum([repmat(root(2),1,shots);positionY],1);
+states=permute(cat(3,posX,posY,heading,speed,steer),[1,3,2]);
+if nargout==1,return;end
+assert(shots==1&&numel(commands)==numel(signedSteps));
+count=numel(commands);width=max(commands);
+instant=zeros(count,width);instant(sub2ind(size(instant),(1:count)',commands(:)))=signedSteps;
+fullInput=cumsum([zeros(1,width);instant],1);
+startInput=fullInput(1:end-1,:);midInput=startInput+instant/2;endInput=fullInput(2:end,:);
+deriv1=[startInput.*(tan(p1)/wheelbase),startInput.*(v1./(cos(p1).^2*wheelbase))];
+deriv2=[midInput.*(tan(p2)/wheelbase),midInput.*(v2./(cos(p2).^2*wheelbase))];
+deriv4=[endInput.*(tan(p4)/wheelbase),endInput.*(v4./(cos(p4).^2*wheelbase))];
+orient=cumsum([zeros(1,2*width);signedSteps.*(deriv1+4*deriv2+deriv4)/6],1);
+initial=orient(1:end-1,:);
+angles={angle1,angle2,angle3,angle4};
+rates={v1,v2,v2,v4};stageWeights=[1,2,2,1];
+angleChanges={initial,initial+signedSteps.*deriv1/2,initial+signedSteps.*deriv2/2,initial+signedSteps.*deriv2};
+inputChanges={startInput,midInput,midInput,endInput};
+dx=zeros(count,2*width);dy=dx;
+for stage=1:4
+ weight=stageWeights(stage);
+ cosine=cos(angles{stage});sine=sin(angles{stage});
+ dx=dx-weight*(rates{stage}.*sine).*angleChanges{stage};
+ dy=dy+weight*(rates{stage}.*cosine).*angleChanges{stage};
+ dx(:,1:width)=dx(:,1:width)+weight*cosine.*inputChanges{stage};
+ dy(:,1:width)=dy(:,1:width)+weight*sine.*inputChanges{stage};
+end
+dx=cumsum([zeros(1,2*width);signedSteps.*dx/6],1);
+dy=cumsum([zeros(1,2*width);signedSteps.*dy/6],1);
+inverse=reshape([1:width;width+(1:width)],1,[]);
+sensitivities=zeros(5,2*width,count+1);
+sensitivities(1,:,:)=dx(:,inverse)';
+sensitivities(2,:,:)=dy(:,inverse)';
+sensitivities(3,:,:)=orient(:,inverse)';
+sensitivities(4,1:2:end,:)=fullInput';
+sensitivities(5,2:2:end,:)=fullInput';
+end

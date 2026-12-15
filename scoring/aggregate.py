@@ -1,0 +1,32 @@
+"""Compute case minima, success, latency and equal-case mean percentage loss."""
+from collections import defaultdict
+from statistics import fmean
+from pathlib import Path
+import math, json, argparse
+
+def compare(rows,verify=False):
+    best={};cases=defaultdict(list);times=defaultdict(list);counts=defaultdict(int)
+    for r in rows:
+        i=r['case_id'];p=r['planner'];times[p].append(r['planning_s'])
+        if r['success'] and (i not in best or r['total_cost']<best[i]['cost']):
+            best[i]=dict(cost=r['total_cost'],planner=p,trial=r['trial'])
+    for r in rows:
+        if not r['success']:continue
+        i=r['case_id'];p=r['planner']
+        loss=100*(r['total_cost']/best[i]['cost']-1)
+        if verify and not math.isclose(loss,r['loss_percent'],abs_tol=1e-8,rel_tol=1e-10):
+            raise ValueError((p,i,r['trial'],'incorrect loss'))
+        cases[p,i].append(loss);counts[p]+=1
+    summary=[]
+    for p in sorted(times):
+        means=[fmean(g) for (method,i),g in cases.items() if method==p]
+        summary.append(dict(planner=p,valid=counts[p],attempts=len(times[p]),
+            success_fraction=counts[p]/len(times[p]),mean_planning_s=fmean(times[p]),
+            mean_loss_percent=fmean(means) if means else None,cases_with_loss=len(means)))
+    return summary,dict(sorted(best.items()))
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('trials',nargs='?',type=Path,default=Path(__file__).resolve().parents[1]/'results/trials400.json')
+    summary,best=compare(json.loads(parser.parse_args().trials.read_text(encoding='utf-8')))
+    print(json.dumps(dict(summary=summary,best=best),indent=2,allow_nan=False))

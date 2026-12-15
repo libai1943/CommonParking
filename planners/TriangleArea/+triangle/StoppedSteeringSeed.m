@@ -22,7 +22,12 @@ for j=1:size(merged,1)
 end
 duration=abs(phi)/v.wmax;
 if duration>1e-10,phases{end+1}=struct('type','steer','start',clock,'duration',duration,'pose',pose,'from',phi,'to',0);clock=clock+duration;end
-t=linspace(0,clock,N)';q=zeros(N,7);
+durations=cellfun(@(a)a.duration,phases)';K=numel(phases);
+assert(K<N,'Shared stopped-steering path needs more nodes than available.');
+want=durations/sum(durations)*(N-1-K);parts=floor(want)+1;
+[~,order]=sort(want-floor(want),'descend');extra=N-1-sum(parts);parts(order(1:extra))=parts(order(1:extra))+1;
+t=0;for k=1:K,s=phases{k};t=[t;s.start+(1:parts(k))'/parts(k)*s.duration];end %#ok<AGROW>
+q=zeros(N,7);
 for j=1:numel(phases)
  s=phases{j};if j==numel(phases),mask=t>=s.start;else,mask=t>=s.start&t<s.start+s.duration;end
  local=t(mask)-s.start;

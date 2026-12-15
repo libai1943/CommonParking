@@ -1,6 +1,6 @@
 function runtime = AmplRuntime()
 % Configure a legally obtained local AMPL/Ipopt installation once, outside git:
-% setpref('CommonParking','AmplDirectory','C:\path\to\runtime')
+% setpref('CommonParking','AmplDirectory','path/to/runtime')
 folder=getenv('COMMONPARKING_AMPL_DIR');
 if isempty(folder),folder=getpref('CommonParking','AmplDirectory','');end
 if ispc,exe='.exe';else,exe='';end

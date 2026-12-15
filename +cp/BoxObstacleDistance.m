@@ -1,6 +1,7 @@
 function distance = BoxObstacleDistance(boxes,polygons)
 % Exact Euclidean distance from axis-aligned boxes to convex polygons.
 % Degenerate boxes (points or line segments) are supported.
+cp.Budget('check');
 n=size(boxes,1);distance=inf(n,1);
 cx=(boxes(:,1)+boxes(:,2))/2;cy=(boxes(:,3)+boxes(:,4))/2;
 rx=(boxes(:,2)-boxes(:,1))/2;ry=(boxes(:,4)-boxes(:,3))/2;

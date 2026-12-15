@@ -8,8 +8,12 @@ var tf >= .1, <= max_time;
 var x{1..N};var y{1..N};var theta{1..N};
 var v{1..N} >= -vmax, <= vmax;var phi{1..N} >= -phimax, <= phimax;
 var a{1..N} >= -amax, <= amax;var w{1..N} >= -wmax, <= wmax;
-var cx{i in 1..N,j in 1..D} >= box[i,j,1], <= box[i,j,2];
-var cy{i in 1..N,j in 1..D} >= box[i,j,3], <= box[i,j,4];
+set AX within {2..N,1..D};
+set AY within {2..N,1..D};
+var ux{(i,j) in AX} >= box[i,j,1], <= box[i,j,2];
+var uy{(i,j) in AY} >= box[i,j,3], <= box[i,j,4];
+var cx{i in 1..N,j in 1..D}=if (i,j) in AX then ux[i,j] else x[i]+offset[j,1]*cos(theta[i])-offset[j,2]*sin(theta[i]);
+var cy{i in 1..N,j in 1..D}=if (i,j) in AY then uy[i,j] else y[i]+offset[j,1]*sin(theta[i])+offset[j,2]*cos(theta[i]);
 var h=tf/(N-1);
 var dynamic_penalty=h*sum{i in 1..N-1}(
  ((x[i+1]-x[i])/h-v[i]*cos(theta[i]))^2+
@@ -34,9 +38,8 @@ minimize compound_cost:
  ((y[i+1]-y[i])*(N-1)/tf-v[i]*sin(theta[i]))^2+
  ((theta[i+1]-theta[i])*(N-1)/tf-v[i]*tan(phi[i])/lw)^2+
  ((v[i+1]-v[i])*(N-1)/tf-a[i])^2+((phi[i+1]-phi[i])*(N-1)/tf-w[i])^2)
- + sum{i in 2..N,j in 1..D} (tf/(N-1))*(
- (cx[i,j]-x[i]-offset[j,1]*cos(theta[i])+offset[j,2]*sin(theta[i]))^2+
- (cy[i,j]-y[i]-offset[j,1]*sin(theta[i])-offset[j,2]*cos(theta[i]))^2)
+ + sum{(i,j) in AX} (tf/(N-1))*(ux[i,j]-x[i]-offset[j,1]*cos(theta[i])+offset[j,2]*sin(theta[i]))^2
+ + sum{(i,j) in AY} (tf/(N-1))*(uy[i,j]-y[i]-offset[j,1]*sin(theta[i])-offset[j,2]*cos(theta[i]))^2
  + (sin(theta[N])-sin(boundary[6]))^2+(cos(theta[N])-cos(boundary[6]))^2;
 subject to start_x:x[1]=boundary[1];subject to start_y:y[1]=boundary[2];
 subject to start_theta:theta[1]=boundary[3];
@@ -45,5 +48,3 @@ subject to start_v:v[1]=0;subject to finish_v:v[N]=0;
 subject to start_phi:phi[1]=0;subject to finish_phi:phi[N]=0;
 subject to start_a:a[1]=0;subject to finish_a:a[N]=0;
 subject to start_w:w[1]=0;subject to finish_w:w[N]=0;
-subject to start_cx{j in 1..D}:cx[1,j]=boundary[1]+offset[j,1]*cos(boundary[3])-offset[j,2]*sin(boundary[3]);
-subject to start_cy{j in 1..D}:cy[1,j]=boundary[2]+offset[j,1]*sin(boundary[3])+offset[j,2]*cos(boundary[3]);

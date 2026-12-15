@@ -11,6 +11,7 @@ raw=cp.InitialSearch(c,o.search);result.diagnostics.search=raw;
 if ~raw.success,result.status.code='initialization_failed';result.status.message='The disclosed Hybrid A* seed failed.';return;end
 seed=cp.EmptyResult('SE2_NMPC_seed',c.id,'path');seed.path=cp.PathFromArcs([task.x0 task.y0 task.theta0],raw.primitives,c.vehicle,.05);
 ref=cpe.MakeReference(seed,c);initial=cpe.ReferenceAt(ref,linspace(0,ref.tf,o.intervals+1)',c.vehicle);
+if isfield(o,'stoppedSeed')&&o.stoppedSeed,initial=cp.OptimizationSeed(c,raw,o.intervals+1);end
 [q,solver,details]=se2mpc.Solve(c,initial,polygons,o);result.solver=solver;
 result.diagnostics.initial=initial;result.diagnostics.native=details;
 if solver.success

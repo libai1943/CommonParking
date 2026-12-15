@@ -4,6 +4,7 @@ o=cprm.Config();result=cp.EmptyResult('CPRM',c.id,'path');previous=rng;restore=o
 map=cprm.BuildRoadmap(c,o);result.solver.preprocessing=struct('control_points',size(map.control_points,1),'control_edges',size(map.control_edges,1),'configuration_nodes',size(map.nodes,1),'approximate_edges',size(map.ends,1),'time_s',map.time_s);
 [route,query]=cprm.Query(map,c,o);result.solver.query=query;
 if ~query.success,result.status.code='roadmap_query_failed';result.status.message='The finite roadmap query did not find a validated path.';return;end
+pp=vertcat(route.primitives);cp.SaveNativePath(c,'CPRM',pp);cp.Budget('first');
 [pieces,smooth]=cprm.Smooth(route,c,o);result.solver.smoothing=smooth;result.path=cprm.Export(pieces,c.vehicle,o.outputSpacing);
 for j=1:numel(pieces)
  p=pieces(j);if strcmp(p.type,'arc'),assert(cprm.ArcsFree(p.start,p.primitive,c));else,assert(cprm.CubicFree(p,c,o));end

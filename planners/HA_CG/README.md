@@ -1,11 +1,14 @@
 # HA_CG
 
-Continuous-pose Hybrid A* with obstacle/nonholonomic heuristics, analytic RS links and handwritten conjugate-gradient smoothing.
+A hybrid A* search constructs a path for conjugate-gradient smoothing. [Method reference](https://doi.org/10.1177/0278364909359210).
 
-[Official publication](https://doi.org/10.1177/0278364909359210). Archive identity: A0049.
+From the [engine directory](../../SETUP.md), run one trial in MATLAB.
 
-The common driver applies a 5000 ms online planning budget. Configurable hard distance margins use 0.01 m; native geometric abstractions are preserved. Algorithm parameters are explicit in the source configuration. All methods use the frozen common vehicle and cases.
+~~~matlab
+SetupCommonParking();
+[result, record] = Run_HA_CG(1, 1, fullfile(tempdir,'parking_raw'));
+~~~
 
-Per-case outcomes and repeated-trial results are in [the current results](../../docs/case_outcomes.csv). Quality statistics include joint terminal/collision passes; every prescribed call remains in the success denominator.
+The arguments select the scene (1 through 12), trial and output directory. Use trial 1. Omit the directory to return the result in memory. The [shared runner](../../RunRawPlanner.m) applies the [method settings](../../protocol/selected_settings.json) and saves native status separately from subsequent scoring.
 
-From this planner directory, `Run_HA_CG(1)` runs case 1. The shared `RunPlanner` entry accepts this module name and any case from 1 to 12.
+The MATLAB adaptations of the Reeds-Shepp formulas derive from the steering_functions code and OMPL. See [LICENSE](licenses/LICENSE), [NOTICE](licenses/NOTICE) and [third-party licenses](licenses/3rd-party-licenses.txt).

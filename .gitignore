@@ -1,7 +1,10 @@
 __pycache__/
 *.pyc
-*.mexw64
-*.mexa64
-*.mexmaci64
+runs/
+*.asv
+*.mex*
+*.exe
+*.dll
+*.pt
 *.log
-*.tmp
+~$*

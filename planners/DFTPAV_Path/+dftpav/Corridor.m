@@ -3,7 +3,7 @@ function corridor=Corridor(pose,c,o)
 cp.Budget('check');
 v=c.vehicle;R=[cos(pose(3)) -sin(pose(3));sin(pose(3)) cos(pose(3))];polys=parking.PolygonData(c);
 local=cellfun(@(p)(p-pose(1:2))*R,polys.vertices,'UniformOutput',false);
-box=[-v.lr v.lw+v.lf -v.lb/2 v.lb/2];active=true(1,4);growth=zeros(1,4);
+margin=0;if isfield(o,'collisionMargin'),margin=o.collisionMargin;assert(margin>=0);end;box=[-v.lr-margin v.lw+v.lf+margin -v.lb/2-margin v.lb/2+margin];active=true(1,4);growth=zeros(1,4);
 assert(clearBox(box,local),'DFTPAV:SeedCollision','The seed body collides.');
 for iteration=1:ceil(o.corridorExtent/o.corridorStep)
  for side=[4 1 3 2]

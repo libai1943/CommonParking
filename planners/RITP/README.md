@@ -1,13 +1,14 @@
 # RITP
 
-Flatness polynomial path QPs, collision-driven weight updates and speed planning with gear-change treatment.
+Differential flatness supports iterative trajectory planning. [Method reference](https://doi.org/10.1016/j.robot.2024.104816).
 
-[Official publication](https://doi.org/10.1016/j.robot.2024.104816). Archive identity: A0176.
+From the [engine directory](../../SETUP.md), run one trial in MATLAB.
 
-The common driver applies a 5000 ms online planning budget. Configurable hard distance margins use 0.01 m; native geometric abstractions are preserved. Algorithm parameters are explicit in the source configuration. All methods use the frozen common vehicle and cases.
+~~~matlab
+SetupCommonParking();
+[result, record] = Run_RITP(1, 1, fullfile(tempdir,'parking_raw'));
+~~~
 
-The initializer uses the common physical curvature limit.
+The arguments select the scene (1 through 12), trial and output directory. Use trial 1. Omit the directory to return the result in memory. The [shared runner](../../RunRawPlanner.m) applies the [method settings](../../protocol/selected_settings.json) and saves native status separately from subsequent scoring.
 
-Per-case outcomes and repeated-trial results are in [the current results](../../docs/case_outcomes.csv). Quality statistics include joint terminal/collision passes; every prescribed call remains in the success denominator.
-
-From this planner directory, `Run_RITP(1)` runs case 1. The shared `RunPlanner` entry accepts this module name and any case from 1 to 12.
+See the [source notices](3rd-party-licenses.txt) for the author material consulted. [Source reference](https://github.com/zhouhengli/RITP/tree/f044723475d7ee7d02ded596e763ed7c995ea842).

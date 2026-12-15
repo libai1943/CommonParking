@@ -1,0 +1,174 @@
+[
+  {
+    "planner": "AnytimePSRO",
+    "trials": 1
+  },
+  {
+    "planner": "BIAGT",
+    "trials": 1
+  },
+  {
+    "planner": "BL_Dijkstra",
+    "trials": 1
+  },
+  {
+    "planner": "BOMP",
+    "trials": 1
+  },
+  {
+    "planner": "BiRRT_HC",
+    "trials": 30
+  },
+  {
+    "planner": "BiRRT_HCR",
+    "trials": 30
+  },
+  {
+    "planner": "BicchiTangents",
+    "trials": 1
+  },
+  {
+    "planner": "CC_PRM",
+    "trials": 30
+  },
+  {
+    "planner": "CPRM",
+    "trials": 30
+  },
+  {
+    "planner": "DFTPAV_Path",
+    "trials": 1
+  },
+  {
+    "planner": "DL_IAPS_PJSO",
+    "trials": 1
+  },
+  {
+    "planner": "DPGrid",
+    "trials": 1
+  },
+  {
+    "planner": "Eta3",
+    "trials": 1
+  },
+  {
+    "planner": "FeedbackParking",
+    "trials": 1
+  },
+  {
+    "planner": "GraphBellman",
+    "trials": 1
+  },
+  {
+    "planner": "GuidanceRules",
+    "trials": 1
+  },
+  {
+    "planner": "HA_CG",
+    "trials": 1
+  },
+  {
+    "planner": "HJBA",
+    "trials": 30
+  },
+  {
+    "planner": "HOPE",
+    "trials": 30
+  },
+  {
+    "planner": "H_OBCA",
+    "trials": 1
+  },
+  {
+    "planner": "HyperplaneOCP",
+    "trials": 1
+  },
+  {
+    "planner": "IndirectOCP",
+    "trials": 1
+  },
+  {
+    "planner": "KinoDeform",
+    "trials": 30
+  },
+  {
+    "planner": "LIOM",
+    "trials": 1
+  },
+  {
+    "planner": "LamirauxSmooth",
+    "trials": 30
+  },
+  {
+    "planner": "LaumondRS",
+    "trials": 30
+  },
+  {
+    "planner": "NeuralFieldParking",
+    "trials": 1
+  },
+  {
+    "planner": "OSEHS",
+    "trials": 1
+  },
+  {
+    "planner": "PointPotentialOCP",
+    "trials": 1
+  },
+  {
+    "planner": "RITP",
+    "trials": 1
+  },
+  {
+    "planner": "RRTStarConnect",
+    "trials": 30
+  },
+  {
+    "planner": "RTR_TTS",
+    "trials": 30
+  },
+  {
+    "planner": "SE2_NMPC",
+    "trials": 1
+  },
+  {
+    "planner": "SLiFS",
+    "trials": 1
+  },
+  {
+    "planner": "STC",
+    "trials": 1
+  },
+  {
+    "planner": "Sinusoid_RTR",
+    "trials": 30
+  },
+  {
+    "planner": "SmoothBiRRT",
+    "trials": 30
+  },
+  {
+    "planner": "TDR_OBCA",
+    "trials": 1
+  },
+  {
+    "planner": "TEB",
+    "trials": 30
+  },
+  {
+    "planner": "TPCKC",
+    "trials": 1
+  },
+  {
+    "planner": "TriangleArea",
+    "trials": 1
+  },
+  {
+    "planner": "VPF",
+    "trials": 1
+  },
+  {
+    "planner": "WGRRT",
+    "trials": 30
+  }
+]

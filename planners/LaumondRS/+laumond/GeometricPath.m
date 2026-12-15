@@ -4,6 +4,10 @@ function [path,info]=GeometricPath(c,options)
 cp.Budget('check');
 clock=tic;t=c.task;start=[t.x0 t.y0 t.theta0];goal=[t.xf t.yf t.thetaf];
 info=struct('success',false,'iterations',0,'nodes',2,'time_s',0);path=zeros(0,3);
+if isfield(options,'commonGuide')&&options.commonGuide
+ init=hacg.Config();raw=cp.InitialSearch(c,init.search);
+ if raw.success,path=parking.SamplePrimitives([c.task.x0 c.task.y0 c.task.theta0],raw.primitives,.3);path(:,3)=unwrap(path(:,3));info.success=true;info.time_s=toc(clock);info.nodes=size(path,1);info.source='shared certified geometric guide';return;end
+end
 if laumond.GeometricEdgeFree(start,goal,c,options),path=[start;goal];info.success=true;info.time_s=toc(clock);path(:,3)=unwrap(path(:,3));return;end
 polygons=parking.PolygonData(c);points=[start(1:2);goal(1:2);vertcat(polygons.vertices{:})];lower=min(points)-options.padding;upper=max(points)+options.padding;
 bodyRadius=hypot(max(c.vehicle.lr,c.vehicle.lw+c.vehicle.lf),c.vehicle.lb/2);

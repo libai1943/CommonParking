@@ -1,0 +1,432 @@
+[
+  {
+    "planner": "AnytimePSRO",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": false,
+    "in_corpus": true,
+    "description": "It refines trajectories within pose trust regions using triangle-area constraints and retains the lowest-cost candidate found so far.",
+    "citation": "Xiaoming Chen et al., “An anytime trajectory optimizer for accurately parking an autonomous vehicle in tiny spaces,” IEEE Transactions on Vehicular Technology, 2025.",
+    "doi": "10.1109/TVT.2025.3539446",
+    "trials": 1
+  },
+  {
+    "planner": "BIAGT",
+    "category": "State-Space Sampling and Search",
+    "in_narrative": false,
+    "in_corpus": true,
+    "description": "Two guided trees expand steering and gear choices from the start and goal to construct the static parking path.",
+    "citation": "Yebin Wang, Emma Hansen, and Heejin Ahn, “Hierarchical planning for autonomous parking in dynamic environments,” IEEE Transactions on Control Systems Technology, 2024.",
+    "doi": "10.1109/TCST.2024.3367468",
+    "trials": 1
+  },
+  {
+    "planner": "BL_Dijkstra",
+    "category": "State-Space Sampling and Search",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "A direction-indexed search propagates six controls, minimizing reversals and breaking ties by path length.",
+    "citation": "Jérôme Barraquand and Jean-Claude Latombe, “Nonholonomic multibody mobile robots: Controllability and motion planning in the presence of obstacles,” Algorithmica, 1993.",
+    "doi": "10.1007/BF01891837",
+    "trials": 1
+  },
+  {
+    "planner": "BOMP",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "A pseudospectral optimal control problem uses dual certificates from a lower-level separation problem to enforce obstacle clearance.",
+    "citation": "Shenglei Shi et al., “A bilevel optimal motion planning (BOMP) model with application to autonomous parking,” International Journal of Intelligent Robotics and Applications, 2019.",
+    "doi": "10.1007/s41315-019-00109-z",
+    "trials": 1
+  },
+  {
+    "planner": "BiRRT_HC",
+    "category": "Geometric and Analytical Construction Methods",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "Bidirectional RRT* connects poses with hybrid-curvature steering that permits curvature jumps at gear changes.",
+    "citation": "Holger Banzhaf et al., “Hybrid curvature steer: A novel extend function for sampling-based nonholonomic motion planning in tight environments,” IEEE International Conference on Intelligent Transportation Systems, 2017.",
+    "doi": "10.1109/ITSC.2017.8317757",
+    "trials": 30
+  },
+  {
+    "planner": "BiRRT_HCR",
+    "category": "Geometric and Analytical Construction Methods",
+    "in_narrative": false,
+    "in_corpus": true,
+    "description": "Bidirectional RRT* uses steering curves that preserve curvature and its rate of change within each driving direction.",
+    "citation": "Holger Banzhaf et al., “From G2 to G3 continuity: Continuous curvature rate steering functions for sampling-based nonholonomic motion planning,” IEEE Intelligent Vehicles Symposium, 2018.",
+    "doi": "10.1109/IVS.2018.8500653",
+    "trials": 30
+  },
+  {
+    "planner": "BicchiTangents",
+    "category": "State-Space Sampling and Search",
+    "in_narrative": false,
+    "in_corpus": true,
+    "description": "A graph of obstacle-supported circular arcs and common tangents yields a bounded-curvature path.",
+    "citation": "Antonio Bicchi, Giuseppe Casalino, and Corrado Santilli, “Planning shortest bounded-curvature paths for a class of nonholonomic vehicles among obstacles,” IEEE International Conference on Robotics and Automation, 1995.",
+    "doi": "10.1109/ROBOT.1995.525466",
+    "trials": 1
+  },
+  {
+    "planner": "CC_PRM",
+    "category": "Geometric and Analytical Construction Methods",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "A directed probabilistic roadmap links sampled poses with continuous-curvature steering curves.",
+    "citation": "Thierry Fraichard and Alexis Scheuer, “From Reeds and Shepp's to continuous-curvature paths,” IEEE Transactions on Robotics, 2004.",
+    "doi": "10.1109/TRO.2004.833789",
+    "trials": 30
+  },
+  {
+    "planner": "CPRM",
+    "category": "State-Space Sampling and Search",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "A two-level roadmap is customized to the turning radius, checked lazily along candidate routes and smoothed with cubic B-splines when feasible.",
+    "citation": "Guang Song and Nancy M. Amato, “Randomized motion planning for car-like robots with C-PRM,” IEEE/RSJ International Conference on Intelligent Robots and Systems, 2001.",
+    "doi": "10.1109/IROS.2001.973333",
+    "trials": 30
+  },
+  {
+    "planner": "DFTPAV_Path",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "A differential-flatness formulation optimizes quintic segments, durations and gear changes, then exports the geometric path.",
+    "citation": "Zhichao Han et al., “An efficient spatial-temporal trajectory planner for autonomous vehicles in unstructured environments,” IEEE Transactions on Intelligent Transportation Systems, 2024.",
+    "doi": "10.1109/TITS.2023.3315320",
+    "trials": 1
+  },
+  {
+    "planner": "DL_IAPS_PJSO",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "Iterative anchor adjustment smooths the path before a piecewise-jerk optimization assigns speed along it.",
+    "citation": "Jinyun Zhou et al., “Autonomous driving trajectory optimization with dual-loop iterative anchoring path smoothing and piecewise-jerk speed optimization,” IEEE Robotics and Automation Letters, 2021.",
+    "doi": "10.1109/LRA.2020.3045925",
+    "trials": 1
+  },
+  {
+    "planner": "DPGrid",
+    "category": "State-Space Sampling and Search",
+    "in_narrative": false,
+    "in_corpus": true,
+    "description": "Backward dynamic programming propagates maneuver costs over a pose grid refined near the goal.",
+    "citation": "Georg Schildbach and Francesco Borrelli, “A dynamic programming approach for nonholonomic vehicle maneuvering in tight environments,” IEEE Intelligent Vehicles Symposium, 2016.",
+    "doi": "10.1109/IVS.2016.7535379",
+    "trials": 1
+  },
+  {
+    "planner": "Eta3",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": false,
+    "in_corpus": true,
+    "description": "The planner optimizes seventh-degree η³-splines for path length, curvature and curvature variation under clearance constraints.",
+    "citation": "Gabriele Lini, Aurelio Piazzi, and Luca Consolini, “Multi-optimization of η³-splines for autonomous parking,” IEEE Conference on Decision and Control and European Control Conference, 2011.",
+    "doi": "10.1109/CDC.2011.6161095",
+    "trials": 1
+  },
+  {
+    "planner": "FeedbackParking",
+    "category": "Simulation-Based Methods",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "Four feedback phases generate a parking maneuver relative to the aisle direction and an exit corner.",
+    "citation": "Letian Lin and J. Jim Zhu, “Path planning for autonomous car parking,” ASME Dynamic Systems and Control Conference, 2018.",
+    "doi": "10.1115/DSCC2018-9195",
+    "trials": 1
+  },
+  {
+    "planner": "GraphBellman",
+    "category": "State-Space Sampling and Search",
+    "in_narrative": false,
+    "in_corpus": true,
+    "description": "A graph solver interpolates the Bellman value function over finite elements for forward and reverse driving modes.",
+    "citation": "Mattia Laurini, Luca Consolini, and Marco Locatelli, “A graph-based algorithm for optimal control of switched systems: An application to car parking,” IEEE Transactions on Automatic Control, 2021.",
+    "doi": "10.1109/TAC.2021.3060706",
+    "trials": 1
+  },
+  {
+    "planner": "GuidanceRules",
+    "category": "Knowledge-Based Inference Methods",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "A guidance rule sets a straight preparation move followed by two reverse arcs with opposite steering angles.",
+    "citation": "Jiyuan Tan et al., “Guidance control for parallel parking tasks,” IEEE/CAA Journal of Automatica Sinica, 2020.",
+    "doi": "10.1109/JAS.2019.1911855",
+    "trials": 1
+  },
+  {
+    "planner": "HA_CG",
+    "category": "State-Space Sampling and Search",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "A hybrid A* search connects continuous vehicle poses, then conjugate-gradient optimization smooths the path.",
+    "citation": "Dmitri Dolgov et al., “Path planning for autonomous vehicles in unknown semi-structured environments,” International Journal of Robotics Research, 2010.",
+    "doi": "10.1177/0278364909359210",
+    "trials": 1
+  },
+  {
+    "planner": "HJBA",
+    "category": "State-Space Sampling and Search",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "Hamilton–Jacobi reachability identifies safe intermediate states for bidirectional A* search.",
+    "citation": "Xuemin Chi et al., “Fast path planning for autonomous vehicle parking with safety-guarantee using Hamilton-Jacobi reachability,” IEEE Transactions on Vehicular Technology, 2026.",
+    "doi": "10.1109/TVT.2026.3677282",
+    "trials": 30
+  },
+  {
+    "planner": "HOPE",
+    "category": "Learning-Based Methods",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "A reinforcement learning policy masks unsafe actions and connects to the goal with Reeds–Shepp curves.",
+    "citation": "Mingyang Jiang et al., “HOPE: A reinforcement learning-based hybrid policy path planner for diverse parking scenarios,” IEEE Transactions on Intelligent Transportation Systems, 2025.",
+    "doi": "10.1109/TITS.2025.3550417",
+    "trials": 30
+  },
+  {
+    "planner": "H_OBCA",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "A hybrid A* search initializes trajectory optimization with dual constraints enforcing separation between the vehicle and obstacles.",
+    "citation": "Parking algorithm — Xiaojing Zhang et al., “Autonomous parking using optimization-based collision avoidance,” IEEE Conference on Decision and Control, 2018.\nDual formulation — Xiaojing Zhang, Alexander Liniger, and Francesco Borrelli, “Optimization-based collision avoidance,” IEEE Transactions on Control Systems Technology, 2021.",
+    "doi": "10.1109/CDC.2018.8619433\n10.1109/TCST.2019.2949540",
+    "trials": 1
+  },
+  {
+    "planner": "HyperplaneOCP",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": false,
+    "in_corpus": true,
+    "description": "An optimal control problem places separating hyperplanes between the vehicle polygon and each obstacle.",
+    "citation": "Jiayu Fan, Nikolce Murgovski, and Jun Liang, “Efficient optimization-based trajectory planning for unmanned systems in confined environments,” IEEE Transactions on Intelligent Transportation Systems, 2024.",
+    "doi": "10.1109/TITS.2024.3436045",
+    "trials": 1
+  },
+  {
+    "planner": "IndirectOCP",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "The planner solves a state–costate boundary value problem to balance maneuver duration and obstacle proximity.",
+    "citation": "Edoardo Pagot et al., “Fast planning and tracking of complex autonomous parking maneuvers with optimal control and pseudo-neural networks,” IEEE Access, 2023.",
+    "doi": "10.1109/ACCESS.2023.3330431",
+    "trials": 1
+  },
+  {
+    "planner": "KinoDeform",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": false,
+    "in_corpus": true,
+    "description": "Two trees explore vehicle states and a variational trajectory deformation connects selected branches.",
+    "citation": "Florent Lamiraux, Etienne Ferré, and Erwan Vallée, “Kinodynamic motion planning: Connecting exploration trees using trajectory optimization methods,” IEEE International Conference on Robotics and Automation, 2004.",
+    "doi": "10.1109/robot.2004.1308894",
+    "trials": 30
+  },
+  {
+    "planner": "LIOM",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "The optimizer builds safe corridors for vehicle-covering discs and iteratively penalizes residuals in the motion and geometry equations.",
+    "citation": "Bai Li et al., “Optimization-based trajectory planning for autonomous parking with irregularly placed obstacles: A lightweight iterative framework,” IEEE Transactions on Intelligent Transportation Systems, 2022.",
+    "doi": "10.1109/TITS.2021.3109011",
+    "trials": 1
+  },
+  {
+    "planner": "LamirauxSmooth",
+    "category": "Geometric and Analytical Construction Methods",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "Canonical curves preserve continuous steering along the shared guide and allow random shortcuts when time permits.",
+    "citation": "Florent Lamiraux and Jean-Paul Laumond, “Smooth motion planning for car-like vehicles,” IEEE Transactions on Robotics and Automation, 2001.",
+    "doi": "10.1109/70.954762",
+    "trials": 30
+  },
+  {
+    "planner": "LaumondRS",
+    "category": "Geometric and Analytical Construction Methods",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "Recursive subdivision fits Reeds–Shepp connections to the shared geometric guide before an optional random shortening step.",
+    "citation": "Jean-Paul Laumond et al., “A motion planner for nonholonomic mobile robots,” IEEE Transactions on Robotics and Automation, 1994.",
+    "doi": "10.1109/70.326564",
+    "trials": 30
+  },
+  {
+    "planner": "NeuralFieldParking",
+    "category": "Simulation-Based Methods",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "Neural activity spreads through a pose grid, guiding the vehicle toward the goal while obstacles inhibit nearby cells.",
+    "citation": "Simon X. Yang and Max Q.-H. Meng, “Real-time collision-free motion planning of a mobile robot using a neural dynamics-based approach,” IEEE Transactions on Neural Networks, 2003.",
+    "doi": "10.1109/TNN.2003.820618",
+    "trials": 1
+  },
+  {
+    "planner": "OSEHS",
+    "category": "State-Space Sampling and Search",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "An orientation-aware chain of free-space circles guides a heuristic search over forward and reverse motions.",
+    "citation": "Chao Chen, Markus Rickert, and Alois Knoll, “Path planning with orientation-aware space exploration guided heuristic search for autonomous parking and maneuvering,” IEEE Intelligent Vehicles Symposium, 2015.",
+    "doi": "10.1109/IVS.2015.7225838",
+    "trials": 1
+  },
+  {
+    "planner": "PointPotentialOCP",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "A minimum-time optimal control problem uses signed potentials to keep obstacle points outside the vehicle footprint.",
+    "citation": "Konstantin Kondak and Günter Hommel, “Computation of time optimal movements for autonomous parking of non-holonomic mobile platforms,” IEEE International Conference on Robotics and Automation, 2001.",
+    "doi": "10.1109/ROBOT.2001.933030",
+    "trials": 1
+  },
+  {
+    "planner": "RITP",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "Differential flatness enables iterative polynomial path optimization with collision-driven reweighting, followed by a quintic timing law.",
+    "citation": "Zhouheng Li et al., “A rapid iterative trajectory planning method for automated parking through differential flatness,” Robotics and Autonomous Systems, 2024.",
+    "doi": "10.1016/j.robot.2024.104816",
+    "trials": 1
+  },
+  {
+    "planner": "RRTStarConnect",
+    "category": "State-Space Sampling and Search",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "Two sampling trees use RRT* rewiring and Reeds–Shepp connections to improve the path between the start and goal.",
+    "citation": "Sebastian Klemm et al., “RRT*-Connect: Faster, asymptotically optimal motion planning,” IEEE International Conference on Robotics and Biomimetics, 2015.",
+    "doi": "10.1109/ROBIO.2015.7419012",
+    "trials": 30
+  },
+  {
+    "planner": "RTR_TTS",
+    "category": "Geometric and Analytical Construction Methods",
+    "in_narrative": false,
+    "in_corpus": true,
+    "description": "Rotation and translation trees find a geometric route that local steering curves approximate with continuous curvature.",
+    "citation": "Domokos Kiss and Gábor Tevesz, “Autonomous path planning for road vehicles in narrow environments: An efficient continuous curvature approach,” Journal of Advanced Transportation, 2017.",
+    "doi": "10.1155/2017/2521638",
+    "trials": 30
+  },
+  {
+    "planner": "SE2_NMPC",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "A nonlinear predictive control formulation optimizes the time step and vehicle states using rotation-aware heading differences.",
+    "citation": "Christoph Rösmann, Artemi Makarow, and Torsten Bertram, “Online motion planning based on nonlinear model predictive control with non-Euclidean rotation groups,” European Control Conference, 2021.",
+    "doi": "10.23919/ECC54610.2021.9654872",
+    "trials": 1
+  },
+  {
+    "planner": "SLiFS",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": false,
+    "in_corpus": true,
+    "description": "Successive quadratic programs linearize constraints in a lifted vehicle model and update the feasible trajectory.",
+    "citation": "Chaoyi Sun et al., “A successive linearization in feasible set algorithm for vehicle motion planning in unstructured and low-speed scenarios,” IEEE Transactions on Intelligent Transportation Systems, 2022.",
+    "doi": "10.1109/TITS.2020.3041075",
+    "trials": 1
+  },
+  {
+    "planner": "STC",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": false,
+    "in_corpus": true,
+    "description": "The planner constructs fixed safe corridors around the initial path and constrains vehicle-covering discs to those corridors during optimization.",
+    "citation": "Bai Li et al., “Maneuver planning for automatic parking with safe travel corridors: A numerical optimal control approach,” European Control Conference, 2020.",
+    "doi": "10.23919/ECC51009.2020.9143786",
+    "trials": 1
+  },
+  {
+    "planner": "Sinusoid_RTR",
+    "category": "Geometric and Analytical Construction Methods",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "An RTR obstacle planner supplies intermediate poses that a three-stage sinusoidal steering law connects recursively.",
+    "citation": "Steering law — Richard M. Murray and S. Shankar Sastry, “Steering nonholonomic systems using sinusoids,” IEEE Conference on Decision and Control, 1990.\nRTR adapter — Domokos Kiss and Gábor Tevesz, “Autonomous path planning for road vehicles in narrow environments: An efficient continuous curvature approach,” Journal of Advanced Transportation, 2017.",
+    "doi": "10.1109/CDC.1990.203994\n10.1155/2017/2521638",
+    "trials": 30
+  },
+  {
+    "planner": "SmoothBiRRT",
+    "category": "State-Space Sampling and Search",
+    "in_narrative": false,
+    "in_corpus": true,
+    "description": "A third tree smooths paths from bidirectional RRT* and feeds improved nodes back into the search.",
+    "citation": "Jyun-Hao Jhang, Feng-Li Lian, and Yu-Hsiang Hao, “Forward and backward motion planning for autonomous parking using smooth-feedback bidirectional rapidly-exploring random trees* with pattern cost penalty,” IEEE International Conference on Automation Science and Engineering, 2020.",
+    "doi": "10.1109/CASE48305.2020.9216968",
+    "trials": 30
+  },
+  {
+    "planner": "TDR_OBCA",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "A time profile and distance-based dual initialization seed a nonlinear trajectory optimization with dual collision constraints.",
+    "citation": "Runxin He et al., “TDR-OBCA: A reliable planner for autonomous driving in free-space environment,” American Control Conference, 2021.",
+    "doi": "10.23919/ACC50511.2021.9483020",
+    "trials": 1
+  },
+  {
+    "planner": "TEB",
+    "category": "State-Space Sampling and Search",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "The planner explores distinct route topologies and optimizes vehicle states and time intervals along each elastic band.",
+    "citation": "Christoph Rösmann, Frank Hoffmann, and Torsten Bertram, “Integrated online trajectory planning and optimization in distinctive topologies,” Robotics and Autonomous Systems, 2017.",
+    "doi": "10.1016/j.robot.2016.11.007",
+    "trials": 30
+  },
+  {
+    "planner": "TPCKC",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "The optimizer accumulates key obstacle constraints across successive trajectory solves.",
+    "citation": "Zijun Guo et al., “Fast optimization-based trajectory planning with cumulative key constraints for automated parking in unstructured environments,” IEEE Transactions on Vehicular Technology, 2025.",
+    "doi": "10.1109/TVT.2025.3555954",
+    "trials": 1
+  },
+  {
+    "planner": "TriangleArea",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "A minimum-time optimal control problem uses triangle-area inequalities to separate vehicle and obstacle polygons.",
+    "citation": "Bai Li and Zhijiang Shao, “A unified motion planning method for parking an autonomous vehicle in the presence of irregularly placed obstacles,” Knowledge-Based Systems, 2015.",
+    "doi": "10.1016/j.knosys.2015.04.016",
+    "trials": 1
+  },
+  {
+    "planner": "VPF",
+    "category": "Numerical Optimization-Based Motion Planning",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "Virtual protection frames and corner connectors bound the swept vehicle footprint between adjacent trajectory samples.",
+    "citation": "Zhiming Zhang et al., “A guaranteed collision-free trajectory planning method for autonomous parking,” IET Intelligent Transport Systems, 2021.",
+    "doi": "10.1049/itr2.12028",
+    "trials": 1
+  },
+  {
+    "planner": "WGRRT",
+    "category": "State-Space Sampling and Search",
+    "in_narrative": true,
+    "in_corpus": true,
+    "description": "Geometric waypoints guide a bidirectional kinematic tree search, followed by graph pruning, value iteration and path shortening.",
+    "citation": "Yebin Wang, Devesh K. Jha, and Yukiyasu Akemi, “A two-stage RRT path planner for automated parking,” IEEE International Conference on Automation Science and Engineering, 2017.",
+    "doi": "10.1109/COASE.2017.8256153",
+    "trials": 30
+  }
+]

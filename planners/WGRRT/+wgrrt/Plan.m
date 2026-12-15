@@ -6,7 +6,7 @@ if ~geometric.success,result.status.code='geometric_search_failed';result.status
 connection=reedsSheppConnection('MinTurningRadius',1/c.vehicle.kappa_max,'ForwardCost',1,'ReverseCost',1);
 [graph,search]=wgrrt.Search(W,c,o,connection);result.solver.search=search;result.diagnostics.graph=graph;
 if ~search.success,result.status.code=search.code;result.status.message='Waypoint-guided kinematic bi-RRT did not connect every waypoint.';return;end
-[pp,value]=wgrrt.ValuePath(graph);result.solver.value_iteration=value;result.diagnostics.unshortened_primitives=pp;
+[pp,value]=wgrrt.ValuePath(graph);cp.SaveNativePath(c,'WGRRT',pp);cp.Budget('first');result.solver.value_iteration=value;result.diagnostics.unshortened_primitives=pp;
 start=[c.task.x0 c.task.y0 c.task.theta0];[pp,shortening]=wgrrt.Shorten(start,pp,c,o,connection);result.solver.shortening=shortening;
 assert(wgrrt.ArcsFree(start,pp,c),'Final exact swept-body verification failed.');
 result.path=cp.PathFromArcs(start,pp,c.vehicle,o.outputSpacing);result.diagnostics.primitives=pp;

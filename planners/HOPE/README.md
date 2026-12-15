@@ -1,15 +1,14 @@
 # HOPE
 
-Author-released SAC policy, action masking, transformer observations and near-goal RS policy fusion.
+The published SAC1 policy generates control primitives with a Reeds-Shepp connector. [Published policy](https://doi.org/10.1109/TITS.2025.3550417).
 
-[Official publication](https://doi.org/10.1109/TITS.2025.3550417). Archive identity: A0109.
+From the [engine directory](../../SETUP.md), run one trial in MATLAB.
 
-The common driver applies a 5000 ms online planning budget. Configurable hard distance margins use 0.01 m; native geometric abstractions are preserved. Algorithm parameters are explicit in the source configuration. All methods use the frozen common vehicle and cases.
+~~~matlab
+SetupCommonParking();
+[result, record] = Run_HOPE(1, 1, fullfile(tempdir,'parking_raw'));
+~~~
 
-The published SAC0 checkpoint is unchanged. Arrival uses the common 1cm/1degree pose criterion instead of the author simulator footprint-overlap criterion.
+The arguments select the scene (1 through 12), trial and output directory. Use trial numbers 1 through 30. Omit the directory to return the result in memory. The [shared runner](../../RunRawPlanner.m) applies the [method settings](../../protocol/selected_settings.json) and saves native status separately from subsequent scoring.
 
-Per-case outcomes and repeated-trial results are in [the current results](../../docs/case_outcomes.csv). Quality statistics include joint terminal/collision passes; every prescribed call remains in the success denominator.
-
-The author SAC checkpoint is executed through `RunPolicy.py`, then imported with `ImportFiveSecondHope`. Obtain the upstream source at commit `2accab93e8602bd7dac780078a012574cc2cb4d7`. Model loading precedes online timing.
-
-From the CommonParking root, run `python planners/HOPE/RunPolicy.py --source path/to/HOPE/src --cases cases --output my-policy-trials --trials 30`. In MATLAB, call `ImportFiveSecondHope('my-policy-trials','my-results')`, then run the common evaluation on `my-results`. The expected official checkpoint identity is in `checkpoint.json`; Python dependencies are listed in `requirements.txt`.
+The external [HOPE source](https://github.com/jiamiya/HOPE) and SAC1 weights are required. Follow the [setup instructions](../../SETUP.md) and check every file with CheckSource.py before running. The [license](LICENSE) accompanies this adapter.

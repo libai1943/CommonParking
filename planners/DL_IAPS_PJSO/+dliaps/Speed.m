@@ -6,6 +6,7 @@ if p.gear>0,vmax=v.v_forward;else,vmax=v.v_reverse;end
 vmax=min(vmax,sqrt(o.maxLateralAcceleration/max(max(abs(p.kappa)),realmin)));
 steeringSlope=max(abs(diff(atan(v.lw*p.kappa))./diff(p.s)));
 n=max(4,floor(o.horizonFactor*(vmax^2+L*amax)/(amax*vmax*h)));
+if isfield(o,'speedNodes'),n=o.speedNodes;h=o.horizonFactor*(vmax^2+L*amax)/(amax*vmax*(n-1));end
 D=spdiags([-ones(n-1,1),ones(n-1,1)],0:1,n-1,n)/h;
 H=2*blkdiag(o.distanceWeight*speye(n),sparse(n,n),o.accelerationWeight*speye(n)+o.jerkWeight*(D'*D));
 f=[-2*o.distanceWeight*L*ones(n,1);zeros(2*n,1)];

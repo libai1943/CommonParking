@@ -1,0 +1,98 @@
+[
+  {
+    "scene": 1,
+    "count": 371952,
+    "target": 5094,
+    "blocked": 163959,
+    "nonzeros": 2137664,
+    "valid": true
+  },
+  {
+    "scene": 2,
+    "count": 355752,
+    "target": 4930,
+    "blocked": 161971,
+    "nonzeros": 2042744,
+    "valid": true
+  },
+  {
+    "scene": 3,
+    "count": 285156,
+    "target": 3339,
+    "blocked": 143924,
+    "nonzeros": 1632640,
+    "valid": true
+  },
+  {
+    "scene": 4,
+    "count": 409860,
+    "target": 3509,
+    "blocked": 224190,
+    "nonzeros": 2362368,
+    "valid": true
+  },
+  {
+    "scene": 5,
+    "count": 447228,
+    "target": 4490,
+    "blocked": 216322,
+    "nonzeros": 2582024,
+    "valid": true
+  },
+  {
+    "scene": 6,
+    "count": 342144,
+    "target": 3506,
+    "blocked": 175775,
+    "nonzeros": 1964736,
+    "valid": true
+  },
+  {
+    "scene": 7,
+    "count": 428400,
+    "target": 6359,
+    "blocked": 246947,
+    "nonzeros": 2471328,
+    "valid": true
+  },
+  {
+    "scene": 8,
+    "count": 216216,
+    "target": 2293,
+    "blocked": 95368,
+    "nonzeros": 1227408,
+    "valid": true
+  },
+  {
+    "scene": 9,
+    "count": 426024,
+    "target": 6644,
+    "blocked": 186544,
+    "nonzeros": 2457072,
+    "valid": true
+  },
+  {
+    "scene": 10,
+    "count": 377568,
+    "target": 2628,
+    "blocked": 205487,
+    "nonzeros": 2172264,
+    "valid": true
+  },
+  {
+    "scene": 11,
+    "count": 251424,
+    "target": 2059,
+    "blocked": 116854,
+    "nonzeros": 1432280,
+    "valid": true
+  },
+  {
+    "scene": 12,
+    "count": 272484,
+    "target": 2474,
+    "blocked": 160386,
+    "nonzeros": 1556352,
+    "valid": true
+  }
+]

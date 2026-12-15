@@ -1,11 +1,10 @@
 function BuildNativeModules(zigExecutable)
-% Compile optional native geometry before benchmarking.
+% Compile the nine C++ geometry modules. PointPotentialOCP also needs build_full.ps1.
 if nargin<1,zigExecutable='';end
 SetupCommonParking();
-BuildHCSteer(zigExecutable);
-BuildCCSteer(zigExecutable);
-BuildLatticeGraph(zigExecutable);
-BuildBLDijkstra(zigExecutable);
-BuildDPGrid(zigExecutable);
-BuildHJBA(zigExecutable);
+builders={@BuildHCSteer,@BuildHCRSteer,@BuildCCSteer,@BuildBIAGT,@BuildBicchiTangents, ...
+          @BuildBLDijkstra,@BuildDPGrid,@BuildGraphBellman,@BuildHJBA};
+for k=1:numel(builders)
+ fprintf('Compiling %s\n',func2str(builders{k}));builders{k}(zigExecutable);
+end
 end

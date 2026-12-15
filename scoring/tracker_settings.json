@@ -1,0 +1,15 @@
+{
+  "settings": {
+    "control_dt_s": 0.1,
+    "prediction_nodes": 20,
+    "tracking_weights": [
+      1000.0,
+      1000.0,
+      500.0,
+      50.0,
+      10.0
+    ],
+    "input_weight": 0.0001,
+    "input_difference_weight": 0.0001
+  }
+}

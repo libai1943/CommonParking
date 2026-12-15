@@ -12,4 +12,6 @@ end
 q=hc_steer_mex('sample',start,controls,s);
 path=struct('s',s,'x',q(:,1),'y',q(:,2),'theta',q(:,3),'phi',atan(vehicle.lw*q(:,4)), ...
     'gear',gear,'cusp_indices',cusps);
+path.native_curvature=struct('type','hc','start',start,'controls',controls);
+
 end

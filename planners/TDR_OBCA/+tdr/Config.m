@@ -1,6 +1,6 @@
 function o = Config()
 % Printed TDR-OBCA formulation; unpublished choices fixed across cases.
-o.nodes = 200;
+o.nodes=400;
 o.weights = [1e-3,1,1,1,1e5,1]; % x, difference(x), u, prior-cycle u, goal, d
 o.dualBeta = 1;
 o.strictDistance = .01;
@@ -18,5 +18,6 @@ o.search = struct('xyResolution',.2,'thetaResolution',pi/36,'step',.5, ...
     'steeringSamples',3,'variableStep',true,'stepScale',.1,'maximumStep',1);
 o.qp = optimoptions('quadprog','Display','off','Algorithm','interior-point-convex', ...
     'ConstraintTolerance',1e-10,'OptimalityTolerance',1e-10,'MaxIterations',500);
+o=cp.Tune('TDR_OBCA',o);
 o=cp.ApplyBudget(o);
 end

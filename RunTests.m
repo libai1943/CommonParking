@@ -1,1 +1,0 @@
-SetupCommonParking();cp.Budget('stop');addpath(fullfile(pwd,'tests'));TestFiveSecondProtocol();TestCGGradient;TestHAGeometry;TestOBCADual;TestHCSteer;TestCCSteer;TestLaumondGeometry;TestPseudospectral;TestRadau;TestSteeringJoins;TestTriangleEuler;

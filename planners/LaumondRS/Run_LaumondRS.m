@@ -1,6 +1,6 @@
-function result=Run_LaumondRS(caseId)
-% Run this planner on one immutable CommonParking case.
-if nargin<1,caseId=1;end
-root=fileparts(fileparts(fileparts(mfilename('fullpath'))));addpath(root);
-result=RunPlanner('LaumondRS',caseId);
+function [result,metadata]=Run_LaumondRS(caseId,trial,outputDir)
+% One common raw run. Call SetupCommonParking once from the engine directory.
+if nargin<2,trial=1;end
+if nargin<3,outputDir="";end
+[result,metadata]=RunRawPlanner('LaumondRS',caseId,trial,outputDir);
 end

@@ -5,9 +5,10 @@ result.diagnostics=struct('options',o);raw=cp.InitialSearch(c,o.search);result.d
 if ~raw.success,result.status.code='initialization_failed';result.status.message='The paper Hybrid A* initialization did not find a path.';return;end
 t=c.task;seed=cp.EmptyResult('VPF_seed',c.id,'path');seed.path=cp.PathFromArcs([t.x0 t.y0 t.theta0],raw.primitives,c.vehicle,.05);
 ref=cpe.MakeReference(seed,c);initial=cpe.ReferenceAt(ref,linspace(0,ref.tf,o.intervals+1)',c.vehicle);
+if isfield(o,'stoppedSeed')&&o.stoppedSeed,initial=cp.OptimizationSeed(c,raw,o.intervals+1);end
 result.diagnostics.initial=initial;alpha=1;history=cell(o.maximumOuterIterations,1);
 for iteration=1:o.maximumOuterIterations
- [q,solver,native]=vpf.Solve(c,initial,alpha,o);result.solver=solver;result.diagnostics.native=native;
+ [q,solver,native]=vpf.Solve(c,initial,alpha,o);if ~isempty(q),result.trajectory=q;end;result.solver=solver;result.diagnostics.native=native;
  history{iteration}=struct('solver',solver);result.diagnostics.history=history;
  if ~solver.success,result.status.code='optimization_failed';result.status.message=solver.message;return;end
  [required,cover]=vpf.ProtectionAlpha(native.states,native.controls,native.h,c.vehicle,o);history{iteration}.required_alpha=required;history{iteration}.coverage=cover;

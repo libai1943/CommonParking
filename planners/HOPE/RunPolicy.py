@@ -19,7 +19,22 @@ def main():
     parser.add_argument('--cases', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--trials', type=int, default=30)
+    parser.add_argument('--budget-s', type=float, default=100)
+    parser.add_argument('--max-steps', type=int, default=2000)
+    parser.add_argument('--padding', type=float, default=10)
+    parser.add_argument('--checkpoint', type=str, default='HOPE_SAC1.pt')
+    parser.add_argument('--arrival-m', type=float, default=.01)
+    parser.add_argument('--arrival-deg', type=float, default=1)
+    parser.add_argument('--case-id', type=int, choices=range(1,13))
+    parser.add_argument('--trial-id', type=int, choices=range(1,31))
     args = parser.parse_args()
+    from hashlib import sha256
+    manifest = json.loads((Path(__file__).parent / 'checkpoint.json').read_text(encoding='utf-8'))
+    if args.checkpoint != manifest['checkpoint']:
+        raise ValueError('This protocol uses the published SAC1 policy.')
+    ckpt = args.source.resolve() / 'model/ckpt' / args.checkpoint
+    if sha256(ckpt.read_bytes()).hexdigest() != manifest['sha256']:
+        raise ValueError('The SAC1 checkpoint does not match this protocol.')
     sys.path.insert(0, str(args.source.resolve()))
     import configs
     import numpy as np
@@ -30,8 +45,11 @@ def main():
     torch.set_num_threads(1)
     # Apply the common steering bound before constructing discrete actions or
     # importing modules that copy the physical settings.
-    configs.REAR_HANG = .929
-    configs.WIDTH = 1.942
+    configs.TOLERANT_TIME = args.max_steps
+    # Same common 1 cm planning envelope; wheelbase and actuator limits stay fixed.
+    configs.FRONT_HANG = .96 + .01
+    configs.REAR_HANG = .929 + .01
+    configs.WIDTH = 1.942 + .02
     configs.LENGTH = configs.WHEEL_BASE + configs.FRONT_HANG + configs.REAR_HANG
     configs.VALID_STEER = [-.7, .7]
     configs.VehicleBox = LinearRing([
@@ -67,8 +85,8 @@ def main():
                               for v in vertices]
             points = np.vstack([np.asarray(self.start_box.coords),
                                 np.asarray(self.dest_box.coords), *vertices])
-            self.xmin, self.ymin = points.min(axis=0) - 6
-            self.xmax, self.ymax = points.max(axis=0) + 6
+            self.xmin, self.ymin = points.min(axis=0) - args.padding
+            self.xmax, self.ymax = points.max(axis=0) + args.padding
 
         def reset(self, *_):
             return self.start
@@ -82,6 +100,20 @@ def main():
             info = super().step(action, step_time)
             mileage = self.state.speed * self.kinetic_model.step_len * step_time
             curvature = math.tan(self.state.steering) / configs.WHEEL_BASE
+            # Same bicycle dynamics, exact constant-curvature integration instead of
+            # accumulating forward-Euler drift before exporting exact arc primitives.
+            previous = info[0]
+            heading = previous.heading + mileage * curvature
+            if abs(curvature) < 1e-12:
+                dx, dy = mileage * math.cos(previous.heading), mileage * math.sin(previous.heading)
+            else:
+                dx = (math.sin(heading) - math.sin(previous.heading)) / curvature
+                dy = -(math.cos(heading) - math.cos(previous.heading)) / curvature
+            self.state = State([previous.loc.x + dx, previous.loc.y + dy, heading,
+                                self.state.speed, self.state.steering])
+            self.box = self.state.create_box()
+            self.trajectory[-1] = self.state
+            self.tmp_trajectory[-1] = self.state
             self.primitives.append([float(mileage), curvature])
             return info
 
@@ -98,8 +130,8 @@ def main():
             q = self.vehicle.state
             g = self.map.dest
             angle = math.atan2(math.sin(q.heading-g.heading), math.cos(q.heading-g.heading))
-            return (abs(q.loc.x-g.loc.x) <= .01 and abs(q.loc.y-g.loc.y) <= .01
-                    and abs(angle) <= math.pi/180)
+            return (abs(q.loc.x-g.loc.x) <= args.arrival_m and abs(q.loc.y-g.loc.y) <= args.arrival_m
+                    and abs(angle) <= args.arrival_deg*math.pi/180)
 
     env_raw = CommonPoseParking(render_mode='rgb_array', verbose=False)
     env_raw.clock = FastClock()
@@ -113,7 +145,7 @@ def main():
     })
     # The published checkpoint contains actor weights, normalization state
     # and optimizer bookkeeping. Only the required published types may load.
-    checkpoint = args.source.resolve() / 'model/ckpt/HOPE_SAC0.pt'
+    checkpoint = args.source.resolve() / 'model/ckpt' / args.checkpoint
     allowed = [SACConfig, StateNorm, torch.optim.Adam, dict, defaultdict,
                np.core.multiarray._reconstruct, np.ndarray, np.dtype,
                type(np.dtype('float32')), type(np.dtype('float64'))]
@@ -149,12 +181,12 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
 
     with torch.no_grad():
-        for trial in range(1, args.trials + 1):
-            for case_id in range(1, 13):
+        for trial in ([args.trial_id] if args.trial_id else range(1, args.trials + 1)):
+            for case_id in ([args.case_id] if args.case_id else range(1, 13)):
                 destination = args.output / f'HOPE_{case_id:02}_{trial:02}.json'
                 if destination.exists():
                     continue
-                seed = 261209000 + 100 * case_id + trial
+                seed = 261210000 + 100 * case_id + trial
                 np.random.seed(seed)
                 torch.manual_seed(seed)
                 env.action_space.seed(seed)
@@ -165,9 +197,9 @@ def main():
                 obs = env.reset()
                 previous = obs['target']
                 for step in range(1, configs.TOLERANT_TIME + 1):
-                    if time.perf_counter() - started >= 5:
+                    if time.perf_counter() - started >= args.budget_s:
                         break
-                    action, _ = planner.get_action(obs)
+                    action, _ = planner.choose_action(obs)
                     if np.array_equal(previous, obs['target']):
                         action = env.action_space.sample()
                     previous = obs['target']
@@ -178,11 +210,11 @@ def main():
                         break
                 status = info['status']
                 result = {
-                    'case_id': case_id, 'trial': trial, 'seed': seed,
+                    'case_id': case_id, 'trial': trial, 'seed': seed, 'checkpoint': args.checkpoint, 'padding_m': args.padding,
                     'seconds': time.perf_counter() - started,
-                    'status': status.name if time.perf_counter()-started <= 5 else 'PLANNING_DEADLINE',
-                    'success': status == Status.ARRIVED and time.perf_counter()-started <= 5,
-                    'budget_ms': 5000, 'arrival_criterion': '1cm per axis and 1degree',
+                    'status': status.name if time.perf_counter()-started <= args.budget_s else 'PLANNING_DEADLINE',
+                    'success': status == Status.ARRIVED and time.perf_counter()-started <= args.budget_s,
+                    'budget_ms': int(args.budget_s * 1000), 'arrival_criterion': {'position_per_axis_m': args.arrival_m, 'heading_deg': args.arrival_deg},
                     'primitives': [p for p in env_raw.vehicle.primitives if abs(p[0]) > 1e-10],
                     'last_pose': env_raw.vehicle.state.get_pos(),
                 }

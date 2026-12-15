@@ -1,6 +1,30 @@
 {
   "upstream": "https://github.com/jiamiya/HOPE",
-  "commit": "2accab93e8602bd7dac780078a012574cc2cb4d7",
-  "path": "src/model/ckpt/HOPE_SAC0.pt",
-  "sha256": "0c22521ba7fb8f7ea006d4cb69a33930794bfec2219698bb20eaec86caf94cab"
+  "checkpoint": "HOPE_SAC1.pt",
+  "sha256": "1f64c4b15cb89d69602994b12cd21999499da5e13f8163979830ae970f0315d2",
+  "autoencoder_sha256": "031110139bf2d593a2383de28db31070fefd0a1cb52eef0c07d0f5f5214fde31",
+  "source_sha256_lf": {
+    "configs.py": "91001d311ddabe0827d147f48e9fce5bb93a25c4fbfb0ad58d037b700e9ae0c2",
+    "env/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "env/car_parking_base.py": "d2cc2d0b91ab46b19a29919858b736651143938698ba9119f1d2e6805babd9c8",
+    "env/env_wrapper.py": "09114a1e0fce7bc7abac58c3e1b4851f0bc94198f65e72a85d38d649d04886c5",
+    "env/lidar_simulator.py": "3ab7aa0824105dd8ab45ed8a395153089db420e6e1d43561f160879bda96f14d",
+    "env/map_base.py": "42ff75308fac77e08fbadea30612382df457b8f88d60db7154917a902e335e06",
+    "env/map_level.py": "bfaedc70e771eb6d9eefafda0d49f6f1763c87ba3f0b406259b9f6aa3187faaf",
+    "env/observation_processor.py": "803b85c426428cc1764c428640b2c82c14bea286ad627e9a9cb5a06b536058bb",
+    "env/parking_map_dlp.py": "083f3b693e9271fe7f878bbd18abb1213086f625b4706450efb42cb9171ca4dc",
+    "env/parking_map_normal.py": "41e971b28a8ed738d46d26b0a8c541606de0fb42f68380833e7ceb232da99780",
+    "env/reeds_shepp.py": "4c78238d4748fbfe8f3de025076ef90f983c5bc6d2ec4396b011b6418c360196",
+    "env/vehicle.py": "29490ceb18cbcbf2e73ed13171a9f8e273c5d9d3a2f63e6cb426f05476f71ae0",
+    "model/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "model/action_mask.py": "55f74ff1e6443e0fb292a1dddab7bcc878a6d4f2756cfa425481383cf70d6e5b",
+    "model/agent/parking_agent.py": "c3fb66f846baab207e66bb06e04ad1a8a86f30356fbae8404ce1aef12a5ba089",
+    "model/agent/ppo_agent.py": "addf73a8692a8d18835b59bcb09f633ad0edb65c9127e9ef7b344f6492fc6ded",
+    "model/agent/sac_agent.py": "c575340920c054610902b9a74d7d7dd371811fd5c99aa58990b124759a94967e",
+    "model/agent_base.py": "0852075a3a02450aea18606377a4361e86b106a6e9b5aa548988f2567aac39d0",
+    "model/attention.py": "f3fbcc64615e9ab3d8ccaaee88d635cecb16b5595b34cff97aaaed9f8a4447f2",
+    "model/network.py": "541bd6aaae0f1dd020159c702e8640dc841cf536bd50f699a0a6c1ad002c7804",
+    "model/replay_memory.py": "2ce8093f38736eaa14b011955bc13e63452e0a781e186c1cea64f8701db7e064",
+    "model/state_norm.py": "5aaafe0ff60df8049c4f576bd6bf2d2da1d5802d8dae084eab9012dce1c5b7fe"
+  }
 }

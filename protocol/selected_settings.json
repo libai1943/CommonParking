@@ -1,0 +1,334 @@
+{
+  "HA_CG": {
+    "searchCurvatureFraction": 0.8,
+    "search": {
+      "clearance": 0
+    },
+    "cg": {
+      "validationClearance": 0
+    },
+    "referenceMode": "bounded_sampled_curvature"
+  },
+  "RITP": {
+    "search": {
+      "clearance": 0
+    },
+    "maximumDegree": 20
+  },
+  "H_OBCA": {
+    "clearance": 0
+  },
+  "TDR_OBCA": {
+    "strictDistance": 1e-06
+  },
+  "TriangleArea": {
+    "nodes": 400,
+    "eliminateCorners": true,
+    "areaMargin": 0.01,
+    "maxCpuSeconds": 95,
+    "collisionMargin": 0
+  },
+  "DFTPAV_Path": {
+    "feasibilityWeight": 5000000,
+    "obstacleWeight": 1000000,
+    "maximumObjective": 100000000.0,
+    "referenceMode": "bounded_sampled_curvature",
+    "curvatureReserve": 0.85,
+    "gearSpeed": 0.15,
+    "collisionMargin": 0,
+    "corridorStep": 0.03,
+    "outputSpacing": 0.005,
+    "stepTolerance": 1e-09,
+    "smoothing": 0.01,
+    "maximumIterations": 12000
+  },
+  "TPCKC": {
+    "stoppedSeed": true,
+    "trust": [
+      2,
+      3,
+      2
+    ],
+    "dualDistance": 1e-06,
+    "maxCpuSeconds": 24,
+    "maximumOuterIterations": 12,
+    "restartFromInitial": true
+  },
+  "LIOM": {
+    "discPartitions": [
+      4,
+      2
+    ],
+    "clearance": 0,
+    "maxCpuSeconds": 40,
+    "maxWallSeconds": 48,
+    "outerIterations": 12,
+    "maxIterations": 1800,
+    "stoppedSeed": true,
+    "seedMode": "uniform_phase",
+    "corridorExtent": 3,
+    "objectiveScaling": 1,
+    "nudgeStep": 0.025,
+    "corridorStep": 0.1,
+    "penaltyWeight": 1000000000.0
+  },
+  "PointPotentialOCP": {
+    "warmStart": true,
+    "backend": "ipopt-full",
+    "maxSeconds": 95,
+    "maxIterations": 3000,
+    "constraintTolerance": 1e-07,
+    "optimalityTolerance": 1e-05,
+    "constraintForm": "signed_max",
+    "pointTarget": 1200,
+    "collisionMargin": 0,
+    "stepTolerance": 1e-08
+  },
+  "IndirectOCP": {
+    "stateReserve": 0.96,
+    "smoothing": 0.13,
+    "barriers": [
+      0.1,
+      0.003
+    ],
+    "maxIterations": 32,
+    "obstacleWeight": 12,
+    "trackWeights": [
+      30,
+      30,
+      30
+    ]
+  },
+  "BOMP": {
+    "nodes": 31,
+    "constraintNodes": 400,
+    "warmStart": true,
+    "separationWarmStart": true,
+    "safetyPseudodistance": 1e-06,
+    "maxCpuSeconds": 80,
+    "maxTime": 300,
+    "epsilon": [
+      0.01,
+      0.0001,
+      1e-06
+    ],
+    "inexactContinuation": true,
+    "controlReserve": 0.9,
+    "collisionMargin": 0
+  },
+  "VPF": {
+    "stoppedSeed": true,
+    "maximumTime": 300,
+    "maxCpuSeconds": 95,
+    "jerkLimit": 20,
+    "solverTolerance": 1e-06,
+    "maxIterations": 4000
+  },
+  "TEB": {
+    "stoppedSeed": true,
+    "limitsWeight": 1000000.0,
+    "dynamicsWeight": 1000000.0,
+    "obstacleWeight": 100000.0,
+    "lmTrials": 20,
+    "lmIterations": 10
+  },
+  "CC_PRM": {
+    "sigma": 1.0,
+    "seconds": 99,
+    "margin": 0,
+    "nodes": 30000,
+    "neighbours": 24,
+    "queryBatch": 16,
+    "endpointBias": 0.35,
+    "referenceMode": "bounded_native_curvature"
+  },
+  "BiRRT_HC": {
+    "sigma": 0.17857142857142858,
+    "hardClearance": 0,
+    "referenceMode": "bounded_native_curvature"
+  },
+  "WGRRT": {
+    "addedNodesPerStage": 100,
+    "maximumStageNodes": 500,
+    "stageSampleLimit": 100000,
+    "neighborRadius": 8,
+    "kinematicSeconds": 99,
+    "referenceMode": "bounded_steering_stops"
+  },
+  "LaumondRS": {
+    "commonGuide": true,
+    "referenceMode": "bounded_steering_stops"
+  },
+  "LamirauxSmooth": {
+    "commonGuide": true,
+    "curveClearance": 0
+  },
+  "CPRM": {
+    "controlNodes": 1200,
+    "controlTrials": 100000,
+    "neighbors": 24,
+    "queryNeighbors": 400,
+    "queryIterations": 20000,
+    "seconds": 99,
+    "referenceMode": "bounded_sampled_curvature",
+    "queryHeadingWeight": 3.324277129954702
+  },
+  "OSEHS": {
+    "stepFactors": [
+      0.5,
+      0.25,
+      0.125,
+      0.0625
+    ],
+    "minimumStep": 0.015,
+    "circleAngles": 24,
+    "goalRange": 8,
+    "clusterFactor": 0.5,
+    "referenceMode": "bounded_steering_stops"
+  },
+  "NeuralFieldParking": {
+    "interpolate": true,
+    "maximumTicks": 10000,
+    "nHeading": 36,
+    "cellDivisor": 20,
+    "cacheTag": "neural_field_1cm"
+  },
+  "RRTStarConnect": {
+    "referenceMode": "bounded_steering_stops"
+  },
+  "HJBA": {
+    "referenceMode": "bounded_steering_stops"
+  },
+  "HOPE": {
+    "referenceMode": "bounded_steering_stops",
+    "checkpoint": "HOPE_SAC1.pt",
+    "padding_m": 10,
+    "max_steps": 2000
+  },
+  "DL_IAPS_PJSO": {},
+  "SE2_NMPC": {},
+  "BL_Dijkstra": {},
+  "FeedbackParking": {},
+  "GuidanceRules": {},
+  "Sinusoid_RTR": {},
+  "AnytimePSRO": {
+    "nodes": 400,
+    "minimumStep": 0.001,
+    "maximumStep": 0.5,
+    "gapTolerance": 3,
+    "maxCpuSeconds": 35,
+    "maximumOuterIterations": 10
+  },
+  "BIAGT": {
+    "length": 0.35,
+    "delta": 0.07,
+    "padding": 5,
+    "sampleStep": 0.04,
+    "seconds": 98,
+    "epsilon": 3
+  },
+  "BiRRT_HCR": {
+    "firstSolutionSeconds": 95,
+    "refinementSeconds": 95,
+    "hardClearance": 0,
+    "inflationRadius": 0.08,
+    "sigma": 1.5,
+    "collisionStep": 0.04,
+    "referenceMode": "bounded_sampled_curvature",
+    "rho": 16
+  },
+  "BicchiTangents": {
+    "maximumSeconds": 98,
+    "outputSpacing": 0.02,
+    "referenceMode": "bounded_steering_stops"
+  },
+  "DPGrid": {
+    "maximumSeconds": 90,
+    "obstacleMargin": 0,
+    "maximumLayers": 40,
+    "outputSpacing": 0.03,
+    "referenceMode": "bounded_sampled_curvature",
+    "fineSpacing": 0.1,
+    "fineAngles": 180,
+    "headingTolerance": 0.02,
+    "fineRadius": 2.5
+  },
+  "Eta3": {
+    "intervals": 399,
+    "maxSeconds": 95,
+    "maxIterations": 600,
+    "maxEvaluations": 100000,
+    "referenceMode": "bounded_sampled_curvature"
+  },
+  "GraphBellman": {
+    "maximumSeconds": 90,
+    "spacing": 0.4,
+    "headingCount": 48,
+    "stepDuration": 0.4,
+    "maximumPolicySteps": 2000,
+    "referenceMode": "bounded_steering_stops"
+  },
+  "HyperplaneOCP": {
+    "intervals": 399,
+    "maxCpuSeconds": 90,
+    "maxIterations": 2500,
+    "solverTolerance": 1e-06,
+    "feasibilityTolerance": 1e-06,
+    "accelerationWeight": 0.1,
+    "steeringRateWeight": 0.1
+  },
+  "KinoDeform": {
+    "seconds": 98,
+    "deformSeconds": 15,
+    "maxDeform": 300,
+    "outputStep": 0.005,
+    "treeStep": 0.04,
+    "maxNodes": 30000,
+    "goalBias": 0.2,
+    "joinTolerance": 0.5,
+    "randomCommands": 8,
+    "finalTolerance": 1e-06
+  },
+  "RTR_TTS": {
+    "globalSeconds": 60,
+    "subdivisionSeconds": 35,
+    "subdivisionCalls": 1800,
+    "geometricClearance": 0,
+    "checkStep": 0.05,
+    "outputStep": 0.03,
+    "referenceMode": "bounded_sampled_curvature"
+  },
+  "SLiFS": {
+    "nodes": 400,
+    "circles": 4,
+    "clearance": 0,
+    "maxSeconds": 98,
+    "maxIterations": 600,
+    "discPartitions": [
+      4,
+      2
+    ]
+  },
+  "STC": {
+    "nodes": 400,
+    "discPartitions": [
+      4,
+      2
+    ],
+    "maxCpuSeconds": 25,
+    "maxTime": 100,
+    "corridorExtent": 3,
+    "clearance": 0,
+    "corridorStep": 0.03
+  },
+  "SmoothBiRRT": {
+    "referenceMode": "bounded_steering_stops",
+    "seconds": 98,
+    "sideMirrorMargin": 0,
+    "buffer": 0,
+    "discPartitions": [
+      4,
+      2
+    ]
+  }
+}

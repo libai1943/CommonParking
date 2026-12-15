@@ -1,0 +1,11 @@
+{
+  "VPF": {
+    "intervals": 399,
+    "stoppedSeed": true,
+    "maximumTime": 80,
+    "maxCpuSeconds": 95,
+    "jerkLimit": 0.6,
+    "solverTolerance": 1e-6,
+    "maxIterations": 4000
+  }
+}

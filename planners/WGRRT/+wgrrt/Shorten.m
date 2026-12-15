@@ -3,7 +3,7 @@ cp.Budget('check');
 clock=tic;initialLength=sum(abs(primitives(:,1)));length=initialLength;failures=0;accepted=0;attempts=0;
 cache=arcCache(start,primitives);
 for iteration=1:options.shortcutIterations
-    if cp.Budget('remaining')<.3,break;end
+    if cp.Budget('remaining')<cp.Budget('reserve'),break;end
  if failures>=options.shortcutFailures||toc(clock)>options.shortcutSeconds,break;end
  attempts=attempts+1;events=sort(rand(2,1))*length;q=cachedPose(cache,primitives,events);
  candidate=wgrrt.Shortest(connection,q(1,:),q(2,:),c.vehicle.kappa_max);newLength=sum(abs(candidate(:,1)));
