@@ -13,7 +13,7 @@ if alpha>0
  H=H+.5*alpha*(E(1:end-1)+E(2:end));
 end
 dyn=diff(Y,1,2)-h*T*f;
-b=[Y(1:4,1)-ctx.start;Y(1:4,end)-ctx.goal;Y(10,1);Y(10,end)];r=[dyn(:);b;ctx.options.timeWeight+mean(H)];
+b=[Y(1:4,1)-ctx.start;Y(1:4,end)-ctx.goal;Y(5,1);Y(10,end)];r=[dyn(:);b;ctx.options.timeWeight+mean(H)];
 if nargout<2,return;end
 neq=numel(z);grad=zeros(10,N);grad(:,1:end-1)=.5*h*HG;grad(:,2:end)=grad(:,2:end)+.5*h*HG;
 L=-eye(10)-.5*h*T*D;R=eye(10)-.5*h*T*D;
@@ -26,7 +26,7 @@ persistent cachedN I C
 if isempty(cachedN)||cachedN~=N
  [rr,cc]=ndgrid(1:10,1:10);shift=10*(0:N-2);rr=rr(:)+shift;cc=cc(:)+shift;
  I=[rr(:);rr(:);(1:10*(N-1)+10)';repmat(neq,10*N,1)];
- C=[cc(:);cc(:)+10;repmat(neq,10*(N-1),1);[1:4,10*(N-1)+(1:4),10,10*N]';(1:10*N)'];cachedN=N;
+ C=[cc(:);cc(:)+10;repmat(neq,10*(N-1),1);[1:4,10*(N-1)+(1:4),5,10*N]';(1:10*N)'];cachedN=N;
 end
 J=sparse(I,C,[L(:);R(:);-h*T*f(:);ones(10,1);grad(:)],neq,neq);
 end

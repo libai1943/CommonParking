@@ -26,8 +26,8 @@ for k=1:numel(items)
  'source_file',item.source_file,'native_status',r.status, ...
  'success',logical(r.status.success)&&withinBudget,'failure_reason','','reference_file','');
  nativeOverride=false;
- % These two legacy post-checks included quality tests which are penalties,
- % rather than native solve failures, under the current experiment contract.
+ % The solver flag establishes convergence. The common evaluator then
+ % checks all submitted configurations and the remaining eligibility rules.
  if strcmp(r.planner,'TriangleArea')&&isfield(r,'solver')&&isfield(r.solver,'native_converged')
   nativeOverride=logical(r.solver.native_converged);
  elseif strcmp(r.planner,'PointPotentialOCP')&&isfield(r,'solver')&&isfield(r.solver,'success')
@@ -35,7 +35,7 @@ for k=1:numel(items)
   if isfield(r.solver,'flag'),nativeOverride=isnumeric(r.solver.flag)&&isscalar(r.solver.flag)&&r.solver.flag>0;end
  end
  if nativeOverride
-  row.success=withinBudget;row.native_completion_rule='Native NLP converged; post-solve collision and interpolation-quality checks are evaluated through cost, not planning failure.';
+  row.success=withinBudget;row.native_completion_rule='Native NLP converged. The common evaluator checks submitted poses before scoring.';
  end
  if isfield(r,'solver')
   if isfield(r.solver,'success')&&~r.solver.success&&~nativeOverride,row.success=false;row.failure_reason='Native solver success flag is false.';end
@@ -87,7 +87,7 @@ for k=1:numel(items)
      row.success=false;row.failure_reason='Native path does not reach the prescribed start/goal pose.';write(target,row);continue;
     end
    end
-   contract=[fileread(which('cpe.MakeReference')),fileread(which('parking.StoppedSteeringTiming')),fileread(which('parking.SampledCurvatureTiming')),fileread(which('parking.CurvatureTiming'))];
+   contract=[char(r.planner),fileread(which('cp.GearRunTiming')),fileread(which('cpe.MakeReference')),fileread(which('parking.StoppedSteeringTiming')),fileread(which('parking.SampledCurvatureTiming')),fileread(which('parking.CurvatureTiming'))];
    raw=r.(r.kind);md=java.security.MessageDigest.getInstance('SHA-256');md.update(getByteStreamFromArray(struct('kind',r.kind,'raw',raw,'caseData',c,'reference_engine',contract)));digest=typecast(md.digest(),'uint8');key=lower(reshape(dec2hex(digest,2)',1,[]));
    refFile=fullfile(cache,[key '.mat']);
    if ~isfile(refFile)

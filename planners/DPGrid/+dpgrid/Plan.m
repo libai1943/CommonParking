@@ -11,6 +11,8 @@ polygons=parking.PolygonData(searchCase);v=c.vehicle;parameters=[v.lw+v.lf,v.lr,
 result.solver=struct('success',~isempty(edges),'completed_layers',stats(1),'expanded',stats(2),'arc_candidates',stats(3),'collision_checks',stats(4),'search_time_s',stats(5),'budget_exhausted',logical(stats(6)));
 if isempty(edges),result.status.code='search_failed';result.status.message='No route was found on the finite pose grid within the configured DP budget.';return;end
 result.path=dpgrid.Output(edges,c.vehicle,o.outputSpacing);result.diagnostics.edges=edges;
+dyaw=result.path.theta(1)-c.task.theta0;
+assert(max(abs([result.path.x(1)-c.task.x0,result.path.y(1)-c.task.y0,atan2(sin(dyaw),cos(dyaw))]))<1e-7);
 result.solver.segment_count=size(edges,1);result.solver.path_length_m=sum(abs(edges(:,4)));
 result.status=struct('success',true,'code','path_found','message','A backward-DP route was found, retaining the paper angular connection tolerance.');
 end

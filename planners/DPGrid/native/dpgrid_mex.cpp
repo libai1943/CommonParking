@@ -100,18 +100,42 @@ extern "C" DP_EXPORT void mexFunction(int nlhs,mxArray* plhs[],int nrhs,const mx
  const double* sid=numeric(prhs[6]);const double* gid=numeric(prhs[7]);require(mxGetNumberOfElements(prhs[6])==1&&mxGetNumberOfElements(prhs[7])==1,"Endpoint indices must be scalars.");size_t start=index(sid[0],n),goal=index(gid[0],n);
  for(Pose pose:q)require(pose[0]>=b[0]-1e-9&&pose[0]<=b[2]+1e-9&&pose[1]>=b[1]-1e-9&&pose[1]<=b[3]+1e-9,"A pose lies outside the search workspace.");
  const int unknown=std::numeric_limits<int>::max();std::vector<int> depth(n,unknown);std::vector<double> cost(n,std::numeric_limits<double>::infinity()),length(n),curvature(n);std::vector<size_t> next(n,n),frontier{goal};depth[goal]=0;cost[goal]=0;
+ double startAnchorYaw=0;
  auto begun=std::chrono::steady_clock::now();auto elapsed=[&](){return std::chrono::duration<double>(std::chrono::steady_clock::now()-begun).count();};
  double expanded=0,candidates=0,checks=0;int completed=0;bool exhausted=false;
  for(int layer=0;layer<static_cast<int>(p[5])&&!frontier.empty()&&start!=goal;++layer){
   std::sort(frontier.begin(),frontier.end(),[&](size_t a,size_t b){return cost[a]<cost[b];});std::vector<size_t> future;
   for(size_t a:frontier){
    ++expanded;double ct=std::cos(q[a][2]),st=std::sin(q[a][2]);
+   // Anchor the first circular connector at the exact prescribed start.
+   // The angular join tolerance belongs to the interior grid node.
+   if(depth[start]>=layer+1){
+    const auto& from=q[start];
+    double x=q[a][0]-from[0],y=q[a][1]-from[1],r2=x*x+y*y;
+    double ux=std::cos(from[2])*x+std::sin(from[2])*y;
+    double uy=-std::sin(from[2])*x+std::cos(from[2])*y;
+    if(r2>=1e-16){
+     double k=2*uy/r2,angle=std::abs(k)<1e-12?0:wrap(2*std::atan2(uy,ux));
+     double arrival=from[2]+angle;
+     if(std::abs(k)<=p[3]+1e-12&&std::abs(wrap(arrival-q[a][2]))<=(a==goal?1e-10:p[4]+1e-12)){
+      for(int alt=0;alt<(std::abs(k)<1e-12?1:2);++alt){
+       double len=std::abs(k)<1e-12?ux:(angle-(alt?(angle>=0?tau:-tau):0))/k;
+       double value=cost[a]+std::abs(len);
+       if(std::abs(len)<1e-10||value>=cost[start]-1e-10)continue;
+       ++candidates;++checks;
+       if(!geometry.free(from,len,k))continue;
+       depth[start]=layer+1;cost[start]=value;next[start]=a;
+       length[start]=-len;curvature[start]=k;startAnchorYaw=arrival;
+      }
+     }
+    }
+   }
    for(size_t g=0;g<ng;++g){
     if((g&127)==0&&elapsed()>p[6]){exhausted=true;break;}
     double wx=xy[g]-q[a][0],wy=xy[g+ng]-q[a][1],r2=wx*wx+wy*wy;if(r2<1e-16)continue;
     double dx=ct*wx+st*wy,dy=-st*wx+ct*wy,k=2*dy/r2;if(std::abs(k)>p[3]+1e-12)continue;
     double angle=std::abs(k)<1e-12?0:wrap(2*std::atan2(dy,dx));double heading=q[a][2]+angle;
-    std::vector<size_t> targets;for(size_t id:groups[g])if(depth[id]>=layer+1&&std::abs(wrap(q[id][2]-heading))<=p[4]+1e-12)targets.push_back(id);if(targets.empty())continue;
+    std::vector<size_t> targets;for(size_t id:groups[g])if(id!=start&&depth[id]>=layer+1&&std::abs(wrap(q[id][2]-heading))<=p[4]+1e-12)targets.push_back(id);if(targets.empty())continue;
     double ds=std::abs(k)<1e-12?dx:angle/k;std::array<double,2> alternatives{{ds,std::abs(k)<1e-12?ds:(angle-(angle>=0?tau:-tau))/k}};
     for(int alternative=0;alternative<(std::abs(k)<1e-12?1:2);++alternative){
      double lengthCandidate=alternatives[alternative],costCandidate=cost[a]+std::abs(lengthCandidate);if(std::abs(lengthCandidate)<1e-10)continue;
@@ -125,6 +149,6 @@ extern "C" DP_EXPORT void mexFunction(int nlhs,mxArray* plhs[],int nrhs,const mx
  }
  if(depth[start]==unknown&&completed>=static_cast<int>(p[5]))exhausted=true;
  std::vector<size_t> route;if(depth[start]!=unknown&&start!=goal){for(size_t current=start;current!=goal;current=next[current]){require(current<n&&route.size()<n&&next[current]<n,"Invalid predecessor chain.");route.push_back(current);}}
- plhs[0]=mxCreateDoubleMatrix(route.size(),7,mxREAL);double* out=mxGetPr(plhs[0]);for(size_t j=0;j<route.size();++j){size_t node=route[j],anchor=next[node];double row[]={q[anchor][0],q[anchor][1],q[anchor][2],length[node],curvature[node],double(node+1),double(anchor+1)};for(size_t k=0;k<7;++k)out[j+route.size()*k]=row[k];}
+ plhs[0]=mxCreateDoubleMatrix(route.size(),7,mxREAL);double* out=mxGetPr(plhs[0]);for(size_t j=0;j<route.size();++j){size_t node=route[j],anchor=next[node];double row[]={q[anchor][0],q[anchor][1],node==start?startAnchorYaw:q[anchor][2],length[node],curvature[node],double(node+1),double(anchor+1)};for(size_t k=0;k<7;++k)out[j+route.size()*k]=row[k];}
  plhs[1]=mxCreateDoubleMatrix(1,6,mxREAL);double stats[]={double(completed),expanded,candidates,checks,elapsed(),exhausted?1.:0.};std::copy(stats,stats+6,mxGetPr(plhs[1]));
 }

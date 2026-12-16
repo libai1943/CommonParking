@@ -126,7 +126,7 @@
   },
   "TEB": {
     "stoppedSeed": true,
-    "limitsWeight": 1000000.0,
+    "limitsWeight": 100000000.0,
     "dynamicsWeight": 1000000.0,
     "obstacleWeight": 100000.0,
     "lmTrials": 20,

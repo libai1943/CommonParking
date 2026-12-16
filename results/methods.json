@@ -129,7 +129,7 @@
     "citation": "Georg Schildbach and Francesco Borrelli, “A dynamic programming approach for nonholonomic vehicle maneuvering in tight environments,” IEEE Intelligent Vehicles Symposium, 2016.",
     "doi": "10.1109/IVS.2016.7535379",
     "trials": 1,
-    "adaptation": "Refine to 0.1 m near the target, cap the search at 40 layers and export poses at 0.03 m spacing."
+    "adaptation": "Refine to 0.1 m near the target, cap the search at 40 layers and export poses at 0.03 m spacing. Anchor the departure arc at the prescribed pose and apply angular tolerance at the internal grid join."
   },
   {
     "planner": "Eta3",
@@ -184,7 +184,7 @@
     "citation": "Dmitri Dolgov et al., “Path planning for autonomous vehicles in unknown semi-structured environments,” International Journal of Robotics Research, 2010.",
     "doi": "10.1177/0278364909359210",
     "trials": 1,
-    "adaptation": "Generate the guide at 80% of the steering curvature limit. Use conjugate-gradient smoothing with the body allowance already applied and time the sampled path."
+    "adaptation": "Generate the guide at 80% of the steering curvature limit. Use conjugate-gradient smoothing with the body allowance already applied and time each uninterrupted forward or reverse run."
   },
   {
     "planner": "HJBA",
@@ -239,7 +239,7 @@
     "citation": "Edoardo Pagot et al., “Fast planning and tracking of complex autonomous parking maneuvers with optimal control and pseudo-neural networks,” IEEE Access, 2023.",
     "doi": "10.1109/ACCESS.2023.3330431",
     "trials": 1,
-    "adaptation": "Initialize the state and costate solve on a stopped profile. Stretch the seed clock by 1.15 and use barrier parameters 0.1 and 0.003."
+    "adaptation": "Fix the initial steering angle to zero in the boundary-value problem and leave terminal steering free. Stretch the gear-run starting profile by 1.15 and use barrier parameters 0.1 and 0.003."
   },
   {
     "planner": "KinoDeform",
@@ -261,7 +261,7 @@
     "citation": "Bai Li et al., “Optimization-based trajectory planning for autonomous parking with irregularly placed obstacles: A lightweight iterative framework,” IEEE Transactions on Intelligent Transportation Systems, 2022.",
     "doi": "10.1109/TITS.2021.3109011",
     "trials": 1,
-    "adaptation": "Use a 4 × 2 disc cover with fixed corridor boxes in each subproblem. Use a stopped phase seed, 0.1 m corridor expansion steps and up to 12 outer updates."
+    "adaptation": "Use a 4 × 2 disc cover with fixed corridor boxes in each subproblem. Use a uniform gear-run seed, 0.1 m corridor expansion steps and up to 12 outer updates."
   },
   {
     "planner": "LamirauxSmooth",
@@ -426,7 +426,7 @@
     "citation": "Christoph Rösmann, Frank Hoffmann, and Torsten Bertram, “Integrated online trajectory planning and optimization in distinctive topologies,” Robotics and Autonomous Systems, 2017.",
     "doi": "10.1016/j.robot.2016.11.007",
     "trials": 30,
-    "adaptation": "Initialize with stops at reversals. Use weights of 1,000,000 for limits and dynamics and 100,000 for obstacles, with ten LM iterations per configured stage."
+    "adaptation": "Initialize with stops at reversals. Use weights of 100,000,000 for actuator limits, 1,000,000 for dynamics and 100,000 for obstacles, with ten LM iterations per configured stage."
   },
   {
     "planner": "TPCKC",
@@ -459,7 +459,7 @@
     "citation": "Zhiming Zhang et al., “A guaranteed collision-free trajectory planning method for autonomous parking,” IET Intelligent Transport Systems, 2021.",
     "doi": "10.1049/itr2.12028",
     "trials": 1,
-    "adaptation": "Start from a stopped profile, impose the configured jerk limit of 20 and retain the corner connectors between consecutive protection frames."
+    "adaptation": "Start from a gear-run profile, impose the configured jerk limit of 20 and retain the corner connectors between consecutive protection frames."
   },
   {
     "planner": "WGRRT",

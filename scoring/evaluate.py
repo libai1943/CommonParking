@@ -15,7 +15,6 @@ def assess(q,case,poses,commands=None,retain=False):
         info['goal_visit']=goal_visit(info.pop('trace'),case['task'])
         if not retain:
             info.pop('control_updates')
-    info.pop('tf_s',None)
     return info
 
 def replay(path, retrack=False):
@@ -39,6 +38,7 @@ def score(receipt,archive):
     if not np.all(np.isfinite(clocks)) or min(clocks)<0 or abs(sum(clocks[:2])-clocks[2])>1e-8:
         raise ValueError('Planning time must include measured initialization exactly once')
     row['native_code']=source['native_status']['code']
+    row['native_success']=source['native_status']['success']
     if not row['success']:
         row['failure_reason']=source.get('failure_reason') or row['native_code']
         return row

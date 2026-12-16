@@ -50,4 +50,16 @@ terminal=struct('synthetic_only',true,'passed',true,'terminal_steering_free',tru
  'duration_s',expected,'unrequested_terminal_reset_time_s',0);
 file=fopen(fullfile(folder,'free_terminal_steering_check.json'),'w','n','UTF-8');fwrite(file,jsonencode(terminal),'char');fclose(file);
 disp(terminal);
+% In a forward run, curvature changes cannot create extra stops. At the
+% single reversal the reference must reach rest before changing direction.
+arcs=struct('primitives',[2 .1;2 -.1;2 .05;-2 -.15;-2 .08]);
+for uniform=[false true]
+ n=400;if ~uniform,n=30001;end
+ q=cp.GearRunTiming(c,arcs,n,uniform);
+ moving=abs(q.v)>1e-8;begin=find(diff([false;moving])==1);last=find(diff([moving;false])==-1);
+ assert(numel(begin)==2 && q.v(begin(1))>0 && q.v(begin(2))<0 && last(1)+1<begin(2));
+ assert(abs(q.phi(1))<1e-8 && max(abs(q.v([1 end])))<1e-8);
+ assert(max(abs(diff(q.phi)./diff(q.t)))<=v.wmax+1e-7 && max(abs(diff(q.v)./diff(q.t)))<=v.amax+1e-7);
+ if uniform,assert(numel(q.t)==400 && max(abs(diff(diff(q.t))))<1e-8);end
+end
 end

@@ -4,17 +4,22 @@ from statistics import fmean
 from pathlib import Path
 import math, json, argparse
 
+def loss_percent(row, reference):
+    """Charge all contact and only excess non-contact cost against a clear run."""
+    return 100*max(row['total_cost']-reference,row['closed_collision_penalty'])/reference
+
 def compare(rows,verify=False):
     best={};cases=defaultdict(list);times=defaultdict(list);counts=defaultdict(int)
     execution=defaultdict(list)
     for r in rows:
         i=r['case_id'];p=r['planner'];times[p].append(r['planning_s'])
-        if r['success'] and (i not in best or r['total_cost']<best[i]['cost']):
+        if r['success'] and not r['closed_hit_count'] and (i not in best or r['total_cost']<best[i]['cost']):
             best[i]=dict(cost=r['total_cost'],planner=p,trial=r['trial'])
     for r in rows:
         if not r['success']:continue
         i=r['case_id'];p=r['planner']
-        loss=100*(r['total_cost']/best[i]['cost']-1)
+        if i not in best: raise ValueError(f'No contact-free comparison baseline for case {i}')
+        loss=loss_percent(r,best[i]['cost'])
         if verify and not math.isclose(loss,r['loss_percent'],abs_tol=1e-8,rel_tol=1e-10):
             raise ValueError((p,i,r['trial'],'incorrect loss'))
         cases[p,i].append(loss);counts[p]+=1

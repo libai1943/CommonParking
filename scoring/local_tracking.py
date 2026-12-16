@@ -1,8 +1,8 @@
-"""Common receding-horizon nonlinear MPC; raw references are never repaired.
+"""Common receding-horizon nonlinear MPC; submitted configurations are checked before tracking.
 
 An identical obstacle-blind tracker and perfect bicycle chassis are used for
-all methods. Only open-loop task validity gates planning success. Submitted-pose and
-executed-frame collision exposure and tracking discrepancy contribute to cost.
+all methods. A submitted footprint in contact fails the open-loop check. Executed-frame
+contact and the discrepancy between the reference and execution add cost.
 """
 from pathlib import Path
 import os
@@ -12,17 +12,17 @@ import json, hashlib, math, time
 import numpy as np
 from scene_geometry import footprint_collision
 
-CONFIG = dict(version='executed-duration-v3', control_dt_s=.1, prediction_nodes=20,
+CONFIG = dict(version='gear-run-v4', initial_steering_tolerance_rad=1e-6, starting_state_tolerance=1e-6, control_dt_s=.1, prediction_nodes=20,
               rest_speed_mps=.01, max_hold_steps=100,
               integration_dt_s=.001,
               tracking_weights=[100.,100.,50.,5.,1.], terminal_factor=5.,
               input_weight=.01, input_difference_weight=.05,
               native_xy_validity_m=.05, native_heading_validity_rad=math.pi/180,
               numeric_bound_tolerance=.001, boundary_xy_scale_m=.01,
-              boundary_heading_scale_rad=math.pi/180, boundary_weight=1e5,
+              boundary_heading_scale_rad=math.pi/180, boundary_weight=100.,
               time_weight=100., effort_weight=1., steering_weight=1.,
-              switch_weight=5., open_collision_weight=100.,
-              closed_collision_weight=10., tracking_weight=1e4,
+              switch_weight=5., open_collision_weight=0.,
+              closed_collision_weight=1000., tracking_weight=1e4,
               tracking_heading_length_m=2.8, incomplete_progress_multiplier=1e4)
 TRACKER_SETTINGS=Path(__file__).with_name('tracker_settings.json')
 if not TRACKER_SETTINGS.is_file():raise FileNotFoundError(TRACKER_SETTINGS)
@@ -103,6 +103,10 @@ def validity(q,c):
     if np.max(np.abs(e[:,2]))>CONFIG['native_heading_validity_rad']+1e-8:reason.append('Open-loop start/goal heading differs by more than one degree.')
     excess=np.max(np.abs(z[:,3:7]),axis=0)-[v['vmax'],v['phimax'],v['amax'],v['wmax']]
     if np.any(excess>CONFIG['numeric_bound_tolerance']):reason.append('Native states/controls exceed the unchanged physical bounds.')
+    if np.max(np.abs(e[0]))>CONFIG['starting_state_tolerance'] or abs(z[0,3])>CONFIG['starting_state_tolerance']:
+        reason.append('Open-loop departure pose or speed differs from the prescribed stationary state.')
+    if abs(z[0,4])>CONFIG['initial_steering_tolerance_rad']:
+        reason.append('Open-loop front wheels do not start straight.')
     # Each stored segment must allow a continuous bounded-speed connection.
     # Small transcription defects are assessed through tracking, not gated out.
     d=np.linalg.norm(np.diff(z[:,:2],axis=0),axis=1);allowed=v['vmax']*np.diff(t)+.05
@@ -182,11 +186,19 @@ def track(q,c,commands=None):
 def evaluate(q,c,submitted,commands=None,keep_trace=False):
     valid,reason,errors=validity(q,c)
     if not valid:return dict(valid=False,failure_reason=reason)
-    t,z=reference_matrix(q);trace,controls,diagnostics=track(q,c,commands);tt=trace[:,0];closed=trace[:,1:];planned=sample(t,z,tt);T=float(tt[-1]-tt[0]);h=np.diff(tt)
     submitted=np.asarray(submitted,dtype=float)
     if submitted.ndim!=2 or submitted.shape[1]!=3 or len(submitted)<2 or not np.isfinite(submitted).all():
         raise ValueError('Expected finite submitted x, y, heading columns')
+    task=c['task']
+    delta=submitted[0]-np.array([task['x0'],task['y0'],task['theta0']])
+    delta[2]=wrap(delta[2])
+    if np.max(abs(delta))>CONFIG['starting_state_tolerance']:
+        return dict(valid=False,failure_reason='First submitted configuration differs from the task start.')
     openhit=footprint_collision(submitted,c)
+    if openhit.any():
+        return dict(valid=False,failure_reason='Contact at a submitted open-loop configuration.',
+                    open_hit_count=int(openhit.sum()),open_pose_count=len(openhit),open_collision_fraction=float(openhit.mean()))
+    t,z=reference_matrix(q);trace,controls,diagnostics=track(q,c,commands);tt=trace[:,0];closed=trace[:,1:];planned=sample(t,z,tt);T=float(tt[-1]-tt[0]);h=np.diff(tt)
     closedhit=footprint_collision(closed[:,:3],c)
     of=float(openhit.mean());cf=float(closedhit.mean())
     # Absolute area of each correspondence strip, triangulated at a fixed
@@ -214,7 +226,7 @@ def evaluate(q,c,submitted,commands=None,keep_trace=False):
                closed_collision_penalty=CONFIG['closed_collision_weight']*cf,
                open_start_penalty=boundary_penalty(errors[0]),open_goal_penalty=boundary_penalty(errors[1]),
                tracking_penalty=CONFIG['tracking_weight']*(area+gapmean)*completion_factor)
-    result=dict(valid=True,tf_s=T,**parts,total_cost=float(sum(parts.values())),open_collision_fraction=of,closed_collision_fraction=cf,tracking_absolute_area_m2=area,tracking_mean_squared_pose_gap=gapmean,projected_uncompleted_fraction=remaining,tracking_completion_multiplier=completion_factor,open_boundary_errors=errors.tolist(),engine_sha256=ENGINE,**diagnostics)
+    result=dict(valid=True,initial_steering_rad=float(z[0,4]),initial_speed_mps=float(z[0,3]),**parts,total_cost=float(sum(parts.values())),open_collision_fraction=of,closed_collision_fraction=cf,tracking_absolute_area_m2=area,tracking_mean_squared_pose_gap=gapmean,projected_uncompleted_fraction=remaining,tracking_completion_multiplier=completion_factor,open_boundary_errors=errors.tolist(),engine_sha256=ENGINE,**diagnostics)
     result.update(execution_s=T,terminal_hold_s=round(T-float(t[-1]),10),
                   final_speed_mps=float(velocity[-1]),
                   open_hit_count=int(openhit.sum()),open_pose_count=len(openhit),

@@ -32,56 +32,56 @@ Choose a task to see its map, maneuver and all 43 results. The [case catalog](ca
 | Solved · Success | Valid open-loop plans divided by all attempts. The 28 deterministic planners ran once per task (12 attempts each). The 15 stochastic planners ran 30 times per task (360 attempts each). |
 | Plan s | Mean wall time over **all** attempts, including failures and overruns. It includes the measured case-specific search whenever a planner uses that input. See [timing](#timing-and-repeatability). |
 | Execution s | Simulated time from the first vehicle state through completion of tracking and any stop at the end. Average valid trials within each case, then give solved cases equal weight. |
-| Loss % | For each valid attempt, compute **100 × (J / J<sub>best</sub> − 1)**. J<sub>best</sub> is the lowest valid cost observed in the same case across all planners and trials. Average within each case, then give equal weight to each case with a valid result. Lower is better. |
+| Loss % | For each valid attempt, compute **100 × max(J − J<sub>best</sub>, 1000q) / J<sub>best</sub>**. J<sub>best</sub> is the lowest contact-free cost observed in the same case across all planners and trials. Average within each case, then give equal weight to each case with a valid result. Lower is better. |
 | Cases | Number of cases that contribute to mean loss. A zero loss counts. A case with no valid output contributes to the failure rate and stays out of the loss mean. |
 
-**5,304 of 5,736 attempts returned valid plans.** These counts describe planning success. Contact is penalized separately. In [case 02](#case-02) and [case 09](#case-09) the lowest penalized cost includes contact. Both tables also identify the lowest cost with zero detected contact in both checks.
+**5,304 of 5,736 attempts returned valid plans.** The open-loop checks rejected 9 submissions for contact. The [starting-state audit](results/initial_states.json) covers all 43 planners. Every scored reference starts from rest with straight front wheels.
 
 |Planner|Family|Survey|Solved|Success|Plan s|Execution s|Loss %|Cases|
 |---|---|:---:|---:|---:|---:|---:|---:|---:|
-|[BiRRT_HC](planners/BiRRT_HC)|Geometric|○|360/360|100.0%|0.496|35.031|195.83|12/12|
-|[BiRRT_HCR](planners/BiRRT_HCR)|Geometric|×|340/360|94.4%|6.910|47.824|304.98|12/12|
-|[CC_PRM](planners/CC_PRM)|Geometric|○|360/360|100.0%|1.522|44.239|266.79|12/12|
-|[LamirauxSmooth](planners/LamirauxSmooth)|Geometric|○|360/360|100.0%|7.700|133.082|1,045.43|12/12|
-|[LaumondRS](planners/LaumondRS)|Geometric|○|360/360|100.0%|6.292|36.326|201.67|12/12|
-|[RTR_TTS](planners/RTR_TTS)|Geometric|×|326/360|90.6%|1.978|158.253|1,241.81|12/12|
-|[Sinusoid_RTR](planners/Sinusoid_RTR)|Geometric|○|199/360|55.3%|3.098|102.954|758.12|12/12|
-|[BIAGT](planners/BIAGT)|Sampling and search|×|11/12|91.7%|10.089|48.804|312.31|11/12|
-|[BicchiTangents](planners/BicchiTangents)|Sampling and search|×|10/12|83.3%|0.191|25.856|122.76|10/12|
-|[BL_Dijkstra](planners/BL_Dijkstra)|Sampling and search|○|11/12|91.7%|19.822|82.081|127,145.19|11/12|
-|[CPRM](planners/CPRM)|Sampling and search|○|347/360|96.4%|12.575|50.896|351.28|12/12|
-|[DPGrid](planners/DPGrid)|Sampling and search|×|11/12|91.7%|12.016|23.639|3,721.62|11/12|
-|[GraphBellman](planners/GraphBellman)|Sampling and search|×|1/12|8.3%|24.121|41.922|202,465.05|1/12|
-|[HA_CG](planners/HA_CG)|Sampling and search|○|12/12|100.0%|6.952|56.357|368.12|12/12|
-|[HJBA](planners/HJBA)|Sampling and search|○|360/360|100.0%|0.655|37.123|212.67|12/12|
-|[OSEHS](planners/OSEHS)|Sampling and search|○|9/12|75.0%|30.419|27.931|131.91|9/12|
-|[RRTStarConnect](planners/RRTStarConnect)|Sampling and search|○|360/360|100.0%|0.359|39.741|235.12|12/12|
-|[SmoothBiRRT](planners/SmoothBiRRT)|Sampling and search|×|265/360|73.6%|40.286|46.633|313.11|11/12|
-|[TEB](planners/TEB)|Sampling and search|○|360/360|100.0%|25.506|39.366|229.93|12/12|
-|[WGRRT](planners/WGRRT)|Sampling and search|○|354/360|98.3%|2.447|53.319|357.54|12/12|
-|[AnytimePSRO](planners/AnytimePSRO)|Numerical optimization|×|12/12|100.0%|14.623|17.415|59.49|12/12|
-|[BOMP](planners/BOMP)|Numerical optimization|○|12/12|100.0%|14.322|17.665|56.56|12/12|
-|[DFTPAV_Path](planners/DFTPAV_Path)|Numerical optimization|○|12/12|100.0%|19.216|26.224|117.86|12/12|
-|[DL_IAPS_PJSO](planners/DL_IAPS_PJSO)|Numerical optimization|○|12/12|100.0%|26.847|44.617|272.90|12/12|
-|[Eta3](planners/Eta3)|Numerical optimization|×|9/12|75.0%|64.188|14.296|33.86|9/12|
-|[H_OBCA](planners/H_OBCA)|Numerical optimization|○|12/12|100.0%|19.703|14.632|21.16|12/12|
-|[HyperplaneOCP](planners/HyperplaneOCP)|Numerical optimization|×|8/12|66.7%|60.515|11.104|0.85|8/12|
-|[IndirectOCP](planners/IndirectOCP)|Numerical optimization|○|7/12|58.3%|31.019|10.590|2,534.36|7/12|
-|[KinoDeform](planners/KinoDeform)|Numerical optimization|×|332/360|92.2%|7.546|34.380|193.67|12/12|
-|[LIOM](planners/LIOM)|Numerical optimization|○|12/12|100.0%|46.453|47.692|340.81|12/12|
-|[PointPotentialOCP](planners/PointPotentialOCP)|Numerical optimization|○|6/12|50.0%|64.989|17.636|61.21|6/12|
-|[RITP](planners/RITP)|Numerical optimization|○|12/12|100.0%|7.581|41.260|241.65|12/12|
-|[SE2_NMPC](planners/SE2_NMPC)|Numerical optimization|○|5/12|41.7%|73.663|9.680|4.98|5/12|
-|[SLiFS](planners/SLiFS)|Numerical optimization|×|12/12|100.0%|19.602|44.099|292.38|12/12|
-|[STC](planners/STC)|Numerical optimization|×|8/12|66.7%|15.952|26.207|144.48|8/12|
-|[TDR_OBCA](planners/TDR_OBCA)|Numerical optimization|○|11/12|91.7%|43.290|19.347|99.65|11/12|
-|[TPCKC](planners/TPCKC)|Numerical optimization|○|8/12|66.7%|58.753|10.312|66.42|8/12|
-|[TriangleArea](planners/TriangleArea)|Numerical optimization|○|12/12|100.0%|9.799|17.731|63.64|12/12|
-|[VPF](planners/VPF)|Numerical optimization|○|12/12|100.0%|13.265|17.959|54.54|12/12|
-|[GuidanceRules](planners/GuidanceRules)|Knowledge-based|○|7/12|58.3%|0.030|16.862|36.53|7/12|
-|[FeedbackParking](planners/FeedbackParking)|Simulation-based|○|4/12|33.3%|5.923|54.180|492.17|4/12|
-|[NeuralFieldParking](planners/NeuralFieldParking)|Simulation-based|○|12/12|100.0%|6.718|39.624|229.10|12/12|
-|[HOPE](planners/HOPE)|Learning-based|○|351/360|97.5%|1.542|145.762|1,967.77|12/12|
+|[BiRRT_HC](planners/BiRRT_HC)|Geometric|○|359/360|99.7%|0.496|35.024|209.43|12/12|
+|[BiRRT_HCR](planners/BiRRT_HCR)|Geometric|×|340/360|94.4%|6.910|47.824|323.10|12/12|
+|[CC_PRM](planners/CC_PRM)|Geometric|○|360/360|100.0%|1.522|44.239|284.98|12/12|
+|[LamirauxSmooth](planners/LamirauxSmooth)|Geometric|○|360/360|100.0%|9.361|167.013|1,232.88|12/12|
+|[LaumondRS](planners/LaumondRS)|Geometric|○|360/360|100.0%|6.325|36.326|208.93|12/12|
+|[RTR_TTS](planners/RTR_TTS)|Geometric|×|326/360|90.6%|1.978|158.253|1,281.62|12/12|
+|[Sinusoid_RTR](planners/Sinusoid_RTR)|Geometric|○|199/360|55.3%|3.098|102.954|785.00|12/12|
+|[BIAGT](planners/BIAGT)|Sampling and search|×|11/12|91.7%|10.089|48.804|327.85|11/12|
+|[BicchiTangents](planners/BicchiTangents)|Sampling and search|×|10/12|83.3%|0.191|25.856|129.18|10/12|
+|[BL_Dijkstra](planners/BL_Dijkstra)|Sampling and search|○|11/12|91.7%|19.822|82.081|811.49|11/12|
+|[CPRM](planners/CPRM)|Sampling and search|○|347/360|96.4%|12.575|50.896|367.75|12/12|
+|[DPGrid](planners/DPGrid)|Sampling and search|×|11/12|91.7%|30.160|22.824|116.82|11/12|
+|[GraphBellman](planners/GraphBellman)|Sampling and search|×|1/12|8.3%|24.121|41.922|494.93|1/12|
+|[HA_CG](planners/HA_CG)|Sampling and search|○|12/12|100.0%|7.533|25.660|126.15|12/12|
+|[HJBA](planners/HJBA)|Sampling and search|○|360/360|100.0%|0.655|37.123|224.72|12/12|
+|[OSEHS](planners/OSEHS)|Sampling and search|○|9/12|75.0%|30.419|27.931|139.18|9/12|
+|[RRTStarConnect](planners/RRTStarConnect)|Sampling and search|○|360/360|100.0%|0.359|39.741|248.44|12/12|
+|[SmoothBiRRT](planners/SmoothBiRRT)|Sampling and search|×|265/360|73.6%|40.286|46.633|322.94|11/12|
+|[TEB](planners/TEB)|Sampling and search|○|360/360|100.0%|17.766|26.756|135.98|12/12|
+|[WGRRT](planners/WGRRT)|Sampling and search|○|354/360|98.3%|2.447|53.319|372.93|12/12|
+|[AnytimePSRO](planners/AnytimePSRO)|Numerical optimization|×|12/12|100.0%|9.573|14.700|37.27|12/12|
+|[BOMP](planners/BOMP)|Numerical optimization|○|11/12|91.7%|15.807|17.039|53.48|11/12|
+|[DFTPAV_Path](planners/DFTPAV_Path)|Numerical optimization|○|9/12|75.0%|14.846|27.034|142.48|9/12|
+|[DL_IAPS_PJSO](planners/DL_IAPS_PJSO)|Numerical optimization|○|12/12|100.0%|13.582|44.617|285.89|12/12|
+|[Eta3](planners/Eta3)|Numerical optimization|×|10/12|83.3%|34.199|14.968|40.78|10/12|
+|[H_OBCA](planners/H_OBCA)|Numerical optimization|○|12/12|100.0%|11.208|13.562|18.88|12/12|
+|[HyperplaneOCP](planners/HyperplaneOCP)|Numerical optimization|×|11/12|91.7%|29.036|10.655|1.19|11/12|
+|[IndirectOCP](planners/IndirectOCP)|Numerical optimization|○|9/12|75.0%|14.789|10.541|0.98|9/12|
+|[KinoDeform](planners/KinoDeform)|Numerical optimization|×|332/360|92.2%|7.546|34.380|204.31|12/12|
+|[LIOM](planners/LIOM)|Numerical optimization|○|12/12|100.0%|36.871|35.320|235.15|12/12|
+|[PointPotentialOCP](planners/PointPotentialOCP)|Numerical optimization|○|8/12|66.7%|45.695|12.298|28.75|8/12|
+|[RITP](planners/RITP)|Numerical optimization|○|12/12|100.0%|6.598|41.260|251.89|12/12|
+|[SE2_NMPC](planners/SE2_NMPC)|Numerical optimization|○|9/12|75.0%|46.596|10.217|5.51|9/12|
+|[SLiFS](planners/SLiFS)|Numerical optimization|×|12/12|100.0%|15.922|31.962|191.44|12/12|
+|[STC](planners/STC)|Numerical optimization|×|8/12|66.7%|11.372|25.286|169.60|8/12|
+|[TDR_OBCA](planners/TDR_OBCA)|Numerical optimization|○|11/12|91.7%|24.380|19.347|110.98|11/12|
+|[TPCKC](planners/TPCKC)|Numerical optimization|○|8/12|66.7%|53.952|10.433|71.19|8/12|
+|[TriangleArea](planners/TriangleArea)|Numerical optimization|○|12/12|100.0%|9.564|13.628|33.02|12/12|
+|[VPF](planners/VPF)|Numerical optimization|○|12/12|100.0%|12.366|19.645|83.32|12/12|
+|[GuidanceRules](planners/GuidanceRules)|Knowledge-based|○|1/12|8.3%|0.030|16.597|62.03|1/12|
+|[FeedbackParking](planners/FeedbackParking)|Simulation-based|○|4/12|33.3%|5.923|54.180|516.55|4/12|
+|[NeuralFieldParking](planners/NeuralFieldParking)|Simulation-based|○|12/12|100.0%|6.718|39.624|240.03|12/12|
+|[HOPE](planners/HOPE)|Learning-based|○|350/360|97.2%|1.542|146.373|978.64|12/12|
 
 [Back to scenes](#parking-scenes) · [Case tables](#results-by-case) · [How scoring works](#how-scoring-works)
 
@@ -183,14 +183,14 @@ The [source papers](#methods-and-publications) describe the planning mechanisms.
 |[BicchiTangents](planners/BicchiTangents)|×|No|No|Construct arcs for the common turning radius, sample the output at 0.02 m and allow stationary steering between incompatible segments.|
 |[BL_Dijkstra](planners/BL_Dijkstra)|○|No|No|Use the benchmark rear axle and steering bounds when propagating the six actions. Export the resulting poses in gear order for path timing.|
 |[CPRM](planners/CPRM)|○|No|No|Use 1,200 control nodes and 24 neighbors, with up to 400 query neighbors. Time the resulting sampled curve under the vehicle limits.|
-|[DPGrid](planners/DPGrid)|×|No|No|Refine to 0.1 m near the target, cap the search at 40 layers and export poses at 0.03 m spacing.|
+|[DPGrid](planners/DPGrid)|×|No|No|Refine to 0.1 m near the target, cap the search at 40 layers and export poses at 0.03 m spacing. Anchor the departure arc at the prescribed pose and apply angular tolerance at the internal grid join.|
 |[GraphBellman](planners/GraphBellman)|×|No|No|Use 0.4 m spacing, 48 heading bins and a 0.4 s policy step. Limit the rollout to 2,000 steps.|
-|[HA_CG](planners/HA_CG)|○|Yes|Yes|Generate the guide at 80% of the steering curvature limit. Use conjugate-gradient smoothing with the body allowance already applied and time the sampled path.|
+|[HA_CG](planners/HA_CG)|○|Yes|Yes|Generate the guide at 80% of the steering curvature limit. Use conjugate-gradient smoothing with the body allowance already applied and time each uninterrupted forward or reverse run.|
 |[HJBA](planners/HJBA)|○|No|No|Precompute case guidance for the common geometry. Run the bidirectional search with up to eight workers and allow steering stops in the path clock.|
 |[OSEHS](planners/OSEHS)|○|No|No|Sample 24 circle directions. Decrease the step factor from 0.5 to 0.0625 and enforce a minimum step of 0.015 m.|
 |[RRTStarConnect](planners/RRTStarConnect)|○|No|No|Use the shared vehicle turning radius and body footprint for tree connections. Allow stopped steering when assigning time to the resulting path.|
 |[SmoothBiRRT](planners/SmoothBiRRT)|×|No|No|Use the 4 × 2 cover with no extra mirror allowance. Preserve the third-tree smoothing stage and time its path with steering stops.|
-|[TEB](planners/TEB)|○|Yes|Yes|Initialize with stops at reversals. Use weights of 1,000,000 for limits and dynamics and 100,000 for obstacles, with ten LM iterations per configured stage.|
+|[TEB](planners/TEB)|○|Yes|Yes|Initialize with stops at reversals. Use weights of 100,000,000 for actuator limits, 1,000,000 for dynamics and 100,000 for obstacles, with ten LM iterations per configured stage.|
 |[WGRRT](planners/WGRRT)|○|No|No|Add 100 nodes per stage up to 500, using an 8 m neighborhood for the waypoint graph. Time the resulting path with steering stops.|
 |[AnytimePSRO](planners/AnytimePSRO)|×|Yes|Yes|Use 400 poses and a minimum interval of 0.001 s. Allow ten outer updates, retaining a completed incumbent during refinement.|
 |[BOMP](planners/BOMP)|○|Yes|Yes|Warm-start both the trajectory and separation variables. Keep 31 pseudospectral nodes and interpolate to 400 uniformly timed obstacle checks.|
@@ -199,9 +199,9 @@ The [source papers](#methods-and-publications) describe the planning mechanisms.
 |[Eta3](planners/Eta3)|×|Yes|Yes|Fit the spline using 399 intervals and up to 600 iterations. Pass sampled curvature to the path timing stage.|
 |[H_OBCA](planners/H_OBCA)|○|Yes|Yes|Use the buffered vehicle polygon with zero additional optimizer gap. Initialize the dual collision constraints along the guide.|
 |[HyperplaneOCP](planners/HyperplaneOCP)|×|Yes|Yes|Initialize separating planes from adjacent vehicle footprints and obstacle edges. Use 399 intervals and a 90 s native solver CPU limit.|
-|[IndirectOCP](planners/IndirectOCP)|○|Yes|Yes|Initialize the state and costate solve on a stopped profile. Stretch the seed clock by 1.15 and use barrier parameters 0.1 and 0.003.|
+|[IndirectOCP](planners/IndirectOCP)|○|Yes|Yes|Fix the initial steering angle to zero in the boundary-value problem and leave terminal steering free. Stretch the gear-run starting profile by 1.15 and use barrier parameters 0.1 and 0.003.|
 |[KinoDeform](planners/KinoDeform)|×|No|Yes|Set tree propagation to 0.04, limit deformation to 15 s per configured solve and export the deformation mesh for checking.|
-|[LIOM](planners/LIOM)|○|Yes|Yes|Use a 4 × 2 disc cover with fixed corridor boxes in each subproblem. Use a stopped phase seed, 0.1 m corridor expansion steps and up to 12 outer updates.|
+|[LIOM](planners/LIOM)|○|Yes|Yes|Use a 4 × 2 disc cover with fixed corridor boxes in each subproblem. Use a uniform gear-run seed, 0.1 m corridor expansion steps and up to 12 outer updates.|
 |[PointPotentialOCP](planners/PointPotentialOCP)|○|Yes|Yes|Initialize the full IPOPT problem with the guide and use signed maximum potentials with a target of 1,200 obstacle samples.|
 |[RITP](planners/RITP)|○|Yes|Yes|Fit separate forward and reverse segments with a maximum polynomial degree of 20. Retain the time law generated after the geometry update.|
 |[SE2_NMPC](planners/SE2_NMPC)|○|Yes|Yes|Express the static maneuver at the rear axle with 399 intervals and wrapped heading differences. Check the endpoint gap before refinement.|
@@ -210,7 +210,7 @@ The [source papers](#methods-and-publications) describe the planning mechanisms.
 |[TDR_OBCA](planners/TDR_OBCA)|○|Yes|Yes|Use a strictly positive separation parameter of 0.000001 in the dual formulation with the common body allowance.|
 |[TPCKC](planners/TPCKC)|○|Yes|Yes|Start each outer solve from the initial profile with the enlarged key-constraint set. Use up to 12 outer solves and a positive dual distance of 0.000001.|
 |[TriangleArea](planners/TriangleArea)|○|Yes|Yes|Eliminate explicit corner variables, retain the native area margin of 0.01 and apply no additional distance margin beyond the buffered body.|
-|[VPF](planners/VPF)|○|Yes|Yes|Start from a stopped profile, impose the configured jerk limit of 20 and retain the corner connectors between consecutive protection frames.|
+|[VPF](planners/VPF)|○|Yes|Yes|Start from a gear-run profile, impose the configured jerk limit of 20 and retain the corner connectors between consecutive protection frames.|
 |[GuidanceRules](planners/GuidanceRules)|○|No|No|Fit the two reverse arcs to the requested heading with unequal arc angles. Retain the straight preparation move and the two-arc sequence.|
 |[FeedbackParking](planners/FeedbackParking)|○|No|No|Express the four phases in the local aisle frame. Resample the returned gear runs at 0.001 m, retaining the native reversal points.|
 |[NeuralFieldParking](planners/NeuralFieldParking)|○|No|No|Discretize heading into 36 bins, interpolate field values and cap propagation at 10,000 ticks. Prepare the neighborhood topology for each map.|
@@ -221,8 +221,9 @@ The [source papers](#methods-and-publications) describe the planning mechanisms.
 ### What counts as a solution
 
 1. **Finish the solver stage within 100 s.** The planner must report a complete result that meets the applicable solver termination or progress criterion. A candidate left in memory after a failed solve cannot qualify on that basis alone. The [output adapter](scoring/ExportSceneReferences.m) reads the underlying solver flag when a wrapper combines convergence with a separate quality test. The trial record preserves both decisions.
-2. **Connect the prescribed poses.** At both open-loop endpoints the absolute error must be at most 5 cm in each coordinate and at most 1° in wrapped heading. The initial and final speeds must be within 0.01 m/s of rest. The [validity checks](scoring/local_tracking.py) reject malformed samples, disconnected segments, impossible travel times and violations of the physical bounds.
-3. **Score each valid plan.** Contact and imperfect closed-loop tracking add cost. They do not change the planning flag. A failed trial receives no cost or loss. Its measured planning time still counts.
+2. **Connect the prescribed poses.** The submitted start pose and the timed reference must match the task start within 10⁻⁶ in metres and radians, with starting speed within 10⁻⁶ m/s of zero. At the open-loop goal the absolute error must be at most 5 cm in each coordinate and at most 1° in wrapped heading. The final speed must be within 0.01 m/s of rest. The [validity checks](scoring/local_tracking.py) reject malformed samples, disconnected segments, impossible travel times and motion limits exceeded beyond the common numerical tolerance of 0.001 in each quantity’s SI units. The initial state has the stricter tolerances given here.
+3. **Check the start and the submitted footprints.** The timed reference must start with the front wheels straight (numerical tolerance 10⁻⁶ rad). Any contact at a submitted configuration disqualifies the plan. A rejected trial contributes its planning time and receives no execution cost or loss.
+4. **Track and score.** Execute an accepted reference from the prescribed pose with zero speed and steering. Contact during tracking increases cost. Only runs with no detected contact in either check can supply a case reference.
 
 The vehicle has a 2.8 m wheelbase, 0.96 m front overhang, 0.929 m rear overhang and 1.942 m width. Speed is bounded by 2.5 m/s in either direction, acceleration by 1 m/s², steering angle by 0.7 rad and steering rate by 0.5 rad/s. Planners receive a 1 cm allowance on each side. Both collision tests use the uninflated physical rectangle.
 
@@ -236,25 +237,33 @@ The vehicle has a 2.8 m wheelbase, 0.96 m front overhang, 0.929 m rear overhang 
 | Closed loop · q | A common nonlinear model predictive controller tracks the reference at 0.1 s intervals with a 20-step horizon. A bounded bicycle model advances at steps of at most 1 ms. Divide the number of executed frames in contact by all integrated frames, including the first and last. |
 | Contact | The [separating-axis test](scoring/scene_geometry.py) checks each vehicle rectangle against the obstacle polygons. Touching counts as contact. A sample touching two obstacles counts once. Both p and q lie between zero and one. |
 
-An obstacle crossing between two clear optimization nodes adds no open-loop point penalty. If the simulated vehicle contacts an obstacle there, the closed-loop frames contribute to q. A tracker that steers clear of an open-loop contact still leaves the penalty for p in the score.
+Only the submitted configurations enter the open-loop check. The execution check covers the entire simulated motion.
 
-### The seven cost terms
+### Timing a path
 
-**J = 100T + Smooth + Open + Closed + Start + Goal + Track**. The components use seconds, metres and radians, with heading errors normalized by 1°. Planning latency appears only in the timing column.
+A geometric path may start with a curved arc. The car starts with straight wheels and spends the required time steering before departure. For HA_CG and for time profiles generated from the shared circular search path, [the timing routine](+cp/GearRunTiming.m) groups consecutive arcs by travel direction. It averages steering over a 0.5 m window within each group, extending endpoint values at the ends. A forward and backward speed pass enforces acceleration, braking and steering-rate limits. Steering changes inside a group take place in motion. Reversals occur at rest, with time reserved for steering through a discontinuity. The original circular geometry remains the tracking target. The smoothed steering reference can differ from its curvature at a join, and the tracker measures the resulting motion.
+
+The optimizer seed uses a uniform time grid and reserves at least two intervals per moving segment. The actual solver supplies its own time law when it returns a trajectory. Methods that use only the search geometry retain their own construction rules. The [case files](data/shared_seeds_1cm/f080) include the 400-point starting profiles.
+
+### Cost of an accepted plan
+
+**J = 100T + Smooth + Closed + Start + Goal + Track**. The components use seconds, metres and radians, with heading errors normalized by 1°. Planning latency appears only in the timing column.
 
 | Column | Contribution to J | Measurement |
 |---|---|---|
 | 100T | 100 × T | Elapsed closed-loop simulation time to rest, in seconds. |
 | Smooth | 1 × ∫(a² + v²ω²) dt + 1 × ∫φ² dt + 5 × N | All terms use **closed-loop** motion. The symbols denote acceleration a, speed v, steering rate ω and steering angle φ. N counts sign changes after excluding speeds below 0.01 m/s in magnitude. |
-| Open | **100 × p** | Fraction of submitted configurations in contact. |
-| Closed | **10 × q** | Fraction of executed frames in contact. |
-| Start | 100,000 × [(Δx / 0.01)² + (Δy / 0.01)² + (Δθ / 1°)²] | Open-loop initial pose error. |
+| Open | Eligibility check | Contact at any submitted pose excludes the plan. |
+| Closed | **1,000 × q** | Fraction of executed frames in contact. |
+| Start | 100 × [(Δx / 0.01)² + (Δy / 0.01)² + (Δθ / 1°)²] | Open-loop initial pose error. |
 | Goal | Same formula at the target | Open-loop final pose error. |
 | Track | 10,000 × (A + G) × (1 + 10,000 r²) | Discrepancy between planned and executed motion over the full horizon. |
 
 **Tracking.** A sums the absolute triangle areas between corresponding path segments, so deviations on opposite sides cannot cancel. G is the time mean of squared position error plus (2.8 × wrapped heading error in radians)². Project the final executed pose onto the reference using that same pose distance. The last closest sample gives r, the fraction of planned distance still remaining. An early stop can therefore increase the tracking cost even on a straight path.
 
-**Example.** In case 02, GuidanceRules touched obstacles at 28 of 242 submitted poses and 3,353 of 16,235 executed frames. The two contributions are 11.570 and 2.065. Both grow linearly from zero. Even full contact in both checks adds at most 110 points, equivalent to 1.1 s of maneuver duration. This tradeoff makes the contact columns essential when interpreting a low cost.
+**Example.** In case 02, GuidanceRules made contact at 28 of 242 submitted poses. It therefore has no cost or loss. For a valid submission, 1% contact during execution adds 10 points. An open-loop error of 1 mm in a single position coordinate adds 1 point.
+
+**Reference and loss.** Only trials with both contact counts zero can set the case reference R. We report the additive cost J and compute loss by adding the closed-loop contact charge C = 1000q to the positive part of the remaining cost above R. Equivalently, loss (%) = 100 × [max(0, J − C − R) + C] / R. This keeps the entire contact charge even if a shorter execution offsets it in the raw sum. The cost columns remain additive and a trial with contact cannot receive zero loss.
 
 ### Did the tracked vehicle reach the goal region?
 
@@ -263,10 +272,10 @@ The [goal check](scoring/goal_visit.py) inspects every executed frame, including
 | Closed-loop diagnostic | Valid plans meeting it |
 |---|---:|
 | Entered the position box at least once | 5,304 / 5,304 |
-| Met position and heading together at least once | 5,299 / 5,304 |
+| Met position and heading together at least once | 5,300 / 5,304 |
 | Met position and heading together in the final frame | 5,299 / 5,304 |
 
-The five exceptions to the combined test were CPRM (case 01, trials 15 and 21, and case 04, trial 17), IndirectOCP (case 07, trial 1) and TPCKC (case 08, trial 1). The [per-trial diagnostics](results/goal_visits.json) accompany the continuous tracking penalty. The success denominator stays tied to open-loop planning.
+The [per-trial diagnostics](results/goal_visits.json) accompany the tracking penalty. The final pose test and the recorded absolute speed of at most 0.01 m/s refer to the same last frame.
 
 ### Timing and repeatability
 
@@ -281,7 +290,9 @@ For the 22 planners marked in [Implementation adaptations](#implementation-adapt
 |03|0.1517057|07|0.0553527|11|0.7193972|
 |04|0.0889655|08|0.3628574|12|12.1290863|
 
-For example, LIOM in [case 10](#case-10) used 15.764 s for search and 86.385 s for the solver. Its 102.149 s planning time includes both stages. The solver met its deadline.
+For example, the shared search for [case 09](#case-09) takes 23.044 s. Each dependent attempt carries that time once, even if its own solver finishes immediately. The combined planning time can exceed 100 s.
+
+**Run conditions.** We reran all 22 search-dependent implementations and DPGrid under the current settings, using six concurrent single-threaded MATLAB workers. Tracking ran separately. For the other 20 implementations, unchanged planner outputs, measured times and execution records support recalculation of the eligibility checks, cost components and case references. Wall times are machine- and load-dependent.
 
 **Execution.** Each valid result has an **execution_s** measured from the first to the last integrated vehicle state. **terminal_hold_s** identifies the part spent settling after the reference ends. **final_speed_mps** records the signed speed at completion. Only execution contributes to the duration term in the cost. The two time columns are reported independently.
 
@@ -291,7 +302,7 @@ The seed is `261210000 + 100 × case_id + trial`, with indices starting at one. 
 
 ## Results by case
 
-Each table covers all 43 planners. **Solved** counts valid runs. **Plan s** averages elapsed planning seconds across every run. **Execution s** averages simulated time to rest for valid runs. The seven cost columns, **Cost** and **Loss %** average valid runs only. A dash means no valid result. A reported zero is measured. A small nonzero number may use scientific notation.
+Each table covers all 43 planners. **Solved** counts valid runs. **Plan s** averages elapsed planning seconds across every run. **Execution s** averages simulated time to rest for valid runs. The six cost columns, **Cost** and **Loss %** average valid runs only. **Open rejects** counts trials rejected for submitted contact. A dash means no valid result. A reported zero is measured. A small nonzero number may use scientific notation.
 
 Each reference below is an individual trial. A stochastic method can supply the lowest-cost trial while its average loss remains positive. The comparison uses full precision before rounding. The [workbook](results/CommonParking.xlsx?raw=true) includes the individual trials below each case table.
 
@@ -305,55 +316,55 @@ The footprints and signed speeds use **HA_CG, trial 1** throughout. The path len
 
 ![Case 01. HA_CG vehicle footprints and signed reference and tracked speeds.](figures/case-01.png)
 
-**Lowest cost 1,102.001** · SE2_NMPC, trial 1. No contact was detected in either check for this run.
+**Best contact-free cost 1,102.001** · SE2_NMPC, trial 1.
 
-|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open|Closed|Start|Goal|Track|Cost|Loss %|
+|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open rejects|Closed|Start|Goal|Track|Cost|Loss %|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|BiRRT_HC|30/30|100.0%|0.064|32.477|3,247.718|53.951|0|0|0|2.21e-20|11.670|3,313.339|200.67|
-|BiRRT_HCR|30/30|100.0%|0.137|36.834|3,683.357|48.794|0|0|0|2.12e-20|4.586|3,736.737|239.09|
-|CC_PRM|30/30|100.0%|0.229|39.963|3,996.307|49.481|0|0|0|4.60e-20|2.890|4,048.678|267.39|
-|LamirauxSmooth|30/30|100.0%|1.603|198.874|19,887.360|378.004|0|0|0|1.83e-21|30.485|20,295.849|1,741.73|
-|LaumondRS|30/30|100.0%|1.076|41.632|4,163.194|38.252|0|0|0|1.78e-20|0.968|4,202.414|281.34|
-|RTR_TTS|26/30|86.7%|2.697|133.279|13,327.911|145.667|0|0|0|3.18e-19|2,937.328|16,410.906|1,389.19|
-|Sinusoid_RTR|19/30|63.3%|2.863|99.324|9,932.386|201.379|0|0|6.54e-23|1.08e-22|56.735|10,190.500|824.73|
-|BIAGT|1/1|100.0%|2.305|32.717|3,271.740|39.869|0|0|0|1.28e-21|1.382|3,312.991|200.63|
-|BicchiTangents|0/1|0.0%|0.193|—|—|—|—|—|—|—|—|—|—|
-|BL_Dijkstra|1/1|100.0%|33.136|87.510|8,751.043|69.953|0|0|0|1,301,474.470|6.908|1,310,302.375|118,802.05|
-|CPRM|30/30|100.0%|17.764|37.422|3,742.214|42.045|0|0|0|2.04e-21|497.050|4,281.308|288.50|
-|DPGrid|1/1|100.0%|12.271|19.373|1,937.260|25.776|0|0|51,930.954|2.47e-22|98.410|53,992.399|4,799.49|
-|GraphBellman|0/1|0.0%|23.522|—|—|—|—|—|—|—|—|—|—|
-|HA_CG|1/1|100.0%|1.950|42.663|4,266.341|38.875|0|0|0|3.03e-09|2.004|4,307.220|290.85|
-|HJBA|30/30|100.0%|0.352|29.904|2,990.430|36.239|0|0|0|5.07e-21|1.718|3,028.386|174.81|
-|OSEHS|1/1|100.0%|17.521|25.709|2,570.943|31.108|0|0|0|1.43e-21|1.388|2,603.439|136.25|
-|RRTStarConnect|30/30|100.0%|0.048|30.925|3,092.505|40.588|0|0|0|5.38e-21|2.154|3,135.246|184.50|
-|SmoothBiRRT|29/30|96.7%|14.262|42.188|4,218.819|58.543|0|0|0|1.34e-20|8.017|4,285.379|288.87|
-|TEB|30/30|100.0%|14.597|30.539|3,053.893|32.533|0|0|0|1.09e-20|8.898|3,095.325|180.88|
-|WGRRT|30/30|100.0%|0.247|54.532|5,453.197|72.149|0|0|0|4.18e-21|2.344|5,527.690|401.60|
-|AnytimePSRO|1/1|100.0%|15.204|13.553|1,355.263|20.516|0|0|0|0|148.795|1,524.574|38.35|
-|BOMP|1/1|100.0%|6.929|16.071|1,607.068|17.544|0|0.013|0|0|27.628|1,652.253|49.93|
-|DFTPAV_Path|1/1|100.0%|18.831|27.963|2,796.320|27.514|0|0|0|5.69e-21|1.824|2,825.658|156.41|
-|DL_IAPS_PJSO|1/1|100.0%|9.001|43.178|4,317.809|21.249|0|0|1.41e-20|1.47e-20|1.637|4,340.695|293.89|
-|Eta3|1/1|100.0%|67.941|17.214|1,721.400|24.352|0|0|1.01e-24|9.99e-21|2.029|1,747.781|58.60|
-|H_OBCA|1/1|100.0%|18.158|12.850|1,285.005|19.058|0|0.012|0|1.62e-23|1.494|1,305.569|18.47|
-|HyperplaneOCP|1/1|100.0%|85.913|10.761|1,076.083|24.505|0|0|0|1.62e-23|7.606|1,108.193|0.56|
-|IndirectOCP|1/1|100.0%|28.891|11.072|1,107.211|25.751|0|0|0|0|113.669|1,246.631|13.12|
+|BiRRT_HC|30/30|100.0%|0.064|32.477|3,247.718|53.951|0|0|0|2.21e-23|11.670|3,313.339|200.67|
+|BiRRT_HCR|30/30|100.0%|0.137|36.834|3,683.357|48.794|0|0|0|2.12e-23|4.586|3,736.737|239.09|
+|CC_PRM|30/30|100.0%|0.229|39.963|3,996.307|49.481|0|0|0|4.60e-23|2.890|4,048.678|267.39|
+|LamirauxSmooth|30/30|100.0%|2.342|182.247|18,224.748|346.046|0|0|0|1.89e-24|29.301|18,600.095|1,587.85|
+|LaumondRS|30/30|100.0%|1.090|41.632|4,163.194|38.252|0|0|0|1.78e-23|0.968|4,202.414|281.34|
+|RTR_TTS|26/30|86.7%|2.697|133.279|13,327.911|145.667|0|0|0|3.18e-22|2,937.328|16,410.906|1,389.19|
+|Sinusoid_RTR|19/30|63.3%|2.863|99.324|9,932.386|201.379|0|0|6.54e-26|1.08e-25|56.735|10,190.500|824.73|
+|BIAGT|1/1|100.0%|2.305|32.717|3,271.740|39.869|0|0|0|1.28e-24|1.382|3,312.991|200.63|
+|BicchiTangents|0/1|0.0%|0.193|—|—|—|0|—|—|—|—|—|—|
+|BL_Dijkstra|1/1|100.0%|33.136|87.510|8,751.043|69.953|0|0|0|1,301.474|6.908|10,129.379|819.18|
+|CPRM|30/30|100.0%|17.764|37.422|3,742.214|42.045|0|0|0|2.04e-24|497.050|4,281.308|288.50|
+|DPGrid|1/1|100.0%|30.403|19.322|1,932.155|25.980|0|0|9.87e-25|2.47e-25|91.723|2,049.857|86.01|
+|GraphBellman|0/1|0.0%|23.522|—|—|—|0|—|—|—|—|—|—|
+|HA_CG|1/1|100.0%|1.760|23.120|2,311.960|27.397|0|0|0|3.78e-12|57.192|2,396.548|117.47|
+|HJBA|30/30|100.0%|0.352|29.904|2,990.430|36.239|0|0|0|5.07e-24|1.718|3,028.386|174.81|
+|OSEHS|1/1|100.0%|17.521|25.709|2,570.943|31.108|0|0|0|1.43e-24|1.388|2,603.439|136.25|
+|RRTStarConnect|30/30|100.0%|0.048|30.925|3,092.505|40.588|0|0|0|5.38e-24|2.154|3,135.246|184.50|
+|SmoothBiRRT|29/30|96.7%|14.262|42.188|4,218.819|58.543|0|0|0|1.34e-23|8.017|4,285.379|288.87|
+|TEB|30/30|100.0%|9.512|24.265|2,426.517|26.673|0|0|0|5.59e-24|57.424|2,510.615|127.82|
+|WGRRT|30/30|100.0%|0.247|54.532|5,453.197|72.149|0|0|0|4.18e-24|2.344|5,527.690|401.60|
+|AnytimePSRO|1/1|100.0%|3.516|12.662|1,266.245|22.234|0|0|0|0|156.389|1,444.869|31.11|
+|BOMP|1/1|100.0%|7.792|16.271|1,627.069|17.990|0|0|0|0|34.762|1,679.821|52.43|
+|DFTPAV_Path|1/1|100.0%|9.784|28.688|2,868.788|26.183|0|0|1.01e-27|4.01e-24|1.912|2,896.883|162.87|
+|DL_IAPS_PJSO|1/1|100.0%|2.710|43.178|4,317.809|21.249|0|0|1.41e-23|1.47e-23|1.637|4,340.695|293.89|
+|Eta3|1/1|100.0%|15.457|17.214|1,721.400|24.352|0|0|1.01e-27|9.99e-24|2.029|1,747.781|58.60|
+|H_OBCA|1/1|100.0%|4.092|12.963|1,296.285|19.572|0|1.153|0|1.62e-26|1.747|1,318.757|19.67|
+|HyperplaneOCP|1/1|100.0%|5.987|10.761|1,076.083|24.505|0|0|0|1.62e-26|7.645|1,108.232|0.57|
+|IndirectOCP|1/1|100.0%|6.960|10.990|1,098.992|25.575|0|0|0|0|2.521|1,127.088|2.28|
 |KinoDeform|29/30|96.7%|3.979|32.391|3,239.082|57.837|0|0|0|0|1.776|3,298.696|199.34|
-|LIOM|1/1|100.0%|7.777|30.364|3,036.381|36.829|0|0|0|6.64e-09|143.178|3,216.387|191.87|
-|PointPotentialOCP|1/1|100.0%|34.635|29.886|2,988.553|17.432|0|0.022|0|2.47e-22|2.036|3,008.042|172.96|
-|RITP|1/1|100.0%|12.909|46.584|4,658.443|23.238|0|0|1.05e-21|5.13e-21|0.241|4,681.921|324.86|
-|SE2_NMPC|1/1|100.0%|38.029|10.657|1,065.675|26.364|0|0|0|0|9.963|1,102.001|0|
-|SLiFS|1/1|100.0%|8.756|36.617|3,661.687|26.056|0|0|0|1.09e-20|156.784|3,844.527|248.87|
-|STC|1/1|100.0%|13.482|16.946|1,694.634|19.361|0|0|0|1.62e-23|127.448|1,841.444|67.10|
-|TDR_OBCA|1/1|100.0%|47.186|17.463|1,746.292|27.595|0|0|0|1.22e-22|552.390|2,326.277|111.10|
-|TPCKC|1/1|100.0%|43.248|10.597|1,059.729|26.084|0|0.007|0|0|373.456|1,459.274|32.42|
-|TriangleArea|1/1|100.0%|3.094|13.570|1,357.020|27.943|0|0|0|0|115.596|1,500.559|36.17|
-|VPF|1/1|100.0%|8.142|13.463|1,346.331|20.900|0|0|0|0|6.890|1,374.120|24.69|
-|GuidanceRules|1/1|100.0%|0.221|16.176|1,617.638|20.845|2.479|1.467|0|9.87e-22|1.875|1,644.304|49.21|
-|FeedbackParking|1/1|100.0%|4.201|42.648|4,264.792|52.943|0|0|2.06e-22|4.05e-24|375.406|4,693.141|325.87|
-|NeuralFieldParking|1/1|100.0%|8.092|25.765|2,576.464|31.141|0|0|0|2.10e-07|0.996|2,608.600|136.71|
-|HOPE|30/30|100.0%|0.175|35.709|3,570.925|49.544|0|0|0|9,272.160|1.223|12,893.852|1,070.04|
+|LIOM|1/1|100.0%|9.379|23.748|2,374.798|40.314|0|0|0|4.63e-13|95.383|2,510.495|127.81|
+|PointPotentialOCP|1/1|100.0%|4.910|10.662|1,066.153|26.405|0|0|0|2.47e-25|28.112|1,120.670|1.69|
+|RITP|1/1|100.0%|1.120|46.584|4,658.443|23.238|0|0|1.05e-24|5.13e-24|0.241|4,681.921|324.86|
+|SE2_NMPC|1/1|100.0%|22.929|10.657|1,065.675|26.364|0|0|0|0|9.963|1,102.001|0|
+|SLiFS|1/1|100.0%|7.422|29.374|2,937.364|25.315|0|0|0|5.59e-24|106.977|3,069.656|178.55|
+|STC|1/1|100.0%|3.841|12.927|1,292.708|22.700|0|0|0|1.62e-26|122.452|1,437.860|30.48|
+|TDR_OBCA|1/1|100.0%|15.614|17.463|1,746.292|27.595|0|0|0|1.22e-25|552.390|2,326.277|111.10|
+|TPCKC|1/1|100.0%|23.578|10.722|1,072.153|26.093|0|0|0|0|377.322|1,475.568|33.90|
+|TriangleArea|1/1|100.0%|2.772|11.532|1,153.200|32.122|0|0|0|0|288.752|1,474.075|33.76|
+|VPF|1/1|100.0%|6.383|12.516|1,251.551|21.570|0|0|0|0|31.170|1,304.291|18.36|
+|GuidanceRules|0/1|0.0%|0.221|—|—|—|1|—|—|—|—|—|—|
+|FeedbackParking|1/1|100.0%|4.201|42.648|4,264.792|52.943|0|0|2.06e-25|4.05e-27|375.406|4,693.141|325.87|
+|NeuralFieldParking|1/1|100.0%|8.092|25.765|2,576.464|31.141|0|0|0|2.10e-10|0.996|2,608.600|136.71|
+|HOPE|30/30|100.0%|0.175|35.709|3,570.925|49.544|0|0|0|9.272|1.223|3,630.964|229.49|
 
-[Case data](cases/Case01.mat) · [Plot data](figures/data/HA_CG_01_01.npz) · [Cost key](#the-seven-cost-terms) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-02)
+[Case data](cases/Case01.mat) · [Plot data](figures/data/HA_CG_01_01.npz) · [Cost key](#cost-of-an-accepted-plan) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-02)
 
 ### Case 02
 
@@ -361,55 +372,55 @@ The footprints and signed speeds use **HA_CG, trial 1** throughout. The path len
 
 ![Case 02. HA_CG vehicle footprints and signed reference and tracked speeds.](figures/case-02.png)
 
-**Lowest cost 1,653.993** · GuidanceRules, trial 1. This run had contact at 28/242 submitted poses and 3,353/16,235 executed frames. **Lowest cost with no detected contact 1,723.059** · HyperplaneOCP, trial 1.
+**Best contact-free cost 1,362.165** · HyperplaneOCP, trial 1.
 
-|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open|Closed|Start|Goal|Track|Cost|Loss %|
+|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open rejects|Closed|Start|Goal|Track|Cost|Loss %|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|BiRRT_HC|30/30|100.0%|5.632|47.626|4,762.639|85.409|0|1.48e-05|0|3.16e-20|10.727|4,858.775|193.76|
-|BiRRT_HCR|10/30|33.3%|81.756|63.665|6,366.477|96.566|0|0|0|2.65e-20|7.139|6,470.183|291.19|
-|CC_PRM|30/30|100.0%|15.257|91.868|9,186.808|171.103|0|0|0|20.703|4.594|9,383.209|467.31|
-|LamirauxSmooth|30/30|100.0%|15.606|306.941|30,694.064|622.406|0|0|0|1.24e-21|42.872|31,359.342|1,795.98|
-|LaumondRS|30/30|100.0%|14.865|36.060|3,605.953|41.909|0|0|0|6.26e-23|1.209|3,649.070|120.62|
-|RTR_TTS|24/30|80.0%|2.918|324.522|32,452.220|247.117|0|0.001|0|1.35e-18|4,308.013|37,007.351|2,137.45|
-|Sinusoid_RTR|13/30|43.3%|4.442|166.732|16,673.183|503.157|0|0|1.08e-22|4.00e-22|240.894|17,417.235|953.04|
-|BIAGT|1/1|100.0%|1.487|56.908|5,690.789|76.361|0|0|0|6.02e-21|1.530|5,768.680|248.77|
-|BicchiTangents|0/1|0.0%|0.159|—|—|—|—|—|—|—|—|—|—|
-|BL_Dijkstra|0/1|0.0%|33.815|—|—|—|—|—|—|—|—|—|—|
-|CPRM|22/30|73.3%|17.321|55.311|5,531.097|59.336|0|0|0|1.84e-21|187.255|5,777.688|249.32|
-|DPGrid|0/1|0.0%|0.476|—|—|—|—|—|—|—|—|—|—|
-|GraphBellman|0/1|0.0%|23.111|—|—|—|—|—|—|—|—|—|—|
-|HA_CG|1/1|100.0%|15.070|59.112|5,911.200|64.344|0|0|0|2.35e-08|3.752|5,979.295|261.51|
-|HJBA|30/30|100.0%|0.308|37.603|3,760.252|44.543|0|0|0|3.20e-21|1.826|3,806.621|130.15|
-|OSEHS|1/1|100.0%|18.644|35.646|3,564.557|36.314|0|0|0|9.96e-23|1.189|3,602.060|117.78|
-|RRTStarConnect|30/30|100.0%|3.547|38.819|3,881.915|49.003|0|0|0|4.56e-21|2.084|3,933.002|137.79|
-|SmoothBiRRT|0/30|0.0%|97.038|—|—|—|—|—|—|—|—|—|—|
-|TEB|30/30|100.0%|27.877|36.635|3,663.542|41.234|0|0|0|3.00e-21|14.836|3,719.612|124.89|
-|WGRRT|27/30|90.0%|1.906|51.393|5,139.306|69.160|0|0|0|8.45e-20|2.062|5,210.528|215.03|
-|AnytimePSRO|1/1|100.0%|23.153|17.911|1,791.053|24.598|0|0|0|0|166.389|1,982.040|19.83|
-|BOMP|1/1|100.0%|25.944|20.527|2,052.731|23.580|0|0.016|0|0|237.861|2,314.188|39.92|
-|DFTPAV_Path|1/1|100.0%|20.278|23.441|2,344.084|32.907|0|0|0|8.02e-22|1.492|2,378.483|43.80|
-|DL_IAPS_PJSO|1/1|100.0%|29.579|51.525|5,152.472|28.083|0|0|9.10e-22|2.97e-20|2.606|5,183.161|213.37|
-|Eta3|0/1|0.0%|111.801|—|—|—|—|—|—|—|—|—|—|
-|H_OBCA|1/1|100.0%|24.167|17.870|1,787.025|17.138|0|0.016|0|2.53e-23|2.107|1,806.287|9.21|
-|HyperplaneOCP|1/1|100.0%|73.488|16.965|1,696.492|23.799|0|0|0|1.01e-24|2.767|1,723.059|4.18|
-|IndirectOCP|0/1|0.0%|48.118|—|—|—|—|—|—|—|—|—|—|
-|KinoDeform|15/30|50.0%|34.387|38.799|3,879.940|78.329|0|0|0|0|1.835|3,960.103|139.43|
-|LIOM|1/1|100.0%|57.863|29.194|2,919.367|38.692|0|0|0|1.05e-06|222.824|3,180.883|92.32|
-|PointPotentialOCP|1/1|100.0%|25.870|19.516|1,951.611|30.101|0|0.019|0|2.47e-22|1.844|1,983.575|19.93|
-|RITP|1/1|100.0%|15.896|45.557|4,555.678|28.198|0|0|2.37e-21|2.19e-21|0.451|4,584.326|177.17|
-|SE2_NMPC|0/1|0.0%|106.628|—|—|—|—|—|—|—|—|—|—|
-|SLiFS|1/1|100.0%|32.005|42.724|4,272.389|53.353|0|0|0|3.00e-21|229.246|4,554.988|175.39|
-|STC|1/1|100.0%|20.434|25.028|2,502.808|32.136|0|0|0|2.53e-23|189.381|2,724.325|64.71|
-|TDR_OBCA|1/1|100.0%|56.969|22.169|2,216.906|28.067|0|0.623|0|6.26e-18|359.419|2,605.014|57.50|
-|TPCKC|0/1|0.0%|114.753|—|—|—|—|—|—|—|—|—|—|
-|TriangleArea|1/1|100.0%|17.406|18.169|1,816.870|30.392|0|0|0|0|202.712|2,049.974|23.94|
-|VPF|1/1|100.0%|33.045|20.862|2,086.166|27.926|0|0|0|0|20.707|2,134.799|29.07|
-|GuidanceRules|1/1|100.0%|0.023|16.176|1,617.638|20.845|11.570|2.065|0|9.87e-22|1.875|1,653.993|0|
-|FeedbackParking|1/1|100.0%|3.774|43.075|4,307.497|52.165|0|0|2.06e-22|4.05e-24|338.179|4,697.840|184.03|
-|NeuralFieldParking|1/1|100.0%|20.509|55.479|5,547.900|92.346|0|0|0|2.88e-08|1.241|5,641.486|241.08|
-|HOPE|30/30|100.0%|0.384|77.147|7,714.716|152.104|0|0|0|43,564.423|1.977|51,433.220|3,009.64|
+|BiRRT_HC|30/30|100.0%|5.632|47.626|4,762.639|85.409|0|0.001|0|3.16e-23|10.727|4,858.777|256.70|
+|BiRRT_HCR|10/30|33.3%|81.756|63.665|6,366.477|96.566|0|0|0|2.65e-23|7.139|6,470.183|374.99|
+|CC_PRM|30/30|100.0%|15.257|91.868|9,186.808|171.103|0|0|0|0.021|4.594|9,362.526|587.33|
+|LamirauxSmooth|30/30|100.0%|16.976|226.140|22,614.040|455.217|0|0|0|3.09e-24|33.734|23,102.992|1,596.05|
+|LaumondRS|30/30|100.0%|14.906|36.060|3,605.953|41.909|0|0|0|6.26e-26|1.209|3,649.070|167.89|
+|RTR_TTS|24/30|80.0%|2.918|324.522|32,452.220|247.117|0|0.057|0|1.35e-21|4,308.013|37,007.407|2,616.81|
+|Sinusoid_RTR|13/30|43.3%|4.442|166.732|16,673.183|503.157|0|0|1.08e-25|4.00e-25|240.894|17,417.235|1,178.64|
+|BIAGT|1/1|100.0%|1.487|56.908|5,690.789|76.361|0|0|0|6.02e-24|1.530|5,768.680|323.49|
+|BicchiTangents|0/1|0.0%|0.159|—|—|—|0|—|—|—|—|—|—|
+|BL_Dijkstra|0/1|0.0%|33.815|—|—|—|0|—|—|—|—|—|—|
+|CPRM|22/30|73.3%|17.321|55.311|5,531.097|59.336|0|0|0|1.84e-24|187.255|5,777.688|324.15|
+|DPGrid|0/1|0.0%|1.066|—|—|—|0|—|—|—|—|—|—|
+|GraphBellman|0/1|0.0%|23.111|—|—|—|0|—|—|—|—|—|—|
+|HA_CG|1/1|100.0%|15.504|26.258|2,625.801|34.701|0|0|0|1.92e-11|38.825|2,699.327|98.16|
+|HJBA|30/30|100.0%|0.308|37.603|3,760.252|44.543|0|0|0|3.20e-24|1.826|3,806.621|179.45|
+|OSEHS|1/1|100.0%|18.644|35.646|3,564.557|36.314|0|0|0|9.96e-26|1.189|3,602.060|164.44|
+|RRTStarConnect|30/30|100.0%|3.547|38.819|3,881.915|49.003|0|0|0|4.56e-24|2.084|3,933.002|188.73|
+|SmoothBiRRT|0/30|0.0%|97.038|—|—|—|0|—|—|—|—|—|—|
+|TEB|30/30|100.0%|23.308|27.253|2,725.302|33.690|0|0|0|8.01e-25|49.704|2,808.696|106.19|
+|WGRRT|27/30|90.0%|1.906|51.393|5,139.306|69.160|0|0|0|8.45e-23|2.062|5,210.528|282.52|
+|AnytimePSRO|1/1|100.0%|19.745|15.011|1,501.091|26.156|0|0|0|0|153.514|1,680.761|23.39|
+|BOMP|1/1|100.0%|25.691|17.672|1,767.232|23.721|0|1.184|0|0|68.542|1,860.679|36.60|
+|DFTPAV_Path|1/1|100.0%|18.902|24.577|2,457.666|31.616|0|0|1.01e-27|6.90e-25|2.950|2,492.232|82.96|
+|DL_IAPS_PJSO|1/1|100.0%|21.589|51.525|5,152.472|28.083|0|0|9.10e-25|2.97e-23|2.606|5,183.161|280.51|
+|Eta3|1/1|100.0%|52.501|21.014|2,101.372|30.749|0|0|0|1.84e-23|1.874|2,133.995|56.66|
+|H_OBCA|1/1|100.0%|17.961|14.837|1,483.670|20.091|0|1.276|0|0|1.916|1,506.953|10.63|
+|HyperplaneOCP|1/1|100.0%|23.533|13.289|1,328.909|28.766|0|0|0|0|4.490|1,362.165|0|
+|IndirectOCP|0/1|0.0%|30.476|—|—|—|0|—|—|—|—|—|—|
+|KinoDeform|15/30|50.0%|34.387|38.799|3,879.940|78.329|0|0|0|0|1.835|3,960.103|190.72|
+|LIOM|1/1|100.0%|25.316|27.169|2,716.896|37.580|0|0|0|1.34e-11|110.751|2,865.227|110.34|
+|PointPotentialOCP|0/1|0.0%|49.149|—|—|—|1|—|—|—|—|—|—|
+|RITP|1/1|100.0%|15.110|45.557|4,555.678|28.198|0|0|2.37e-24|2.19e-24|0.451|4,584.326|236.55|
+|SE2_NMPC|0/1|0.0%|105.596|—|—|—|0|—|—|—|—|—|—|
+|SLiFS|1/1|100.0%|18.973|32.473|3,247.256|42.645|0|0|0|8.01e-25|155.338|3,445.239|152.92|
+|STC|1/1|100.0%|17.989|18.644|1,864.379|31.819|0|0|0|0|145.577|2,041.775|49.89|
+|TDR_OBCA|1/1|100.0%|31.139|22.169|2,216.906|28.067|0|62.253|0|6.26e-21|359.419|2,666.644|95.77|
+|TPCKC|0/1|0.0%|112.322|—|—|—|0|—|—|—|—|—|—|
+|TriangleArea|1/1|100.0%|18.167|13.718|1,371.785|30.868|0|0|0|0|122.082|1,524.735|11.93|
+|VPF|1/1|100.0%|17.659|15.375|1,537.540|26.224|0|0|0|0|9.993|1,573.757|15.53|
+|GuidanceRules|0/1|0.0%|0.023|—|—|—|1|—|—|—|—|—|—|
+|FeedbackParking|1/1|100.0%|3.774|43.075|4,307.497|52.165|0|0|2.06e-25|4.05e-27|338.179|4,697.840|244.88|
+|NeuralFieldParking|1/1|100.0%|20.509|55.479|5,547.900|92.346|0|0|0|2.88e-11|1.241|5,641.486|314.16|
+|HOPE|30/30|100.0%|0.384|77.147|7,714.716|152.104|0|0|0|43.564|1.977|7,912.362|480.87|
 
-[Case data](cases/Case02.mat) · [Plot data](figures/data/HA_CG_02_01.npz) · [Cost key](#the-seven-cost-terms) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-03)
+[Case data](cases/Case02.mat) · [Plot data](figures/data/HA_CG_02_01.npz) · [Cost key](#cost-of-an-accepted-plan) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-03)
 
 ### Case 03
 
@@ -417,55 +428,55 @@ The footprints and signed speeds use **HA_CG, trial 1** throughout. The path len
 
 ![Case 03. HA_CG vehicle footprints and signed reference and tracked speeds.](figures/case-03.png)
 
-**Lowest cost 1,012.225** · PointPotentialOCP, trial 1. No contact was detected in either check for this run.
+**Best contact-free cost 989.527** · IndirectOCP, trial 1.
 
-|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open|Closed|Start|Goal|Track|Cost|Loss %|
+|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open rejects|Closed|Start|Goal|Track|Cost|Loss %|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|BiRRT_HC|30/30|100.0%|0.015|28.152|2,815.229|47.764|0|0|0|1.90e-20|10.509|2,873.502|183.88|
-|BiRRT_HCR|30/30|100.0%|0.051|33.998|3,399.761|44.348|0|0|0|2.65e-20|3.496|3,447.604|240.60|
-|CC_PRM|30/30|100.0%|0.068|27.967|2,796.711|32.746|0|0|0|3.25e-20|2.398|2,831.855|179.77|
-|LamirauxSmooth|30/30|100.0%|0.294|69.176|6,917.580|131.950|0|0|0|7.31e-21|7.847|7,057.377|597.21|
-|LaumondRS|30/30|100.0%|0.162|32.092|3,209.184|28.830|0|0|0|6.88e-21|1.831|3,239.846|220.07|
-|RTR_TTS|30/30|100.0%|0.016|15.717|1,571.676|23.342|0|0|0|1.40e-19|26.214|1,621.233|60.17|
-|Sinusoid_RTR|30/30|100.0%|0.596|49.723|4,972.284|69.334|0|0|0|8.17e-22|17.624|5,059.241|399.81|
-|BIAGT|1/1|100.0%|0.033|34.988|3,498.766|40.877|0|0|0|6.43e-21|1.223|3,540.865|249.81|
-|BicchiTangents|1/1|100.0%|0.172|15.153|1,515.299|17.805|0|0|0|4.68e-20|2.366|1,535.471|51.69|
-|BL_Dijkstra|1/1|100.0%|10.423|121.146|12,114.614|89.739|0|0|0|1,620,666.563|14.580|1,632,885.496|161,216.48|
-|CPRM|30/30|100.0%|10.231|45.134|4,513.368|47.904|0|0|0|1.96e-21|131.514|4,692.786|363.61|
-|DPGrid|1/1|100.0%|1.176|16.426|1,642.569|18.952|0|0|40,594.666|6.41e-22|72.702|42,328.889|4,081.77|
-|GraphBellman|0/1|0.0%|18.277|—|—|—|—|—|—|—|—|—|—|
-|HA_CG|1/1|100.0%|0.285|36.118|3,611.842|29.138|0|0|0|4.10e-09|8.164|3,649.144|260.51|
-|HJBA|30/30|100.0%|0.187|26.257|2,625.695|31.817|0|0|0|4.99e-21|2.956|2,660.468|162.83|
-|OSEHS|0/1|0.0%|97.031|—|—|—|—|—|—|—|—|—|—|
-|RRTStarConnect|30/30|100.0%|0.017|25.698|2,569.820|28.092|0|0|0|2.73e-20|2.120|2,600.033|156.86|
-|SmoothBiRRT|29/30|96.7%|9.732|40.863|4,086.310|50.504|0|0|0|6.88e-20|6.233|4,143.047|309.30|
-|TEB|30/30|100.0%|12.348|25.840|2,584.005|24.027|0|0|0|1.62e-20|8.485|2,616.517|158.49|
-|WGRRT|30/30|100.0%|2.207|43.386|4,338.628|49.744|0|0|0|4.26e-19|2.164|4,390.537|333.75|
-|AnytimePSRO|1/1|100.0%|5.484|12.753|1,275.297|22.553|0|0|0|0|131.064|1,428.914|41.17|
-|BOMP|1/1|100.0%|4.694|14.292|1,429.190|12.224|0|0|0|1.62e-23|18.501|1,459.915|44.23|
-|DFTPAV_Path|1/1|100.0%|5.724|19.456|1,945.569|18.433|0|0|0|1.70e-20|4.063|1,968.065|94.43|
-|DL_IAPS_PJSO|1/1|100.0%|11.201|35.824|3,582.425|12.360|0|0|5.49e-10|1.63e-20|1.069|3,595.855|255.24|
-|Eta3|1/1|100.0%|24.168|12.001|1,200.064|17.600|0|0|0|4.41e-19|10.406|1,228.070|21.32|
-|H_OBCA|1/1|100.0%|14.080|11.499|1,149.855|13.710|0|0|0|1.62e-23|1.479|1,165.044|15.10|
-|HyperplaneOCP|1/1|100.0%|35.599|9.658|965.799|18.482|0|0|0|1.62e-23|34.085|1,018.366|0.61|
-|IndirectOCP|1/1|100.0%|6.344|9.701|970.086|19.501|0|0|0|0|5,205.920|6,195.508|512.07|
-|KinoDeform|30/30|100.0%|1.376|24.947|2,494.697|33.560|0|0|0|0|1.520|2,529.777|149.92|
-|LIOM|1/1|100.0%|35.824|20.661|2,066.112|57.605|0|0|0|3.68e-10|119.469|2,243.186|121.61|
-|PointPotentialOCP|1/1|100.0%|3.902|9.508|950.827|19.302|0|0|0|5.09e-22|42.096|1,012.225|0|
-|RITP|1/1|100.0%|0.398|36.739|3,673.858|15.795|0|0|6.45e-21|1.68e-20|0.304|3,689.958|264.54|
-|SE2_NMPC|1/1|100.0%|8.473|9.508|950.812|19.302|0|0|0|0|53.425|1,023.539|1.12|
-|SLiFS|1/1|100.0%|8.562|24.081|2,408.100|20.863|0|0|0|1.62e-20|100.855|2,529.818|149.93|
-|STC|0/1|0.0%|14.521|—|—|—|—|—|—|—|—|—|—|
-|TDR_OBCA|1/1|100.0%|3.689|14.382|1,438.154|18.307|0|0|0|1.62e-23|71.368|1,527.830|50.94|
-|TPCKC|1/1|100.0%|9.167|9.521|952.118|19.318|0|0|0|0|563.471|1,534.907|51.64|
-|TriangleArea|1/1|100.0%|6.331|12.275|1,227.457|27.837|0|0|0|0|261.212|1,516.506|49.82|
-|VPF|1/1|100.0%|7.936|15.500|1,550.043|15.965|0|0|0|0|8.915|1,574.923|55.59|
-|GuidanceRules|0/1|0.0%|0.004|—|—|—|—|—|—|—|—|—|—|
-|FeedbackParking|1/1|100.0%|4.359|46.167|4,616.679|60.590|0|0|8.38e-22|0|3,171.750|7,849.019|675.42|
-|NeuralFieldParking|1/1|100.0%|5.069|33.581|3,358.136|41.250|0|0|0|2.06e-16|0.569|3,399.956|235.89|
-|HOPE|30/30|100.0%|0.193|19.942|1,994.170|28.563|0|0|0|18,692.210|2.857|20,717.799|1,946.76|
+|BiRRT_HC|30/30|100.0%|0.015|28.152|2,815.229|47.764|0|0|0|1.90e-23|10.509|2,873.502|190.39|
+|BiRRT_HCR|30/30|100.0%|0.051|33.998|3,399.761|44.348|0|0|0|2.65e-23|3.496|3,447.604|248.41|
+|CC_PRM|30/30|100.0%|0.068|27.967|2,796.711|32.746|0|0|0|3.25e-23|2.398|2,831.855|186.18|
+|LamirauxSmooth|30/30|100.0%|0.453|69.176|6,917.580|131.950|0|0|0|7.31e-24|7.847|7,057.377|613.21|
+|LaumondRS|30/30|100.0%|0.206|32.092|3,209.184|28.830|0|0|0|6.88e-24|1.831|3,239.846|227.41|
+|RTR_TTS|30/30|100.0%|0.016|15.717|1,571.676|23.342|0|0|0|1.40e-22|26.214|1,621.233|63.84|
+|Sinusoid_RTR|30/30|100.0%|0.596|49.723|4,972.284|69.334|0|0|0|8.17e-25|17.624|5,059.241|411.28|
+|BIAGT|1/1|100.0%|0.033|34.988|3,498.766|40.877|0|0|0|6.43e-24|1.223|3,540.865|257.83|
+|BicchiTangents|1/1|100.0%|0.172|15.153|1,515.299|17.805|0|0|0|4.68e-23|2.366|1,535.471|55.17|
+|BL_Dijkstra|1/1|100.0%|10.423|121.146|12,114.614|89.739|0|0|0|1,620.667|14.580|13,839.599|1,298.61|
+|CPRM|30/30|100.0%|10.231|45.134|4,513.368|47.904|0|0|0|1.96e-24|131.514|4,692.786|374.25|
+|DPGrid|1/1|100.0%|2.678|16.378|1,637.777|19.062|0|0|1.34e-23|1.97e-26|62.148|1,718.987|73.72|
+|GraphBellman|0/1|0.0%|18.277|—|—|—|0|—|—|—|—|—|—|
+|HA_CG|1/1|100.0%|1.720|19.547|1,954.743|20.679|0|0|0|5.91e-12|51.094|2,026.515|104.80|
+|HJBA|30/30|100.0%|0.187|26.257|2,625.695|31.817|0|0|0|4.99e-24|2.956|2,660.468|168.86|
+|OSEHS|0/1|0.0%|97.031|—|—|—|0|—|—|—|—|—|—|
+|RRTStarConnect|30/30|100.0%|0.017|25.698|2,569.820|28.092|0|0|0|2.73e-23|2.120|2,600.033|162.76|
+|SmoothBiRRT|29/30|96.7%|9.732|40.863|4,086.310|50.504|0|0|0|6.88e-23|6.233|4,143.047|318.69|
+|TEB|30/30|100.0%|8.801|20.674|2,067.384|20.561|0|0|0|1.62e-23|54.184|2,142.129|116.48|
+|WGRRT|30/30|100.0%|2.207|43.386|4,338.628|49.744|0|0|0|4.26e-22|2.164|4,390.537|343.70|
+|AnytimePSRO|1/1|100.0%|2.420|10.548|1,054.835|18.234|0|0|0|0|101.731|1,174.800|18.72|
+|BOMP|1/1|100.0%|3.356|14.292|1,429.190|12.224|0|0|0|1.62e-26|18.501|1,459.915|47.54|
+|DFTPAV_Path|1/1|100.0%|2.351|19.807|1,980.652|18.578|0|0|0|1.71e-23|6.911|2,006.141|102.74|
+|DL_IAPS_PJSO|1/1|100.0%|5.237|35.824|3,582.425|12.360|0|0|5.49e-13|1.63e-23|1.069|3,595.855|263.39|
+|Eta3|1/1|100.0%|9.049|12.001|1,200.064|17.600|0|0|0|4.41e-22|10.406|1,228.070|24.11|
+|H_OBCA|1/1|100.0%|2.173|11.499|1,149.855|13.710|0|0|0|1.62e-26|1.479|1,165.044|17.74|
+|HyperplaneOCP|1/1|100.0%|2.824|9.658|965.799|18.482|0|0|0|1.62e-26|34.082|1,018.362|2.91|
+|IndirectOCP|1/1|100.0%|4.869|9.698|969.820|18.235|0|0|0|0|1.471|989.527|0|
+|KinoDeform|30/30|100.0%|1.376|24.947|2,494.697|33.560|0|0|0|0|1.520|2,529.777|155.66|
+|LIOM|1/1|100.0%|26.788|16.093|1,609.334|19.178|0|0|0|2.61e-12|90.390|1,718.903|73.71|
+|PointPotentialOCP|1/1|100.0%|7.276|9.508|950.827|19.302|0|0|0|5.09e-25|42.096|1,012.225|2.29|
+|RITP|1/1|100.0%|0.293|36.739|3,673.858|15.795|0|0|6.45e-24|1.68e-23|0.304|3,689.958|272.90|
+|SE2_NMPC|1/1|100.0%|1.842|9.508|950.812|19.302|0|0|0|0|53.425|1,023.539|3.44|
+|SLiFS|1/1|100.0%|9.534|18.687|1,868.684|14.583|0|0|0|1.62e-23|68.906|1,952.173|97.28|
+|STC|1/1|100.0%|10.156|82.706|8,270.580|120.186|0|0|0|1.62e-26|571.620|8,962.387|805.72|
+|TDR_OBCA|1/1|100.0%|3.614|14.382|1,438.154|18.307|0|0|0|1.62e-26|71.368|1,527.830|54.40|
+|TPCKC|1/1|100.0%|4.018|9.521|952.118|19.318|0|0|0|0|563.471|1,534.907|55.12|
+|TriangleArea|1/1|100.0%|2.409|10.262|1,026.187|25.215|0|0|0|0|104.984|1,156.386|16.86|
+|VPF|1/1|100.0%|4.945|34.727|3,472.651|27.883|0|0|0|0|80.113|3,580.646|261.85|
+|GuidanceRules|0/1|0.0%|0.004|—|—|—|0|—|—|—|—|—|—|
+|FeedbackParking|1/1|100.0%|4.359|46.167|4,616.679|60.590|0|0|8.38e-25|0|3,171.750|7,849.019|693.21|
+|NeuralFieldParking|1/1|100.0%|5.069|33.581|3,358.136|41.250|0|0|0|2.06e-19|0.569|3,399.956|243.59|
+|HOPE|30/30|100.0%|0.193|19.942|1,994.170|28.563|0|0|0|18.692|2.857|2,044.282|106.59|
 
-[Case data](cases/Case03.mat) · [Plot data](figures/data/HA_CG_03_01.npz) · [Cost key](#the-seven-cost-terms) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-04)
+[Case data](cases/Case03.mat) · [Plot data](figures/data/HA_CG_03_01.npz) · [Cost key](#cost-of-an-accepted-plan) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-04)
 
 ### Case 04
 
@@ -473,55 +484,55 @@ The footprints and signed speeds use **HA_CG, trial 1** throughout. The path len
 
 ![Case 04. HA_CG vehicle footprints and signed reference and tracked speeds.](figures/case-04.png)
 
-**Lowest cost 1,064.560** · IndirectOCP, trial 1. No contact was detected in either check for this run.
+**Best contact-free cost 1,042.314** · IndirectOCP, trial 1.
 
-|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open|Closed|Start|Goal|Track|Cost|Loss %|
+|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open rejects|Closed|Start|Goal|Track|Cost|Loss %|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|BiRRT_HC|30/30|100.0%|0.021|31.382|3,138.219|53.112|0|0|0|2.32e-20|9.199|3,200.530|200.64|
-|BiRRT_HCR|30/30|100.0%|0.098|42.613|4,261.269|50.736|0|0|0|3.40e-20|3.772|4,315.777|305.40|
-|CC_PRM|30/30|100.0%|0.143|36.926|3,692.626|41.744|0|0|0|7.69e-20|3.045|3,737.415|251.08|
-|LamirauxSmooth|30/30|100.0%|0.363|157.253|15,725.252|316.273|0|0|2.53e-25|5.92e-21|11.076|16,052.601|1,407.91|
-|LaumondRS|30/30|100.0%|0.098|24.443|2,444.253|26.269|0|0|0|9.48e-21|1.879|2,472.401|132.25|
-|RTR_TTS|30/30|100.0%|0.034|14.339|1,433.902|18.587|0|0|0|1.32e-19|66.454|1,518.943|42.68|
-|Sinusoid_RTR|30/30|100.0%|0.861|48.356|4,835.562|67.219|0|0|1.97e-22|1.97e-22|18.253|4,921.034|362.26|
-|BIAGT|1/1|100.0%|0.083|50.613|5,061.251|59.820|0|0|0|4.34e-21|1.776|5,122.847|381.22|
-|BicchiTangents|1/1|100.0%|0.167|21.911|2,191.075|24.567|0|0|0|3.89e-21|2.820|2,218.462|108.39|
-|BL_Dijkstra|1/1|100.0%|8.753|97.375|9,737.469|78.037|0|0|0|216,195.284|13.017|226,023.806|21,131.66|
-|CPRM|30/30|100.0%|9.909|44.673|4,467.345|49.250|0|0.052|0|3.77e-21|454.308|4,970.955|366.95|
-|DPGrid|1/1|100.0%|2.011|17.049|1,704.937|19.290|0|0|787.213|0|114.564|2,626.005|146.68|
-|GraphBellman|0/1|0.0%|40.567|—|—|—|—|—|—|—|—|—|—|
-|HA_CG|1/1|100.0%|0.247|29.688|2,968.849|27.758|0|0|0|2.71e-09|9.085|3,005.692|182.34|
-|HJBA|30/30|100.0%|0.179|27.469|2,746.917|29.545|0|0|0|3.41e-21|2.375|2,778.837|161.03|
-|OSEHS|1/1|100.0%|5.110|23.685|2,368.454|26.207|0|0|0|8.40e-21|2.514|2,397.175|125.18|
-|RRTStarConnect|30/30|100.0%|0.029|37.317|3,731.734|42.762|0|0|0|9.45e-20|4.099|3,778.595|254.94|
-|SmoothBiRRT|29/30|96.7%|21.305|54.386|5,438.563|64.180|0|0|0|7.68e-20|8.682|5,511.425|417.72|
-|TEB|30/30|100.0%|15.434|23.803|2,380.292|24.361|0|0|0|7.43e-22|8.232|2,412.885|126.66|
-|WGRRT|30/30|100.0%|2.085|58.476|5,847.650|74.549|0|0|0|6.93e-20|2.812|5,925.011|456.57|
-|AnytimePSRO|1/1|100.0%|4.277|13.239|1,323.948|23.674|0|0|0|0|155.451|1,503.074|41.19|
-|BOMP|1/1|100.0%|11.899|15.112|1,511.224|12.262|0|0|0|0|16.218|1,539.704|44.63|
-|DFTPAV_Path|1/1|100.0%|6.945|16.989|1,698.885|19.311|0|0|1.01e-24|4.01e-21|1.059|1,719.255|61.50|
-|DL_IAPS_PJSO|1/1|100.0%|22.568|36.203|3,620.341|14.021|0|0|2.05e-21|4.60e-21|1.361|3,635.723|241.52|
-|Eta3|1/1|100.0%|43.306|15.094|1,509.365|18.651|0|0|2.53e-25|3.64e-18|1.524|1,529.540|43.68|
-|H_OBCA|1/1|100.0%|4.392|12.129|1,212.902|14.222|0|0|0|0|1.580|1,228.703|15.42|
-|HyperplaneOCP|1/1|100.0%|4.792|10.267|1,026.665|19.813|0|0|0|0|33.650|1,080.128|1.46|
-|IndirectOCP|1/1|100.0%|5.701|10.196|1,019.598|20.165|0|0|0|0|24.798|1,064.560|0|
-|KinoDeform|30/30|100.0%|2.199|27.468|2,746.840|32.211|0|0|0|0|1.978|2,781.029|161.24|
-|LIOM|1/1|100.0%|14.783|23.642|2,364.230|23.447|0|0|0|1.45e-10|90.083|2,477.760|132.75|
-|PointPotentialOCP|0/1|0.0%|94.231|—|—|—|—|—|—|—|—|—|—|
-|RITP|1/1|100.0%|0.298|43.766|4,376.644|18.667|0|0|4.16e-21|9.00e-21|0.255|4,395.566|312.90|
-|SE2_NMPC|1/1|100.0%|53.849|10.094|1,009.426|21.149|0|0|0|0|83.271|1,113.846|4.63|
-|SLiFS|1/1|100.0%|8.363|30.326|3,032.604|19.688|0|0|0|7.43e-22|89.496|3,141.788|195.13|
-|STC|1/1|100.0%|5.927|15.413|1,541.343|55.503|0|0|0|0|151.400|1,748.246|64.22|
-|TDR_OBCA|1/1|100.0%|7.980|14.619|1,461.899|21.344|0|0.010|0|1.62e-23|166.089|1,649.341|54.93|
-|TPCKC|1/1|100.0%|73.482|10.120|1,012.031|20.882|0|0|0|0|298.292|1,331.205|25.05|
-|TriangleArea|1/1|100.0%|1.885|13.165|1,316.524|24.957|0|0|0|0|137.143|1,478.624|38.90|
-|VPF|1/1|100.0%|2.068|10.728|1,072.816|16.937|0|0|0|0|63.177|1,152.930|8.30|
-|GuidanceRules|1/1|100.0%|0.011|16.597|1,659.732|20.408|0|0|0|4.93e-22|8.682|1,688.822|58.64|
-|FeedbackParking|1/1|100.0%|6.000|84.830|8,483.048|133.100|0|0|1.01e-24|0|787.790|9,403.939|783.36|
-|NeuralFieldParking|1/1|100.0%|6.193|38.718|3,871.779|44.990|0|0|0|1.92e-15|1.617|3,918.386|268.08|
-|HOPE|29/30|96.7%|1.196|43.447|4,344.694|60.632|0|0|0|3.43e-05|4.060|4,409.386|314.20|
+|BiRRT_HC|30/30|100.0%|0.021|31.382|3,138.219|53.112|0|0|0|2.32e-23|9.199|3,200.530|207.06|
+|BiRRT_HCR|30/30|100.0%|0.098|42.613|4,261.269|50.736|0|0|0|3.40e-23|3.772|4,315.777|314.06|
+|CC_PRM|30/30|100.0%|0.143|36.926|3,692.626|41.744|0|0|0|7.69e-23|3.045|3,737.415|258.57|
+|LamirauxSmooth|30/30|100.0%|0.744|157.253|15,725.252|316.273|0|0|2.53e-28|5.92e-24|11.076|16,052.601|1,440.09|
+|LaumondRS|30/30|100.0%|0.118|24.443|2,444.253|26.269|0|0|0|9.48e-24|1.879|2,472.401|137.20|
+|RTR_TTS|30/30|100.0%|0.034|14.339|1,433.902|18.587|0|0|0|1.32e-22|66.454|1,518.943|45.73|
+|Sinusoid_RTR|30/30|100.0%|0.861|48.356|4,835.562|67.219|0|0|1.97e-25|1.97e-25|18.253|4,921.034|372.13|
+|BIAGT|1/1|100.0%|0.083|50.613|5,061.251|59.820|0|0|0|4.34e-24|1.776|5,122.847|391.49|
+|BicchiTangents|1/1|100.0%|0.167|21.911|2,191.075|24.567|0|0|0|3.89e-24|2.820|2,218.462|112.84|
+|BL_Dijkstra|1/1|100.0%|8.753|97.375|9,737.469|78.037|0|0|0|216.195|13.017|10,044.718|863.69|
+|CPRM|30/30|100.0%|9.909|44.673|4,467.345|49.250|0|5.207|0|3.77e-24|454.308|4,976.110|377.41|
+|DPGrid|1/1|100.0%|4.696|17.043|1,704.340|19.313|0|0|7.89e-25|0|112.343|1,835.996|76.15|
+|GraphBellman|0/1|0.0%|40.567|—|—|—|0|—|—|—|—|—|—|
+|HA_CG|1/1|100.0%|1.982|19.703|1,970.271|21.548|0|0|0|4.08e-12|60.392|2,052.211|96.89|
+|HJBA|30/30|100.0%|0.179|27.469|2,746.917|29.545|0|0|0|3.41e-24|2.375|2,778.837|166.60|
+|OSEHS|1/1|100.0%|5.110|23.685|2,368.454|26.207|0|0|0|8.40e-24|2.514|2,397.175|129.99|
+|RRTStarConnect|30/30|100.0%|0.029|37.317|3,731.734|42.762|0|0|0|9.45e-23|4.099|3,778.595|262.52|
+|SmoothBiRRT|29/30|96.7%|21.305|54.386|5,438.563|64.180|0|0|0|7.68e-23|8.682|5,511.425|428.77|
+|TEB|30/30|100.0%|10.647|21.030|2,102.982|21.543|0|0|0|4.21e-24|63.873|2,188.397|109.96|
+|WGRRT|30/30|100.0%|2.085|58.476|5,847.650|74.549|0|0|0|6.93e-23|2.812|5,925.011|468.45|
+|AnytimePSRO|1/1|100.0%|2.239|11.544|1,154.405|23.702|0|0|0|0|130.842|1,308.950|25.58|
+|BOMP|1/1|100.0%|6.049|15.112|1,511.224|12.262|0|0|0|0|16.218|1,539.704|47.72|
+|DFTPAV_Path|1/1|100.0%|7.294|17.371|1,737.082|19.428|0|0|2.53e-28|4.40e-24|1.789|1,758.299|68.69|
+|DL_IAPS_PJSO|1/1|100.0%|6.703|36.203|3,620.341|14.021|0|0|2.05e-24|4.60e-24|1.361|3,635.723|248.81|
+|Eta3|1/1|100.0%|12.955|15.094|1,509.365|18.651|0|0|2.53e-28|3.64e-21|1.524|1,529.540|46.74|
+|H_OBCA|1/1|100.0%|2.941|12.129|1,212.902|14.222|0|0|0|1.62e-26|1.580|1,228.703|17.88|
+|HyperplaneOCP|1/1|100.0%|4.363|10.267|1,026.661|19.814|0|0|0|1.62e-26|33.757|1,080.232|3.64|
+|IndirectOCP|1/1|100.0%|5.283|10.204|1,020.361|20.186|0|0|0|0|1.767|1,042.314|0|
+|KinoDeform|30/30|100.0%|2.199|27.468|2,746.840|32.211|0|0|0|0|1.978|2,781.029|166.81|
+|LIOM|1/1|100.0%|11.342|20.711|2,071.059|20.513|0|0|0|1.05e-14|87.143|2,178.715|109.03|
+|PointPotentialOCP|1/1|100.0%|83.093|23.370|2,337.013|47.906|0|0|0|6.16e-26|548.950|2,933.869|181.48|
+|RITP|1/1|100.0%|1.877|43.766|4,376.644|18.667|0|0|4.16e-24|9.00e-24|0.255|4,395.566|321.71|
+|SE2_NMPC|1/1|100.0%|17.658|10.094|1,009.426|21.149|0|0|0|0|83.271|1,113.846|6.86|
+|SLiFS|1/1|100.0%|7.649|26.660|2,665.979|9.775|0|0|0|4.21e-24|75.994|2,751.748|164.00|
+|STC|1/1|100.0%|2.258|13.043|1,304.283|31.985|0|0|0|1.62e-26|222.597|1,558.865|49.56|
+|TDR_OBCA|1/1|100.0%|2.661|14.619|1,461.899|21.344|0|0.954|0|1.62e-26|166.089|1,650.286|58.33|
+|TPCKC|1/1|100.0%|69.684|10.120|1,012.031|20.882|0|0|0|0|298.292|1,331.205|27.72|
+|TriangleArea|1/1|100.0%|3.798|12.012|1,201.163|24.299|0|0|0|0|134.498|1,359.960|30.48|
+|VPF|1/1|100.0%|1.131|10.714|1,071.429|17.039|0|0|0|0|62.055|1,150.523|10.38|
+|GuidanceRules|1/1|100.0%|0.011|16.597|1,659.732|20.408|0|0|0|4.93e-25|8.682|1,688.822|62.03|
+|FeedbackParking|1/1|100.0%|6.000|84.830|8,483.048|133.100|0|0|1.01e-27|0|787.790|9,403.939|802.22|
+|NeuralFieldParking|1/1|100.0%|6.193|38.718|3,871.779|44.990|0|0|0|1.92e-18|1.617|3,918.386|275.93|
+|HOPE|29/30|96.7%|1.196|43.447|4,344.694|60.632|0|0|0|3.43e-08|4.060|4,409.386|323.04|
 
-[Case data](cases/Case04.mat) · [Plot data](figures/data/HA_CG_04_01.npz) · [Cost key](#the-seven-cost-terms) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-05)
+[Case data](cases/Case04.mat) · [Plot data](figures/data/HA_CG_04_01.npz) · [Cost key](#cost-of-an-accepted-plan) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-05)
 
 ### Case 05
 
@@ -529,55 +540,55 @@ The footprints and signed speeds use **HA_CG, trial 1** throughout. The path len
 
 ![Case 05. HA_CG vehicle footprints and signed reference and tracked speeds.](figures/case-05.png)
 
-**Lowest cost 989.576** · HyperplaneOCP, trial 1. No contact was detected in either check for this run.
+**Best contact-free cost 973.970** · IndirectOCP, trial 1.
 
-|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open|Closed|Start|Goal|Track|Cost|Loss %|
+|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open rejects|Closed|Start|Goal|Track|Cost|Loss %|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|BiRRT_HC|30/30|100.0%|0.020|27.194|2,719.411|42.751|0|0|0|3.74e-20|8.664|2,770.826|180.00|
-|BiRRT_HCR|30/30|100.0%|0.076|38.025|3,802.460|47.947|0|0|0|3.56e-20|4.042|3,854.449|289.50|
-|CC_PRM|30/30|100.0%|0.326|39.349|3,934.862|49.810|0|0|0|8.82e-20|2.784|3,987.456|302.95|
-|LamirauxSmooth|30/30|100.0%|0.745|115.079|11,507.926|223.671|0|0|0|3.02e-21|13.744|11,745.341|1,086.91|
-|LaumondRS|30/30|100.0%|0.532|32.335|3,233.543|30.167|0|0|0|6.52e-21|0.972|3,264.682|229.91|
-|RTR_TTS|27/30|90.0%|2.102|234.864|23,486.425|206.318|0|0|0|1.59e-17|1,506.591|25,199.335|2,446.48|
-|Sinusoid_RTR|8/30|26.7%|5.120|123.987|12,398.736|333.628|0|0|2.53e-25|6.39e-22|170.107|12,902.471|1,203.84|
-|BIAGT|1/1|100.0%|0.026|47.978|4,797.825|49.287|0|0|0|1.54e-21|1.247|4,848.359|389.94|
-|BicchiTangents|1/1|100.0%|0.171|22.032|2,203.230|33.718|0|0|0|1.58e-20|0.524|2,237.472|126.10|
-|BL_Dijkstra|1/1|100.0%|17.717|32.507|3,250.739|30.619|0|0|0|2,452,526.857|1.813|2,455,810.028|248,067.81|
-|CPRM|27/30|90.0%|16.392|39.578|3,957.773|37.551|0|0|0|1.05e-21|211.584|4,206.909|325.12|
-|DPGrid|1/1|100.0%|34.303|25.195|2,519.469|24.343|0|0|38,807.867|0|77.626|41,429.305|4,086.57|
-|GraphBellman|0/1|0.0%|33.461|—|—|—|—|—|—|—|—|—|—|
-|HA_CG|1/1|100.0%|1.426|62.136|6,213.589|43.076|0|0|0|2.02e-09|3.896|6,260.561|532.65|
-|HJBA|30/30|100.0%|0.189|29.461|2,946.088|35.083|0|0|0|3.77e-21|2.134|2,983.304|201.47|
-|OSEHS|1/1|100.0%|0.099|19.751|1,975.144|22.531|0|0|0|6.73e-21|1.384|1,999.060|102.01|
-|RRTStarConnect|30/30|100.0%|0.035|28.742|2,874.229|34.939|0|0|0|1.58e-19|2.784|2,911.951|194.26|
-|SmoothBiRRT|17/30|56.7%|56.871|39.186|3,918.588|45.081|0|0|0|5.26e-19|5.202|3,968.871|301.07|
-|TEB|30/30|100.0%|15.615|43.032|4,303.182|31.775|0|0|0|9.04e-22|23.075|4,358.032|340.39|
-|WGRRT|30/30|100.0%|2.660|50.909|5,090.850|64.297|0|0|0|1.89e-19|1.812|5,156.959|421.13|
-|AnytimePSRO|1/1|100.0%|5.590|17.937|1,793.732|16.704|0|0|0|0|154.233|1,964.669|98.54|
-|BOMP|1/1|100.0%|5.585|14.290|1,429.047|11.598|0|0|0|1.01e-24|22.699|1,463.344|47.88|
-|DFTPAV_Path|1/1|100.0%|11.461|23.930|2,392.950|20.570|0|0|0|1.57e-21|1.661|2,415.182|144.06|
-|DL_IAPS_PJSO|1/1|100.0%|14.532|31.247|3,124.691|12.909|0|0|5.90e-19|1.35e-21|1.170|3,138.769|217.18|
-|Eta3|1/1|100.0%|21.195|11.250|1,125.044|17.086|0|0|0|2.86e-17|4.238|1,146.368|15.84|
-|H_OBCA|1/1|100.0%|9.936|11.086|1,108.553|13.999|0|0|0|4.05e-24|1.346|1,123.898|13.57|
-|HyperplaneOCP|1/1|100.0%|12.599|9.325|932.512|18.510|0|0|0|1.01e-24|38.555|989.576|0|
-|IndirectOCP|1/1|100.0%|28.875|9.836|983.626|24.644|0|0|0|0|11,145.445|12,153.715|1,128.17|
-|KinoDeform|29/30|96.7%|4.049|27.590|2,759.035|42.380|0|0|0|0|1.723|2,803.138|183.27|
-|LIOM|1/1|100.0%|11.498|48.197|4,819.685|146.472|0|0|0|1.40e-10|265.851|5,232.007|428.71|
-|PointPotentialOCP|0/1|0.0%|94.195|—|—|—|—|—|—|—|—|—|—|
-|RITP|1/1|100.0%|1.037|24.700|2,470.039|11.728|0|0|3.96e-21|6.73e-21|0.724|2,482.491|150.86|
-|SE2_NMPC|1/1|100.0%|45.818|9.193|919.350|19.136|0|0|0|0|145.092|1,083.578|9.50|
-|SLiFS|1/1|100.0%|12.234|47.929|4,792.896|46.910|0|0|0|9.04e-22|226.093|5,065.899|411.93|
-|STC|1/1|100.0%|5.756|35.133|3,513.254|50.030|0|0|0|4.05e-24|251.792|3,815.076|285.53|
-|TDR_OBCA|1/1|100.0%|5.133|15.688|1,568.766|19.490|0|0|0|4.05e-24|131.734|1,719.991|73.81|
-|TPCKC|1/1|100.0%|12.942|9.246|924.575|18.841|0|0|0|0|472.617|1,416.032|43.09|
-|TriangleArea|1/1|100.0%|3.166|18.821|1,882.135|29.387|0|0|0|0|168.329|2,079.851|110.18|
-|VPF|1/1|100.0%|5.245|14.209|1,420.888|24.465|0|0|0|0|70.167|1,515.520|53.15|
-|GuidanceRules|1/1|100.0%|0.037|16.313|1,631.308|20.146|3.691|2.152|0|5.59e-22|14.855|1,672.152|68.98|
-|FeedbackParking|0/1|0.0%|3.730|—|—|—|—|—|—|—|—|—|—|
-|NeuralFieldParking|1/1|100.0%|6.581|38.214|3,821.422|34.035|0|0|0|8.72e-09|0.828|3,856.285|289.69|
-|HOPE|30/30|100.0%|0.176|25.013|2,501.258|31.707|0|0|0|3,692.385|1.104|6,226.455|529.20|
+|BiRRT_HC|30/30|100.0%|0.020|27.194|2,719.411|42.751|0|0|0|3.74e-23|8.664|2,770.826|184.49|
+|BiRRT_HCR|30/30|100.0%|0.076|38.025|3,802.460|47.947|0|0|0|3.56e-23|4.042|3,854.449|295.75|
+|CC_PRM|30/30|100.0%|0.326|39.349|3,934.862|49.810|0|0|0|8.82e-23|2.784|3,987.456|309.40|
+|LamirauxSmooth|30/30|100.0%|1.038|115.079|11,507.926|223.671|0|0|0|3.02e-24|13.744|11,745.341|1,105.92|
+|LaumondRS|30/30|100.0%|0.551|32.335|3,233.543|30.167|0|0|0|6.52e-24|0.972|3,264.682|235.19|
+|RTR_TTS|27/30|90.0%|2.102|234.864|23,486.425|206.318|0|0|0|1.59e-20|1,506.591|25,199.335|2,487.28|
+|Sinusoid_RTR|8/30|26.7%|5.120|123.987|12,398.736|333.628|0|0|2.53e-28|6.39e-25|170.107|12,902.471|1,224.73|
+|BIAGT|1/1|100.0%|0.026|47.978|4,797.825|49.287|0|0|0|1.54e-24|1.247|4,848.359|397.79|
+|BicchiTangents|1/1|100.0%|0.171|22.032|2,203.230|33.718|0|0|0|1.58e-23|0.524|2,237.472|129.73|
+|BL_Dijkstra|1/1|100.0%|17.717|32.507|3,250.739|30.619|0|0|0|2,452.527|1.813|5,735.698|488.90|
+|CPRM|27/30|90.0%|16.392|39.578|3,957.773|37.551|0|0|0|1.05e-24|211.584|4,206.909|331.93|
+|DPGrid|1/1|100.0%|86.435|25.324|2,532.382|24.303|0|0|3.96e-24|1.97e-26|61.076|2,617.761|168.77|
+|GraphBellman|0/1|0.0%|33.461|—|—|—|0|—|—|—|—|—|—|
+|HA_CG|1/1|100.0%|2.269|22.512|2,251.204|21.876|0|0|0|3.51e-13|68.944|2,342.023|140.46|
+|HJBA|30/30|100.0%|0.189|29.461|2,946.088|35.083|0|0|0|3.77e-24|2.134|2,983.304|206.30|
+|OSEHS|1/1|100.0%|0.099|19.751|1,975.144|22.531|0|0|0|6.73e-24|1.384|1,999.060|105.25|
+|RRTStarConnect|30/30|100.0%|0.035|28.742|2,874.229|34.939|0|0|0|1.58e-22|2.784|2,911.951|198.98|
+|SmoothBiRRT|17/30|56.7%|56.871|39.186|3,918.588|45.081|0|0|0|5.26e-22|5.202|3,968.871|307.49|
+|TEB|30/30|100.0%|11.002|23.465|2,346.530|20.886|0|0|0|9.04e-25|63.917|2,431.334|149.63|
+|WGRRT|30/30|100.0%|2.660|50.909|5,090.850|64.297|0|0|0|1.89e-22|1.812|5,156.959|429.48|
+|AnytimePSRO|1/1|100.0%|2.912|16.508|1,650.797|10.444|0|0|0|0|77.265|1,738.506|78.50|
+|BOMP|1/1|100.0%|13.973|14.290|1,429.047|11.598|0|0|0|1.01e-27|22.699|1,463.344|50.25|
+|DFTPAV_Path|0/1|0.0%|8.545|—|—|—|0|—|—|—|—|—|—|
+|DL_IAPS_PJSO|1/1|100.0%|3.843|31.247|3,124.691|12.909|0|0|5.90e-22|1.35e-24|1.170|3,138.769|222.27|
+|Eta3|1/1|100.0%|5.917|11.250|1,125.044|17.086|0|0|0|2.86e-20|4.238|1,146.368|17.70|
+|H_OBCA|1/1|100.0%|4.769|11.086|1,108.553|13.999|0|0|0|4.05e-27|1.346|1,123.898|15.39|
+|HyperplaneOCP|1/1|100.0%|3.273|9.325|932.512|18.510|0|0|0|4.05e-27|38.555|989.576|1.60|
+|IndirectOCP|1/1|100.0%|7.523|9.545|954.476|17.963|0|0|0|0|1.530|973.970|0|
+|KinoDeform|29/30|96.7%|4.049|27.590|2,759.035|42.380|0|0|0|0|1.723|2,803.138|187.81|
+|LIOM|1/1|100.0%|15.475|27.591|2,759.143|30.685|0|0|0|2.33e-13|142.559|2,932.387|201.08|
+|PointPotentialOCP|0/1|0.0%|99.590|—|—|—|0|—|—|—|—|—|—|
+|RITP|1/1|100.0%|0.668|24.700|2,470.039|11.728|0|0|3.96e-24|6.73e-24|0.724|2,482.491|154.88|
+|SE2_NMPC|1/1|100.0%|16.485|9.193|919.350|19.136|0|0|0|0|145.092|1,083.578|11.25|
+|SLiFS|1/1|100.0%|8.916|28.398|2,839.848|21.726|0|0|0|9.04e-25|125.205|2,986.780|206.66|
+|STC|1/1|100.0%|3.014|24.524|2,452.356|31.035|0|0|0|4.05e-27|167.877|2,651.268|172.21|
+|TDR_OBCA|1/1|100.0%|2.124|15.688|1,568.766|19.490|0|0|0|4.05e-27|131.734|1,719.991|76.60|
+|TPCKC|1/1|100.0%|4.639|9.202|920.201|19.084|0|0|0|0|1,009.891|1,949.176|100.13|
+|TriangleArea|1/1|100.0%|3.459|10.531|1,053.139|20.758|0|0|0|0|108.862|1,182.759|21.44|
+|VPF|1/1|100.0%|2.693|10.330|1,033.019|17.220|0|0|0|0|11.761|1,062.000|9.04|
+|GuidanceRules|0/1|0.0%|0.037|—|—|—|1|—|—|—|—|—|—|
+|FeedbackParking|0/1|0.0%|3.730|—|—|—|0|—|—|—|—|—|—|
+|NeuralFieldParking|1/1|100.0%|6.581|38.214|3,821.422|34.035|0|0|0|8.72e-12|0.828|3,856.285|295.93|
+|HOPE|30/30|100.0%|0.176|25.013|2,501.258|31.707|0|0|0|3.692|1.104|2,537.762|160.56|
 
-[Case data](cases/Case05.mat) · [Plot data](figures/data/HA_CG_05_01.npz) · [Cost key](#the-seven-cost-terms) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-06)
+[Case data](cases/Case05.mat) · [Plot data](figures/data/HA_CG_05_01.npz) · [Cost key](#cost-of-an-accepted-plan) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-06)
 
 ### Case 06
 
@@ -585,55 +596,55 @@ The footprints and signed speeds use **HA_CG, trial 1** throughout. The path len
 
 ![Case 06. HA_CG vehicle footprints and signed reference and tracked speeds.](figures/case-06.png)
 
-**Lowest cost 1,077.438** · HyperplaneOCP, trial 1. No contact was detected in either check for this run.
+**Best contact-free cost 1,077.412** · HyperplaneOCP, trial 1.
 
-|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open|Closed|Start|Goal|Track|Cost|Loss %|
+|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open rejects|Closed|Start|Goal|Track|Cost|Loss %|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|BiRRT_HC|30/30|100.0%|0.028|35.835|3,583.515|61.378|0.006|3.65e-04|0|2.43e-20|12.278|3,657.177|239.43|
-|BiRRT_HCR|30/30|100.0%|0.079|42.098|4,209.832|57.043|0|0|0|3.12e-20|4.972|4,271.847|296.48|
-|CC_PRM|30/30|100.0%|0.137|36.497|3,649.734|45.867|0|0|0|5.55e-20|3.603|3,699.203|243.33|
-|LamirauxSmooth|30/30|100.0%|6.862|144.661|14,466.096|281.121|0|0|0|1.36e-21|10.870|14,758.088|1,269.74|
-|LaumondRS|30/30|100.0%|6.619|44.793|4,479.350|40.514|0|0|0|8.56e-21|2.025|4,521.889|319.69|
-|RTR_TTS|30/30|100.0%|0.026|17.546|1,754.562|28.884|0|0|0|8.29e-20|32.498|1,815.943|68.54|
-|Sinusoid_RTR|13/30|43.3%|3.979|89.840|8,983.993|137.983|0|0|1.60e-23|6.15e-21|33.919|9,155.895|749.78|
-|BIAGT|1/1|100.0%|0.447|58.156|5,815.642|54.908|0|0|0|3.11e-22|1.787|5,872.337|445.03|
-|BicchiTangents|1/1|100.0%|0.194|22.954|2,295.434|25.203|0|0|0|6.27e-21|3.822|2,324.459|115.74|
-|BL_Dijkstra|1/1|100.0%|18.614|48.422|4,842.178|38.297|0|0|0|2,682,265.949|2.021|2,687,148.445|249,301.66|
-|CPRM|30/30|100.0%|10.789|50.870|5,086.995|51.412|0|0|0|2.10e-21|207.949|5,346.357|396.21|
-|DPGrid|1/1|100.0%|4.309|30.774|3,077.437|33.105|0|0|67,879.949|0|146.869|71,137.360|6,502.45|
-|GraphBellman|1/1|100.0%|22.179|41.922|4,192.227|37.751|0|0|0|2,178,281.456|1.564|2,182,512.998|202,465.05|
-|HA_CG|1/1|100.0%|7.312|87.195|8,719.537|63.064|0|0|0|1.73e-09|5.472|8,788.073|715.65|
-|HJBA|30/30|100.0%|0.270|31.247|3,124.712|38.738|0|0|0|6.41e-21|3.371|3,166.820|193.92|
-|OSEHS|0/1|0.0%|97.021|—|—|—|—|—|—|—|—|—|—|
-|RRTStarConnect|30/30|100.0%|0.043|37.734|3,773.435|46.599|0|0|0|2.29e-20|3.274|3,823.307|254.85|
-|SmoothBiRRT|24/30|80.0%|42.883|39.182|3,918.211|45.894|0|0|0|4.36e-19|5.287|3,969.392|268.41|
-|TEB|30/30|100.0%|48.935|54.595|5,459.519|42.996|0|0|0|1.11e-20|26.157|5,528.672|413.13|
-|WGRRT|30/30|100.0%|2.584|57.019|5,701.852|61.604|0|0|0|2.13e-19|2.872|5,766.328|435.19|
-|AnytimePSRO|1/1|100.0%|21.860|16.892|1,689.150|16.363|0|0|0|0|158.971|1,864.485|73.05|
-|BOMP|1/1|100.0%|16.675|16.311|1,631.120|11.970|0|0.001|0|0|21.818|1,664.909|54.52|
-|DFTPAV_Path|1/1|100.0%|16.442|25.959|2,595.873|28.725|0|0|0|4.60e-20|4.593|2,629.191|144.02|
-|DL_IAPS_PJSO|1/1|100.0%|9.727|46.004|4,600.411|17.628|0|0|2.88e-18|4.79e-20|2.075|4,620.114|328.81|
-|Eta3|1/1|100.0%|44.468|13.467|1,346.739|23.777|0|0|6.32e-24|4.35e-18|4.017|1,374.533|27.57|
-|H_OBCA|1/1|100.0%|38.292|12.213|1,221.312|14.134|0|0|0|1.62e-23|1.666|1,237.112|14.82|
-|HyperplaneOCP|1/1|100.0%|46.066|10.430|1,043.025|18.755|0|0|0|1.62e-23|15.658|1,077.438|0|
-|IndirectOCP|0/1|0.0%|30.599|—|—|—|—|—|—|—|—|—|—|
-|KinoDeform|30/30|100.0%|3.854|35.723|3,572.293|47.745|0|0|0|0|2.332|3,622.370|236.20|
-|LIOM|1/1|100.0%|20.196|53.137|5,313.682|100.607|0|0|0|5.97e-11|328.940|5,743.229|433.04|
-|PointPotentialOCP|1/1|100.0%|47.561|10.291|1,029.088|20.448|0|0|0|9.86e-23|41.611|1,091.146|1.27|
-|RITP|1/1|100.0%|6.782|32.809|3,280.930|18.466|0|0|1.01e-21|5.42e-20|0.822|3,300.218|206.30|
-|SE2_NMPC|0/1|0.0%|98.740|—|—|—|—|—|—|—|—|—|—|
-|SLiFS|1/1|100.0%|15.647|59.281|5,928.057|23.073|0|0|0|1.11e-20|380.399|6,331.530|487.65|
-|STC|1/1|100.0%|13.766|37.034|3,703.392|40.487|0|0|0|1.62e-23|408.666|4,152.545|285.41|
-|TDR_OBCA|1/1|100.0%|49.343|20.853|2,085.338|19.315|0|0|0|1.62e-23|127.180|2,231.834|107.14|
-|TPCKC|1/1|100.0%|53.741|11.911|1,191.139|15.630|0|0|0|0|43.629|1,250.398|16.05|
-|TriangleArea|1/1|100.0%|14.519|18.199|1,819.887|25.435|0|0|0|0|164.609|2,009.931|86.55|
-|VPF|1/1|100.0%|17.685|23.126|2,312.583|33.700|0|0|0|0|44.316|2,390.599|121.88|
-|GuidanceRules|0/1|0.0%|0.002|—|—|—|—|—|—|—|—|—|—|
-|FeedbackParking|0/1|0.0%|7.971|—|—|—|—|—|—|—|—|—|—|
-|NeuralFieldParking|1/1|100.0%|5.185|37.827|3,782.745|44.112|0|0|0|1.08e-14|1.667|3,828.524|255.34|
-|HOPE|30/30|100.0%|0.246|30.314|3,031.387|42.111|0|0|0|6,346.834|1.649|9,421.981|774.48|
+|BiRRT_HC|29/30|96.7%|0.028|35.755|3,575.484|61.171|1|0|0|2.43e-23|12.250|3,648.905|238.67|
+|BiRRT_HCR|30/30|100.0%|0.079|42.098|4,209.832|57.043|0|0|0|3.12e-23|4.972|4,271.847|296.49|
+|CC_PRM|30/30|100.0%|0.137|36.497|3,649.734|45.867|0|0|0|5.55e-23|3.603|3,699.203|243.34|
+|LamirauxSmooth|30/30|100.0%|7.281|144.661|14,466.096|281.121|0|0|0|1.36e-24|10.870|14,758.088|1,269.77|
+|LaumondRS|30/30|100.0%|6.664|44.793|4,479.350|40.514|0|0|0|8.56e-24|2.025|4,521.889|319.70|
+|RTR_TTS|30/30|100.0%|0.026|17.546|1,754.562|28.884|0|0|0|8.29e-23|32.498|1,815.943|68.55|
+|Sinusoid_RTR|13/30|43.3%|3.979|89.840|8,983.993|137.983|0|0|1.60e-26|6.15e-24|33.919|9,155.895|749.80|
+|BIAGT|1/1|100.0%|0.447|58.156|5,815.642|54.908|0|0|0|3.11e-25|1.787|5,872.337|445.04|
+|BicchiTangents|1/1|100.0%|0.194|22.954|2,295.434|25.203|0|0|0|6.27e-24|3.822|2,324.459|115.74|
+|BL_Dijkstra|1/1|100.0%|18.614|48.422|4,842.178|38.297|0|0|0|2,682.266|2.021|7,564.762|602.12|
+|CPRM|30/30|100.0%|10.789|50.870|5,086.995|51.412|0|0|0|2.10e-24|207.949|5,346.357|396.22|
+|DPGrid|1/1|100.0%|10.812|22.179|2,217.870|25.388|0|0|1.58e-24|1.97e-24|102.095|2,345.353|117.68|
+|GraphBellman|1/1|100.0%|22.179|41.922|4,192.227|37.751|0|0|0|2,178.281|1.564|6,409.823|494.93|
+|HA_CG|1/1|100.0%|7.200|29.430|2,942.970|29.818|0|0|0|8.55e-13|108.391|3,081.179|185.98|
+|HJBA|30/30|100.0%|0.270|31.247|3,124.712|38.738|0|0|0|6.41e-24|3.371|3,166.820|193.93|
+|OSEHS|0/1|0.0%|97.021|—|—|—|0|—|—|—|—|—|—|
+|RRTStarConnect|30/30|100.0%|0.043|37.734|3,773.435|46.599|0|0|0|2.29e-23|3.274|3,823.307|254.86|
+|SmoothBiRRT|24/30|80.0%|42.883|39.182|3,918.211|45.894|0|0|0|4.36e-22|5.287|3,969.392|268.42|
+|TEB|30/30|100.0%|19.113|30.163|3,016.295|28.236|0|0|0|4.79e-23|107.168|3,151.700|192.52|
+|WGRRT|30/30|100.0%|2.584|57.019|5,701.852|61.604|0|0|0|2.13e-22|2.872|5,766.328|435.20|
+|AnytimePSRO|1/1|100.0%|9.561|14.297|1,429.740|15.186|0|0|0|0|96.896|1,541.822|43.10|
+|BOMP|0/1|0.0%|40.407|—|—|—|0|—|—|—|—|—|—|
+|DFTPAV_Path|0/1|0.0%|15.247|—|—|—|0|—|—|—|—|—|—|
+|DL_IAPS_PJSO|1/1|100.0%|7.377|46.004|4,600.411|17.628|0|0|2.88e-21|4.79e-23|2.075|4,620.114|328.82|
+|Eta3|1/1|100.0%|27.192|13.467|1,346.739|23.777|0|0|6.32e-27|4.35e-21|4.017|1,374.533|27.58|
+|H_OBCA|1/1|100.0%|21.831|12.213|1,221.312|14.134|0|0|0|1.62e-26|1.666|1,237.112|14.82|
+|HyperplaneOCP|1/1|100.0%|26.797|10.430|1,043.025|18.755|0|0|0|1.62e-26|15.632|1,077.412|0|
+|IndirectOCP|0/1|0.0%|22.559|—|—|—|0|—|—|—|—|—|—|
+|KinoDeform|30/30|100.0%|3.854|35.723|3,572.293|47.745|0|0|0|0|2.332|3,622.370|236.21|
+|LIOM|1/1|100.0%|15.124|30.028|3,002.760|27.704|0|0|0|5.89e-14|134.464|3,164.929|193.75|
+|PointPotentialOCP|1/1|100.0%|19.178|10.291|1,029.088|20.448|0|0|0|9.86e-26|41.608|1,091.143|1.27|
+|RITP|1/1|100.0%|6.827|32.809|3,280.930|18.466|0|0|1.01e-24|5.42e-23|0.822|3,300.218|206.31|
+|SE2_NMPC|1/1|100.0%|21.963|10.289|1,028.948|20.527|0|0|0|0|46.273|1,095.748|1.70|
+|SLiFS|1/1|100.0%|22.174|35.358|3,535.824|21.873|0|0|0|4.79e-23|237.994|3,795.692|252.30|
+|STC|1/1|100.0%|9.084|20.084|2,008.369|33.066|0|0|0|1.62e-26|187.558|2,228.994|106.88|
+|TDR_OBCA|1/1|100.0%|20.876|20.853|2,085.338|19.315|0|0|0|1.62e-26|127.180|2,231.834|107.15|
+|TPCKC|1/1|100.0%|75.597|10.316|1,031.647|19.052|0|0|0|0|185.310|1,236.008|14.72|
+|TriangleArea|1/1|100.0%|15.720|12.874|1,287.435|29.098|0|0|0|0|132.999|1,449.531|34.54|
+|VPF|1/1|100.0%|23.395|40.364|4,036.424|14.886|0|0|0|0|61.070|4,112.380|281.69|
+|GuidanceRules|0/1|0.0%|0.002|—|—|—|0|—|—|—|—|—|—|
+|FeedbackParking|0/1|0.0%|7.971|—|—|—|0|—|—|—|—|—|—|
+|NeuralFieldParking|1/1|100.0%|5.185|37.827|3,782.745|44.112|0|0|0|1.08e-17|1.667|3,828.524|255.34|
+|HOPE|30/30|100.0%|0.246|30.314|3,031.387|42.111|0|0|0|6.347|1.649|3,081.494|186.01|
 
-[Case data](cases/Case06.mat) · [Plot data](figures/data/HA_CG_06_01.npz) · [Cost key](#the-seven-cost-terms) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-07)
+[Case data](cases/Case06.mat) · [Plot data](figures/data/HA_CG_06_01.npz) · [Cost key](#cost-of-an-accepted-plan) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-07)
 
 ### Case 07
 
@@ -641,55 +652,55 @@ The footprints and signed speeds use **HA_CG, trial 1** throughout. The path len
 
 ![Case 07. HA_CG vehicle footprints and signed reference and tracked speeds.](figures/case-07.png)
 
-**Lowest cost 925.905** · HyperplaneOCP, trial 1. No contact was detected in either check for this run.
+**Best contact-free cost 906.390** · IndirectOCP, trial 1.
 
-|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open|Closed|Start|Goal|Track|Cost|Loss %|
+|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open rejects|Closed|Start|Goal|Track|Cost|Loss %|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|BiRRT_HC|30/30|100.0%|0.009|13.749|1,374.877|22.632|0|0|0|1.64e-21|2.894|1,400.404|51.25|
-|BiRRT_HCR|30/30|100.0%|0.178|42.121|4,212.059|55.298|0|0|0|0.001|4.283|4,271.641|361.35|
-|CC_PRM|30/30|100.0%|0.097|26.152|2,615.239|32.280|0|0|0|9.743|1.674|2,658.936|187.17|
-|LamirauxSmooth|30/30|100.0%|0.262|97.911|9,791.069|189.317|0|0|0|3.74e-21|6.541|9,986.928|978.61|
-|LaumondRS|30/30|100.0%|0.064|18.023|1,802.275|20.390|0|0|0|1.25e-21|4.660|1,827.325|97.36|
-|RTR_TTS|30/30|100.0%|0.018|27.436|2,743.632|28.937|0|0|0|8.31e-19|121.030|2,893.598|212.52|
-|Sinusoid_RTR|30/30|100.0%|1.047|62.630|6,263.042|91.494|0|0|0|5.11e-22|23.897|6,378.432|588.89|
-|BIAGT|1/1|100.0%|0.017|28.943|2,894.269|36.078|0|0|0|4.98e-20|1.381|2,931.728|216.63|
-|BicchiTangents|1/1|100.0%|0.179|20.586|2,058.560|27.575|0|0|0|1.12e-20|2.749|2,088.884|125.60|
-|BL_Dijkstra|1/1|100.0%|25.113|236.173|23,617.336|165.485|0|0|0|241,292.601|8.258|265,083.681|28,529.68|
-|CPRM|30/30|100.0%|12.394|19.285|1,928.481|20.778|0|0|0|7.72e-21|852.634|2,801.893|202.61|
-|DPGrid|1/1|100.0%|2.594|23.447|2,344.706|31.003|0|0|26,703.132|1.97e-23|189.967|29,268.808|3,061.10|
-|GraphBellman|0/1|0.0%|26.399|—|—|—|—|—|—|—|—|—|—|
-|HA_CG|1/1|100.0%|0.726|32.449|3,244.859|35.972|0|0|0|5.74e-10|10.283|3,291.115|255.45|
-|HJBA|30/30|100.0%|0.179|28.093|2,809.323|36.130|0|0|0|8.59e-21|2.780|2,848.233|207.62|
-|OSEHS|1/1|100.0%|0.277|26.893|2,689.346|36.269|0|0|0|2.58e-21|2.401|2,728.016|194.63|
-|RRTStarConnect|30/30|100.0%|0.040|30.461|3,046.062|40.453|0|0|0|1.10e-20|3.586|3,090.102|233.74|
-|SmoothBiRRT|27/30|90.0%|36.560|53.016|5,301.554|62.385|0|0|0|1.96e-20|8.900|5,372.838|480.28|
-|TEB|30/30|100.0%|19.055|18.927|1,892.715|19.743|0|0|0|3.74e-21|5.514|1,917.971|107.15|
-|WGRRT|30/30|100.0%|2.731|43.046|4,304.572|52.512|0|0|0|5.10e-20|3.424|4,360.508|370.95|
-|AnytimePSRO|1/1|100.0%|5.507|10.653|1,065.267|14.039|0|0|0|0|70.939|1,150.245|24.23|
-|BOMP|1/1|100.0%|6.687|13.379|1,337.883|11.563|0|0|0|1.62e-23|7.247|1,356.693|46.53|
-|DFTPAV_Path|1/1|100.0%|8.014|13.392|1,339.227|15.987|0|0|0|4.47e-21|15.861|1,371.075|48.08|
-|DL_IAPS_PJSO|1/1|100.0%|88.295|33.546|3,354.610|12.495|0|0|4.38e-20|5.76e-21|0.913|3,368.018|263.75|
-|Eta3|1/1|100.0%|21.546|11.946|1,194.649|15.862|0|0|0|1.10e-17|2.821|1,213.333|31.04|
-|H_OBCA|1/1|100.0%|8.889|10.675|1,067.496|12.057|0|0|0|0|1.279|1,080.833|16.73|
-|HyperplaneOCP|1/1|100.0%|6.824|8.782|878.211|16.313|0|0|0|0|31.381|925.905|0|
-|IndirectOCP|1/1|100.0%|12.108|9.916|991.586|22.712|0|1.373|0|0|148,862.251|149,877.923|16,087.18|
-|KinoDeform|30/30|100.0%|2.886|32.004|3,200.370|47.074|0|0|0|6.56e-25|2.265|3,249.709|250.98|
-|LIOM|1/1|100.0%|72.583|22.818|2,281.847|63.392|0|0|0|13.390|108.371|2,467.000|166.44|
-|PointPotentialOCP|1/1|100.0%|10.661|8.947|894.714|21.821|0|0|0|3.17e-21|81.130|997.665|7.75|
-|RITP|1/1|100.0%|0.135|20.719|2,071.873|11.537|0|0|1.37e-21|5.80e-21|0.611|2,084.022|125.08|
-|SE2_NMPC|1/1|100.0%|13.854|8.947|894.698|21.822|0|0|0|0|98.600|1,015.120|9.64|
-|SLiFS|1/1|100.0%|29.425|27.154|2,715.379|32.368|0|0|0|3.74e-21|118.647|2,866.394|209.58|
-|STC|1/1|100.0%|5.718|20.988|2,098.818|56.643|0|0|0|0|148.989|2,304.451|148.89|
-|TDR_OBCA|1/1|100.0%|60.395|13.738|1,373.826|24.124|0|0|0|1.10e-16|198.978|1,596.927|72.47|
-|TPCKC|1/1|100.0%|5.727|8.953|895.292|21.810|0|0|0|0|1,185.798|2,102.900|127.12|
-|TriangleArea|1/1|100.0%|3.172|10.671|1,067.068|14.437|0|0|0|0|69.524|1,151.028|24.31|
-|VPF|1/1|100.0%|5.525|12.195|1,219.536|14.860|0|0|0|0|10.671|1,245.067|34.47|
-|GuidanceRules|0/1|0.0%|0.002|—|—|—|—|—|—|—|—|—|—|
-|FeedbackParking|0/1|0.0%|0.043|—|—|—|—|—|—|—|—|—|—|
-|NeuralFieldParking|1/1|100.0%|5.276|29.123|2,912.326|36.538|0|0|0|5.06e-10|2.870|2,951.735|218.79|
-|HOPE|29/30|96.7%|1.255|28.881|2,888.149|46.189|0|1.18e-04|0|16,316.255|3.905|19,254.498|1,979.53|
+|BiRRT_HC|30/30|100.0%|0.009|13.749|1,374.877|22.632|0|0|0|1.64e-24|2.894|1,400.404|54.50|
+|BiRRT_HCR|30/30|100.0%|0.178|42.121|4,212.059|55.298|0|0|0|5.85e-07|4.283|4,271.640|371.28|
+|CC_PRM|30/30|100.0%|0.097|26.152|2,615.239|32.280|0|0|0|0.010|1.674|2,649.203|192.28|
+|LamirauxSmooth|30/30|100.0%|0.565|97.911|9,791.069|189.317|0|0|0|3.74e-24|6.541|9,986.928|1,001.84|
+|LaumondRS|30/30|100.0%|0.079|18.023|1,802.275|20.390|0|0|0|1.25e-24|4.660|1,827.325|101.60|
+|RTR_TTS|30/30|100.0%|0.018|27.436|2,743.632|28.937|0|0|0|8.31e-22|121.030|2,893.598|219.24|
+|Sinusoid_RTR|30/30|100.0%|1.047|62.630|6,263.042|91.494|0|0|0|5.11e-25|23.897|6,378.432|603.72|
+|BIAGT|1/1|100.0%|0.017|28.943|2,894.269|36.078|0|0|0|4.98e-23|1.381|2,931.728|223.45|
+|BicchiTangents|1/1|100.0%|0.179|20.586|2,058.560|27.575|0|0|0|1.12e-23|2.749|2,088.884|130.46|
+|BL_Dijkstra|1/1|100.0%|25.113|236.173|23,617.336|165.485|0|0|0|241.293|8.258|24,032.372|2,551.44|
+|CPRM|30/30|100.0%|12.394|19.285|1,928.481|20.778|0|0|0|7.72e-24|852.634|2,801.893|209.13|
+|DPGrid|1/1|100.0%|5.887|23.465|2,346.474|31.039|0|0|3.18e-24|1.97e-26|163.566|2,541.079|180.35|
+|GraphBellman|0/1|0.0%|26.399|—|—|—|0|—|—|—|—|—|—|
+|HA_CG|1/1|100.0%|0.642|15.184|1,518.420|17.754|0|0|0|1.94e-12|24.615|1,560.790|72.20|
+|HJBA|30/30|100.0%|0.179|28.093|2,809.323|36.130|0|0|0|8.59e-24|2.780|2,848.233|214.24|
+|OSEHS|1/1|100.0%|0.277|26.893|2,689.346|36.269|0|0|0|2.58e-24|2.401|2,728.016|200.98|
+|RRTStarConnect|30/30|100.0%|0.040|30.461|3,046.062|40.453|0|0|0|1.10e-23|3.586|3,090.102|240.92|
+|SmoothBiRRT|27/30|90.0%|36.560|53.016|5,301.554|62.385|0|0|0|1.96e-23|8.900|5,372.838|492.77|
+|TEB|30/30|100.0%|15.761|16.316|1,631.624|17.466|0|0|0|5.76e-24|18.827|1,667.916|84.02|
+|WGRRT|30/30|100.0%|2.731|43.046|4,304.572|52.512|0|0|0|5.10e-23|3.424|4,360.508|381.09|
+|AnytimePSRO|1/1|100.0%|3.501|8.816|881.581|16.270|0|0|0|0|60.308|958.159|5.71|
+|BOMP|1/1|100.0%|5.775|13.379|1,337.883|11.563|0|0|0|1.62e-26|7.247|1,356.693|49.68|
+|DFTPAV_Path|1/1|100.0%|10.728|17.123|1,712.256|17.045|0|0|0|5.58e-24|14.552|1,743.853|92.40|
+|DL_IAPS_PJSO|1/1|100.0%|29.703|33.546|3,354.610|12.495|0|0|4.38e-23|5.76e-24|0.913|3,368.018|271.59|
+|Eta3|1/1|100.0%|9.996|11.946|1,194.649|15.862|0|0|0|1.10e-20|2.821|1,213.333|33.86|
+|H_OBCA|1/1|100.0%|3.556|10.675|1,067.496|12.057|0|0|0|1.62e-26|1.279|1,080.833|19.25|
+|HyperplaneOCP|1/1|100.0%|6.273|8.782|878.213|16.313|0|0|0|1.62e-26|31.225|925.751|2.14|
+|IndirectOCP|1/1|100.0%|4.370|8.882|888.219|16.499|0|0|0|0|1.671|906.390|0|
+|KinoDeform|30/30|100.0%|2.886|32.004|3,200.370|47.074|0|0|0|6.56e-28|2.265|3,249.709|258.53|
+|LIOM|1/1|100.0%|57.707|19.471|1,947.121|38.680|0|0|0|0.011|73.367|2,059.178|127.18|
+|PointPotentialOCP|1/1|100.0%|1.851|8.947|894.714|21.821|0|0|0|3.17e-24|81.109|997.644|10.07|
+|RITP|1/1|100.0%|0.091|20.719|2,071.873|11.537|0|0|1.37e-24|5.80e-24|0.611|2,084.022|129.93|
+|SE2_NMPC|1/1|100.0%|4.560|8.947|894.700|21.831|0|0|0|0|71.339|987.871|8.99|
+|SLiFS|1/1|100.0%|11.701|27.342|2,734.179|32.033|0|0|0|5.76e-24|125.973|2,892.185|219.09|
+|STC|1/1|100.0%|3.064|15.684|1,568.413|29.953|0|0|0|1.62e-26|110.239|1,708.605|88.51|
+|TDR_OBCA|1/1|100.0%|23.555|13.738|1,373.826|24.124|0|0|0|1.10e-19|198.978|1,596.927|76.19|
+|TPCKC|1/1|100.0%|4.239|8.651|865.130|16.781|0|0|0|0|807.254|1,689.165|86.36|
+|TriangleArea|1/1|100.0%|1.668|9.286|928.562|15.240|0|0|0|0|66.473|1,010.275|11.46|
+|VPF|1/1|100.0%|7.517|10.609|1,060.860|13.694|0|0|0|0|10.517|1,085.071|19.71|
+|GuidanceRules|0/1|0.0%|0.002|—|—|—|0|—|—|—|—|—|—|
+|FeedbackParking|0/1|0.0%|0.043|—|—|—|0|—|—|—|—|—|—|
+|NeuralFieldParking|1/1|100.0%|5.276|29.123|2,912.326|36.538|0|0|0|5.06e-13|2.870|2,951.735|225.66|
+|HOPE|29/30|96.7%|1.255|28.881|2,888.149|46.189|0|0.012|0|16.316|3.905|2,954.571|225.97|
 
-[Case data](cases/Case07.mat) · [Plot data](figures/data/HA_CG_07_01.npz) · [Cost key](#the-seven-cost-terms) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-08)
+[Case data](cases/Case07.mat) · [Plot data](figures/data/HA_CG_07_01.npz) · [Cost key](#cost-of-an-accepted-plan) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-08)
 
 ### Case 08
 
@@ -697,55 +708,55 @@ The footprints and signed speeds use **HA_CG, trial 1** throughout. The path len
 
 ![Case 08. HA_CG vehicle footprints and signed reference and tracked speeds.](figures/case-08.png)
 
-**Lowest cost 1,311.918** · HyperplaneOCP, trial 1. No contact was detected in either check for this run.
+**Best contact-free cost 1,315.900** · HyperplaneOCP, trial 1.
 
-|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open|Closed|Start|Goal|Track|Cost|Loss %|
+|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open rejects|Closed|Start|Goal|Track|Cost|Loss %|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|BiRRT_HC|30/30|100.0%|0.017|31.998|3,199.813|52.707|0|0|0|2.02e-20|9.137|3,261.657|148.62|
-|BiRRT_HCR|30/30|100.0%|0.055|44.238|4,423.840|60.008|0|0|0|3.43e-20|5.083|4,488.931|242.17|
-|CC_PRM|30/30|100.0%|0.099|36.594|3,659.434|47.812|0|0|0|4.36e-20|2.945|3,710.190|182.81|
-|LamirauxSmooth|30/30|100.0%|0.542|84.045|8,404.475|150.025|0|0|0|2.23e-20|17.321|8,571.822|553.38|
-|LaumondRS|30/30|100.0%|0.374|25.966|2,596.594|31.378|0|0|0|1.05e-20|1.941|2,629.912|100.46|
-|RTR_TTS|30/30|100.0%|0.041|39.125|3,912.521|19.427|0|0|0|8.37e-19|54.550|3,986.498|203.87|
-|Sinusoid_RTR|6/30|20.0%|2.111|100.215|10,021.494|172.659|0|0|5.00e-23|4.64e-22|45.111|10,239.264|680.48|
-|BIAGT|0/1|0.0%|97.059|—|—|—|—|—|—|—|—|—|—|
-|BicchiTangents|1/1|100.0%|0.190|28.478|2,847.819|34.561|0|0|0|1.27e-20|2.516|2,884.897|119.90|
-|BL_Dijkstra|1/1|100.0%|12.509|103.439|10,343.867|85.291|0|0|0|1,080,012.156|14.880|1,090,456.195|83,019.23|
-|CPRM|30/30|100.0%|8.883|63.010|6,301.031|66.282|0|0|0|1.30e-21|254.322|6,621.635|404.73|
-|DPGrid|1/1|100.0%|28.893|29.589|2,958.855|41.257|0|0|47,005.980|0|2,273.536|52,279.629|3,884.98|
-|GraphBellman|0/1|0.0%|18.130|—|—|—|—|—|—|—|—|—|—|
-|HA_CG|1/1|100.0%|1.072|31.383|3,138.259|39.361|0|0|0|1.51e-07|17.918|3,195.538|143.58|
-|HJBA|30/30|100.0%|0.369|41.388|4,138.795|51.431|0|0|0|5.03e-21|2.343|4,192.569|219.58|
-|OSEHS|1/1|100.0%|11.883|28.664|2,866.419|34.486|0|0|0|2.35e-21|2.342|2,903.248|121.30|
-|RRTStarConnect|30/30|100.0%|0.053|35.174|3,517.432|50.550|0|0|0|8.13e-21|3.614|3,571.596|172.24|
-|SmoothBiRRT|30/30|100.0%|9.359|42.553|4,255.256|58.169|0|0|0|1.30e-20|7.472|4,320.898|229.36|
-|TEB|30/30|100.0%|19.685|26.298|2,629.827|36.610|0|0|0|5.77e-21|13.161|2,679.598|104.25|
-|WGRRT|30/30|100.0%|0.116|45.018|4,501.786|60.206|0|0|0|7.02e-21|3.534|4,565.527|248.00|
-|AnytimePSRO|1/1|100.0%|10.219|14.130|1,412.972|30.327|0|0|0|0|225.413|1,668.712|27.20|
-|BOMP|1/1|100.0%|8.104|18.681|1,868.119|24.655|0|0|0|0|61.012|1,953.786|48.93|
-|DFTPAV_Path|1/1|100.0%|18.740|41.997|4,199.720|37.279|0|0|0|1.02e-20|7.163|4,244.162|223.51|
-|DL_IAPS_PJSO|1/1|100.0%|7.497|50.561|5,056.060|28.172|0|0|1.18e-20|7.12e-21|4.869|5,089.102|287.91|
-|Eta3|0/1|0.0%|95.782|—|—|—|—|—|—|—|—|—|—|
-|H_OBCA|1/1|100.0%|14.762|15.792|1,579.217|20.566|0|0.015|0|0|16.354|1,616.151|23.19|
-|HyperplaneOCP|1/1|100.0%|44.582|12.641|1,264.092|31.811|0|0|0|2.53e-25|16.014|1,311.918|0|
-|IndirectOCP|0/1|0.0%|38.928|—|—|—|—|—|—|—|—|—|—|
-|KinoDeform|29/30|96.7%|3.965|42.438|4,243.830|68.984|0|0|0|0|2.362|4,315.176|228.92|
-|LIOM|1/1|100.0%|11.954|24.879|2,487.870|44.486|0|0|0|1.59e-10|123.463|2,655.819|102.44|
-|PointPotentialOCP|0/1|0.0%|94.756|—|—|—|—|—|—|—|—|—|—|
-|RITP|1/1|100.0%|0.537|49.027|4,902.712|29.596|0|0|1.82e-21|6.98e-21|0.421|4,932.729|275.99|
-|SE2_NMPC|0/1|0.0%|92.445|—|—|—|—|—|—|—|—|—|—|
-|SLiFS|1/1|100.0%|8.564|32.435|3,243.514|29.096|0|0|0|5.77e-21|149.507|3,422.116|160.85|
-|STC|1/1|100.0%|7.791|14.957|1,495.682|34.385|0|0|0|0|746.729|2,276.797|73.55|
-|TDR_OBCA|1/1|100.0%|40.398|23.897|2,389.715|27.367|0|0|0|9.10e-24|891.203|3,308.285|152.17|
-|TPCKC|1/1|100.0%|34.814|13.098|1,309.775|37.869|0|0|0|0|3,060.695|4,408.338|236.02|
-|TriangleArea|1/1|100.0%|7.163|14.107|1,410.720|31.404|0|0|0|0|141.147|1,583.272|20.68|
-|VPF|1/1|100.0%|9.256|19.328|1,932.831|24.695|0|0|0|0|416.375|2,373.901|80.95|
-|GuidanceRules|1/1|100.0%|0.021|17.013|1,701.261|21.263|85.366|8.276|0|2.15e-21|2.502|1,818.668|38.63|
-|FeedbackParking|0/1|0.0%|12.986|—|—|—|—|—|—|—|—|—|—|
-|NeuralFieldParking|1/1|100.0%|3.138|30.217|3,021.725|35.426|0|0|0|5.27e-18|1.337|3,058.489|133.13|
-|HOPE|30/30|100.0%|0.191|30.066|3,006.647|45.140|0|0|0|9,338.319|3.482|12,393.587|844.69|
+|BiRRT_HC|30/30|100.0%|0.017|31.998|3,199.813|52.707|0|0|0|2.02e-23|9.137|3,261.657|147.87|
+|BiRRT_HCR|30/30|100.0%|0.055|44.238|4,423.840|60.008|0|0|0|3.43e-23|5.083|4,488.931|241.13|
+|CC_PRM|30/30|100.0%|0.099|36.594|3,659.434|47.812|0|0|0|4.36e-23|2.945|3,710.190|181.95|
+|LamirauxSmooth|30/30|100.0%|0.739|84.045|8,404.475|150.025|0|0|0|2.23e-23|17.321|8,571.822|551.40|
+|LaumondRS|30/30|100.0%|0.393|25.966|2,596.594|31.378|0|0|0|1.05e-23|1.941|2,629.912|99.86|
+|RTR_TTS|30/30|100.0%|0.041|39.125|3,912.521|19.427|0|0|0|8.37e-22|54.550|3,986.498|202.95|
+|Sinusoid_RTR|6/30|20.0%|2.111|100.215|10,021.494|172.659|0|0|5.00e-26|4.64e-25|45.111|10,239.264|678.12|
+|BIAGT|0/1|0.0%|97.059|—|—|—|0|—|—|—|—|—|—|
+|BicchiTangents|1/1|100.0%|0.190|28.478|2,847.819|34.561|0|0|0|1.27e-23|2.516|2,884.897|119.23|
+|BL_Dijkstra|1/1|100.0%|12.509|103.439|10,343.867|85.291|0|0|0|1,080.012|14.880|11,524.051|775.75|
+|CPRM|30/30|100.0%|8.883|63.010|6,301.031|66.282|0|0|0|1.30e-24|254.322|6,621.635|403.20|
+|DPGrid|1/1|100.0%|75.053|29.728|2,972.751|41.131|0|0|1.79e-24|4.66e-24|177.106|3,190.988|142.49|
+|GraphBellman|0/1|0.0%|18.130|—|—|—|0|—|—|—|—|—|—|
+|HA_CG|1/1|100.0%|2.462|23.984|2,398.404|36.144|0|0|0|1.35e-10|52.277|2,486.825|88.98|
+|HJBA|30/30|100.0%|0.369|41.388|4,138.795|51.431|0|0|0|5.03e-24|2.343|4,192.569|218.61|
+|OSEHS|1/1|100.0%|11.883|28.664|2,866.419|34.486|0|0|0|2.35e-24|2.342|2,903.248|120.63|
+|RRTStarConnect|30/30|100.0%|0.053|35.174|3,517.432|50.550|0|0|0|8.13e-24|3.614|3,571.596|171.42|
+|SmoothBiRRT|30/30|100.0%|9.359|42.553|4,255.256|58.169|0|0|0|1.30e-23|7.472|4,320.898|228.36|
+|TEB|30/30|100.0%|15.449|25.377|2,537.719|36.115|0|0|0|6.87e-24|58.984|2,632.819|100.08|
+|WGRRT|30/30|100.0%|0.116|45.018|4,501.786|60.206|0|0|0|7.02e-24|3.534|4,565.527|246.95|
+|AnytimePSRO|1/1|100.0%|5.880|15.896|1,589.614|27.351|0|0|0|0|185.096|1,802.061|36.95|
+|BOMP|1/1|100.0%|5.863|18.681|1,868.119|24.655|0|0|0|0|61.012|1,953.786|48.48|
+|DFTPAV_Path|1/1|100.0%|13.595|45.084|4,508.359|36.681|0|0|0|6.50e-24|11.313|4,556.353|246.25|
+|DL_IAPS_PJSO|1/1|100.0%|1.331|50.561|5,056.060|28.172|0|0|1.18e-23|7.12e-24|4.869|5,089.102|286.74|
+|Eta3|0/1|0.0%|67.407|—|—|—|0|—|—|—|—|—|—|
+|H_OBCA|1/1|100.0%|8.799|15.767|1,576.726|20.607|0|1.453|0|9.10e-27|8.267|1,607.054|22.13|
+|HyperplaneOCP|1/1|100.0%|18.186|12.640|1,264.016|31.819|0|0|0|9.10e-27|20.065|1,315.900|0|
+|IndirectOCP|1/1|100.0%|5.054|13.152|1,315.233|33.240|0|0|0|0|3.443|1,351.916|2.74|
+|KinoDeform|29/30|96.7%|3.965|42.438|4,243.830|68.984|0|0|0|0|2.362|4,315.176|227.93|
+|LIOM|1/1|100.0%|8.684|25.199|2,519.912|35.331|0|0|0|3.36e-13|127.996|2,683.240|103.91|
+|PointPotentialOCP|1/1|100.0%|4.978|14.378|1,437.761|29.369|0|1.732|0|1.68e-24|2.772|1,471.635|11.83|
+|RITP|1/1|100.0%|0.548|49.027|4,902.712|29.596|0|0|1.82e-24|6.98e-24|0.421|4,932.729|274.86|
+|SE2_NMPC|1/1|100.0%|44.374|12.669|1,266.858|37.931|0|0|0|0|104.468|1,409.257|7.09|
+|SLiFS|1/1|100.0%|4.664|30.411|3,041.117|23.665|0|0|0|6.87e-24|139.916|3,204.697|143.54|
+|STC|1/1|100.0%|4.472|14.677|1,467.682|34.599|0|0|0|9.10e-27|518.331|2,020.612|53.55|
+|TDR_OBCA|1/1|100.0%|14.425|23.897|2,389.715|27.367|0|0|0|9.10e-27|891.203|3,308.285|151.41|
+|TPCKC|1/1|100.0%|42.085|13.098|1,309.775|37.869|0|0|0|0|3,060.695|4,408.338|235.01|
+|TriangleArea|1/1|100.0%|4.328|13.841|1,384.108|33.127|0|0|0|0|139.708|1,556.942|18.32|
+|VPF|1/1|100.0%|6.174|19.302|1,930.210|24.660|0|0|0|0|512.351|2,467.221|87.49|
+|GuidanceRules|0/1|0.0%|0.021|—|—|—|1|—|—|—|—|—|—|
+|FeedbackParking|0/1|0.0%|12.986|—|—|—|0|—|—|—|—|—|—|
+|NeuralFieldParking|1/1|100.0%|3.138|30.217|3,021.725|35.426|0|0|0|5.27e-21|1.337|3,058.489|132.43|
+|HOPE|30/30|100.0%|0.191|30.066|3,006.647|45.140|0|0|0|9.338|3.482|3,064.607|132.89|
 
-[Case data](cases/Case08.mat) · [Plot data](figures/data/HA_CG_08_01.npz) · [Cost key](#the-seven-cost-terms) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-09)
+[Case data](cases/Case08.mat) · [Plot data](figures/data/HA_CG_08_01.npz) · [Cost key](#cost-of-an-accepted-plan) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-09)
 
 ### Case 09
 
@@ -753,55 +764,55 @@ The footprints and signed speeds use **HA_CG, trial 1** throughout. The path len
 
 ![Case 09. HA_CG vehicle footprints and signed reference and tracked speeds.](figures/case-09.png)
 
-**Lowest cost 1,891.996** · GuidanceRules, trial 1. This run had contact at 129/426 submitted poses and 2,740/18,420 executed frames. **Lowest cost with no detected contact 2,315.783** · BiRRT_HCR, trial 20.
+**Best contact-free cost 2,315.783** · BiRRT_HCR, trial 20.
 
-|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open|Closed|Start|Goal|Track|Cost|Loss %|
+|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open rejects|Closed|Start|Goal|Track|Cost|Loss %|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|BiRRT_HC|30/30|100.0%|0.035|39.657|3,965.678|65.175|0|0|0|5.42e-20|12.138|4,042.992|113.69|
-|BiRRT_HCR|30/30|100.0%|0.120|55.863|5,586.277|71.908|0|0|0|4.84e-20|7.902|5,666.088|199.48|
-|CC_PRM|30/30|100.0%|0.224|47.761|4,776.120|57.105|0|0|0|5.39e-20|4.094|4,837.319|155.67|
-|LamirauxSmooth|30/30|100.0%|36.830|61.471|6,147.118|166.254|0|0|0|4.51e-21|13.333|6,326.705|234.39|
-|LaumondRS|30/30|100.0%|23.065|72.704|7,270.350|70.956|0|0|0|5.49e-21|1.160|7,342.466|288.08|
-|RTR_TTS|20/30|66.7%|6.867|213.575|21,357.493|222.306|0|0.001|0|3.58e-14|3,037.470|24,617.269|1,201.13|
-|Sinusoid_RTR|9/30|30.0%|4.119|137.470|13,747.010|265.379|0|0|2.28e-23|1.40e-22|89.946|14,102.334|645.37|
-|BIAGT|1/1|100.0%|12.522|65.640|6,563.985|79.710|0|0|0|1.23e-21|1.002|6,644.696|251.20|
-|BicchiTangents|1/1|100.0%|0.228|30.424|3,042.434|30.557|0|0|0|5.63e-21|0.662|3,073.653|62.46|
-|BL_Dijkstra|1/1|100.0%|21.489|43.638|4,363.760|40.311|0|0|0|1,673,541.016|1.577|1,677,946.664|88,586.60|
-|CPRM|30/30|100.0%|20.499|60.846|6,084.602|63.957|0|0|0|1.67e-21|197.967|6,346.526|235.44|
-|DPGrid|1/1|100.0%|35.196|22.926|2,292.604|25.434|0|0|4,234.518|1.97e-23|76.817|6,629.373|250.39|
-|GraphBellman|0/1|0.0%|24.367|—|—|—|—|—|—|—|—|—|—|
-|HA_CG|1/1|100.0%|24.070|93.895|9,389.488|86.070|0|0|0|4.58e-10|2.058|9,477.616|400.93|
-|HJBA|30/30|100.0%|3.502|52.113|5,211.299|49.481|0|0|0|5.33e-21|1.462|5,262.242|178.13|
-|OSEHS|1/1|100.0%|4.682|34.401|3,440.128|39.056|0|0|0|5.68e-21|2.320|3,481.504|84.01|
-|RRTStarConnect|30/30|100.0%|0.077|54.025|5,402.474|65.521|0|0|0|1.58e-17|5.691|5,473.686|189.31|
-|SmoothBiRRT|23/30|76.7%|40.837|54.970|5,496.978|70.804|0|0|0|1.63e-20|9.655|5,577.437|194.79|
-|TEB|30/30|100.0%|46.238|59.210|5,921.026|61.808|0|0|0|6.02e-21|45.408|6,028.241|218.62|
-|WGRRT|30/30|100.0%|0.826|66.574|6,657.390|91.228|0|0|0|4.17e-19|2.933|6,751.551|256.85|
-|AnytimePSRO|1/1|100.0%|29.063|32.213|3,221.334|29.899|0|0.260|0|0|526.693|3,778.186|99.69|
-|BOMP|1/1|100.0%|30.404|29.020|2,902.024|26.949|0|0.553|0|0|1,299.056|4,228.583|123.50|
-|DFTPAV_Path|1/1|100.0%|46.172|39.642|3,964.213|49.479|0.750|0.058|4.05e-24|2.28e-21|2.478|4,016.978|112.31|
-|DL_IAPS_PJSO|1/1|100.0%|70.550|62.754|6,275.354|39.693|0|0|1.14e-20|7.01e-21|6.261|6,321.308|234.11|
-|Eta3|0/1|0.0%|120.047|—|—|—|—|—|—|—|—|—|—|
-|H_OBCA|1/1|100.0%|34.367|24.887|2,488.742|26.325|0|0.021|0|4.05e-24|11.345|2,526.433|33.53|
-|HyperplaneOCP|0/1|0.0%|114.273|—|—|—|—|—|—|—|—|—|—|
-|IndirectOCP|0/1|0.0%|69.154|—|—|—|—|—|—|—|—|—|—|
-|KinoDeform|29/30|96.7%|5.681|37.407|3,740.655|55.234|0|0|0|6.79e-25|2.478|3,798.367|100.76|
-|LIOM|1/1|100.0%|63.041|97.390|9,739.018|286.904|0|3.06e-04|0|3.23e-10|1,881.934|11,907.857|529.38|
-|PointPotentialOCP|0/1|0.0%|125.619|—|—|—|—|—|—|—|—|—|—|
-|RITP|1/1|100.0%|23.648|61.116|6,111.595|40.745|0|0.003|9.35e-22|3.81e-21|0.808|6,153.150|225.22|
-|SE2_NMPC|0/1|0.0%|115.058|—|—|—|—|—|—|—|—|—|—|
-|SLiFS|1/1|100.0%|37.575|62.357|6,235.729|71.979|0|0.002|0|6.02e-21|527.236|6,834.946|261.26|
-|STC|1/1|100.0%|33.365|44.157|4,415.688|99.891|0|0|0|4.05e-24|525.664|5,041.243|166.45|
-|TDR_OBCA|0/1|0.0%|114.635|—|—|—|—|—|—|—|—|—|—|
-|TPCKC|0/1|0.0%|105.647|—|—|—|—|—|—|—|—|—|—|
-|TriangleArea|1/1|100.0%|24.646|33.249|3,324.863|60.613|0|0.064|0|0|647.975|4,033.515|113.19|
-|VPF|1/1|100.0%|28.555|30.856|3,085.606|31.977|0|0|0|0|65.704|3,183.286|68.25|
-|GuidanceRules|1/1|100.0%|0.018|18.348|1,834.845|20.100|30.282|1.488|0|2.53e-21|5.282|1,891.996|0|
-|FeedbackParking|0/1|0.0%|0.168|—|—|—|—|—|—|—|—|—|—|
-|NeuralFieldParking|1/1|100.0%|8.127|63.772|6,377.177|95.243|0|0|0|1.48e-16|2.270|6,474.690|242.21|
-|HOPE|30/30|100.0%|3.945|717.494|71,749.441|1,848.217|0|1.49e-04|0|4,998.486|379.102|78,975.247|4,074.18|
+|BiRRT_HC|30/30|100.0%|0.035|39.657|3,965.678|65.175|0|0|0|5.42e-23|12.138|4,042.992|74.58|
+|BiRRT_HCR|30/30|100.0%|0.120|55.863|5,586.277|71.908|0|0|0|4.84e-23|7.902|5,666.088|144.67|
+|CC_PRM|30/30|100.0%|0.224|47.761|4,776.120|57.105|0|0|0|5.39e-23|4.094|4,837.319|108.88|
+|LamirauxSmooth|30/30|100.0%|51.874|566.239|56,623.867|3,397.183|0|0|0|2.86e-24|182.870|60,203.920|2,499.72|
+|LaumondRS|30/30|100.0%|23.111|72.704|7,270.350|70.956|0|0|0|5.49e-24|1.160|7,342.466|217.06|
+|RTR_TTS|20/30|66.7%|6.867|213.575|21,357.493|222.306|0|0.100|0|3.58e-17|3,037.470|24,617.368|963.03|
+|Sinusoid_RTR|9/30|30.0%|4.119|137.470|13,747.010|265.379|0|0|2.28e-26|1.40e-25|89.946|14,102.334|508.97|
+|BIAGT|1/1|100.0%|12.522|65.640|6,563.985|79.710|0|0|0|1.23e-24|1.002|6,644.696|186.93|
+|BicchiTangents|1/1|100.0%|0.228|30.424|3,042.434|30.557|0|0|0|5.63e-24|0.662|3,073.653|32.73|
+|BL_Dijkstra|1/1|100.0%|21.489|43.638|4,363.760|40.311|0|0|0|1,673.541|1.577|6,079.190|162.51|
+|CPRM|30/30|100.0%|20.499|60.846|6,084.602|63.957|0|0|0|1.67e-24|197.967|6,346.526|174.06|
+|DPGrid|1/1|100.0%|88.662|22.797|2,279.685|25.481|0|0|4.63e-25|1.97e-26|70.415|2,375.581|2.58|
+|GraphBellman|0/1|0.0%|24.367|—|—|—|0|—|—|—|—|—|—|
+|HA_CG|1/1|100.0%|25.622|39.986|3,998.637|52.024|0|0|0|4.38e-13|114.498|4,165.159|79.86|
+|HJBA|30/30|100.0%|3.502|52.113|5,211.299|49.481|0|0|0|5.33e-24|1.462|5,262.242|127.23|
+|OSEHS|1/1|100.0%|4.682|34.401|3,440.128|39.056|0|0|0|5.68e-24|2.320|3,481.504|50.34|
+|RRTStarConnect|30/30|100.0%|0.077|54.025|5,402.474|65.521|0|0|0|1.58e-20|5.691|5,473.686|136.36|
+|SmoothBiRRT|23/30|76.7%|40.837|54.970|5,496.978|70.804|0|0|0|1.63e-23|9.655|5,577.437|140.84|
+|TEB|30/30|100.0%|34.161|41.158|4,115.762|50.267|0|0|0|2.47e-24|115.521|4,281.550|84.89|
+|WGRRT|30/30|100.0%|0.826|66.574|6,657.390|91.228|0|0|0|4.17e-22|2.933|6,751.551|191.55|
+|AnytimePSRO|1/1|100.0%|26.390|25.700|2,570.012|26.244|0|1.704|0|0|184.197|2,782.157|20.14|
+|BOMP|1/1|100.0%|29.862|24.518|2,451.797|26.189|0|2.355|0|0|696.041|3,176.382|37.16|
+|DFTPAV_Path|0/1|0.0%|26.095|—|—|—|0|—|—|—|—|—|—|
+|DL_IAPS_PJSO|1/1|100.0%|39.291|62.754|6,275.354|39.693|0|0|1.14e-23|7.01e-24|6.261|6,321.308|172.97|
+|Eta3|0/1|0.0%|117.850|—|—|—|0|—|—|—|—|—|—|
+|H_OBCA|1/1|100.0%|29.129|19.744|1,974.446|26.947|0|1.967|0|1.01e-27|16.220|2,019.580|0.08|
+|HyperplaneOCP|0/1|0.0%|113.505|—|—|—|0|—|—|—|—|—|—|
+|IndirectOCP|0/1|0.0%|43.449|—|—|—|0|—|—|—|—|—|—|
+|KinoDeform|29/30|96.7%|5.681|37.407|3,740.655|55.234|0|0|0|6.79e-28|2.478|3,798.367|64.02|
+|LIOM|1/1|100.0%|68.133|56.400|5,639.995|126.959|0|0|0|4.32e-13|1,324.401|7,091.355|206.22|
+|PointPotentialOCP|0/1|0.0%|120.744|—|—|—|0|—|—|—|—|—|—|
+|RITP|1/1|100.0%|23.580|61.116|6,111.595|40.745|0|0.260|9.35e-25|3.81e-24|0.808|6,153.408|165.72|
+|SE2_NMPC|0/1|0.0%|113.891|—|—|—|0|—|—|—|—|—|—|
+|SLiFS|1/1|100.0%|30.017|46.074|4,607.375|56.162|0|0|0|2.47e-24|324.716|4,988.253|115.40|
+|STC|0/1|0.0%|36.793|—|—|—|0|—|—|—|—|—|—|
+|TDR_OBCA|0/1|0.0%|103.119|—|—|—|0|—|—|—|—|—|—|
+|TPCKC|0/1|0.0%|116.521|—|—|—|0|—|—|—|—|—|—|
+|TriangleArea|1/1|100.0%|25.185|24.205|2,420.515|33.092|0|1.357|0|0|466.235|2,921.200|26.14|
+|VPF|1/1|100.0%|29.284|23.284|2,328.422|31.628|0|0|0|0|42.140|2,402.190|3.73|
+|GuidanceRules|0/1|0.0%|0.018|—|—|—|1|—|—|—|—|—|—|
+|FeedbackParking|0/1|0.0%|0.168|—|—|—|0|—|—|—|—|—|—|
+|NeuralFieldParking|1/1|100.0%|8.127|63.772|6,377.177|95.243|0|0|0|1.48e-19|2.270|6,474.690|179.59|
+|HOPE|30/30|100.0%|3.945|717.494|71,749.441|1,848.217|0|0.015|0|4.998|379.102|73,981.773|3,094.68|
 
-[Case data](cases/Case09.mat) · [Plot data](figures/data/HA_CG_09_01.npz) · [Cost key](#the-seven-cost-terms) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-10)
+[Case data](cases/Case09.mat) · [Plot data](figures/data/HA_CG_09_01.npz) · [Cost key](#cost-of-an-accepted-plan) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-10)
 
 ### Case 10
 
@@ -809,55 +820,55 @@ The footprints and signed speeds use **HA_CG, trial 1** throughout. The path len
 
 ![Case 10. HA_CG vehicle footprints and signed reference and tracked speeds.](figures/case-10.png)
 
-**Lowest cost 1,308.480** · IndirectOCP, trial 1. No contact was detected in either check for this run.
+**Best contact-free cost 1,167.234** · HyperplaneOCP, trial 1.
 
-|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open|Closed|Start|Goal|Track|Cost|Loss %|
+|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open rejects|Closed|Start|Goal|Track|Cost|Loss %|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|BiRRT_HC|30/30|100.0%|0.039|55.815|5,581.461|93.069|0|0|0|1.01e-19|17.504|5,692.034|335.01|
-|BiRRT_HCR|30/30|100.0%|0.158|71.390|7,139.035|91.310|0|0|0|1.06e-19|7.997|7,238.342|453.19|
-|CC_PRM|30/30|100.0%|0.461|53.250|5,324.975|62.688|0|0|0|2.83e-19|4.758|5,392.422|312.11|
-|LamirauxSmooth|30/30|100.0%|15.891|55.858|5,585.783|102.085|0|0|2.53e-25|6.77e-21|9.070|5,696.937|335.39|
-|LaumondRS|30/30|100.0%|15.777|32.397|3,239.656|30.182|0|0|0|2.16e-20|1.632|3,271.470|150.02|
-|RTR_TTS|30/30|100.0%|0.032|60.451|6,045.148|28.131|0|0|0|5.50e-19|138.097|6,211.376|374.70|
-|Sinusoid_RTR|8/30|26.7%|6.141|125.440|12,543.971|203.353|0|0|3.70e-22|9.18e-21|52.577|12,799.901|878.23|
-|BIAGT|1/1|100.0%|3.717|69.591|6,959.079|55.019|0|0|0|8.77e-21|1.168|7,015.266|436.14|
-|BicchiTangents|1/1|100.0%|0.205|42.102|4,210.199|54.082|0|0|0|2.25e-19|2.038|4,266.319|226.05|
-|BL_Dijkstra|1/1|100.0%|7.598|45.140|4,514.017|35.500|0|0|0|989,790.019|17.902|994,357.438|75,893.30|
-|CPRM|30/30|100.0%|10.080|79.289|7,928.859|81.643|0|0|2.53e-25|1.46e-21|178.533|8,189.035|525.84|
-|DPGrid|1/1|100.0%|2.649|25.131|2,513.098|21.972|0|0|92,101.985|0|249.195|94,886.250|7,151.64|
-|GraphBellman|0/1|0.0%|23.417|—|—|—|—|—|—|—|—|—|—|
-|HA_CG|1/1|100.0%|17.148|92.963|9,296.321|69.992|0|0|0|2.16e-10|3.428|9,369.740|616.08|
-|HJBA|30/30|100.0%|0.984|48.947|4,894.739|44.900|0|0|0|3.68e-21|1.629|4,941.268|277.63|
-|OSEHS|0/1|0.0%|97.039|—|—|—|—|—|—|—|—|—|—|
-|RRTStarConnect|30/30|100.0%|0.112|68.269|6,826.911|82.290|0|0|0|8.44e-20|7.579|6,916.780|428.61|
-|SmoothBiRRT|12/30|40.0%|75.445|55.435|5,543.516|67.261|0|0|0|3.27e-20|10.683|5,621.460|329.62|
-|TEB|30/30|100.0%|49.689|64.802|6,480.225|50.337|0|0|0|1.53e-20|32.940|6,563.502|401.61|
-|WGRRT|29/30|96.7%|3.754|62.498|6,249.823|73.879|0|0|0|3.28e-19|4.933|6,328.635|383.66|
-|AnytimePSRO|1/1|100.0%|20.631|26.640|2,664.006|18.019|0|0|0|0|253.743|2,935.769|124.36|
-|BOMP|1/1|100.0%|20.983|24.344|2,434.369|14.989|0|0.005|0|0|247.591|2,696.953|106.11|
-|DFTPAV_Path|1/1|100.0%|25.036|38.757|3,875.748|36.490|0|0|2.53e-25|7.54e-21|6.573|3,918.811|199.49|
-|DL_IAPS_PJSO|1/1|100.0%|16.609|47.032|4,703.155|24.469|0|0|5.92e-21|7.47e-21|2.939|4,730.562|261.53|
-|Eta3|1/1|100.0%|86.435|17.267|1,726.716|32.520|0|0.008|2.53e-25|2.44e-17|1.898|1,761.142|34.59|
-|H_OBCA|1/1|100.0%|24.187|18.003|1,800.268|22.104|0|0.015|0|1.62e-23|6.281|1,828.668|39.76|
-|HyperplaneOCP|0/1|0.0%|107.093|—|—|—|—|—|—|—|—|—|—|
-|IndirectOCP|1/1|100.0%|44.053|11.773|1,177.313|21.478|0|0|0|0|109.689|1,308.480|0|
-|KinoDeform|29/30|96.7%|7.311|40.307|4,030.726|54.985|0|0|0|7.47e-24|2.748|4,088.459|212.46|
-|LIOM|1/1|100.0%|102.149|100.000|9,999.999|315.920|0|0|0|2.12e-11|2,085.486|12,401.406|847.77|
-|PointPotentialOCP|0/1|0.0%|115.877|—|—|—|—|—|—|—|—|—|—|
-|RITP|1/1|100.0%|16.062|42.021|4,202.082|23.329|0|0|8.32e-22|2.66e-21|0.865|4,226.276|222.99|
-|SE2_NMPC|0/1|0.0%|108.538|—|—|—|—|—|—|—|—|—|—|
-|SLiFS|1/1|100.0%|28.807|67.602|6,760.213|70.862|0|0|0|1.53e-20|546.521|7,377.596|463.83|
-|STC|0/1|0.0%|24.789|—|—|—|—|—|—|—|—|—|—|
-|TDR_OBCA|1/1|100.0%|25.937|26.232|2,623.173|31.878|0|0.039|0|6.47e-23|411.379|3,066.469|134.35|
-|TPCKC|0/1|0.0%|115.276|—|—|—|—|—|—|—|—|—|—|
-|TriangleArea|1/1|100.0%|17.456|26.850|2,684.980|37.787|0|0|0|0|334.796|3,057.564|133.67|
-|VPF|1/1|100.0%|19.367|22.646|2,264.569|32.264|0|0|0|0|62.763|2,359.596|80.33|
-|GuidanceRules|1/1|100.0%|0.017|17.413|1,741.263|18.743|54.342|2.681|0|2.94e-21|17.974|1,835.003|40.24|
-|FeedbackParking|0/1|0.0%|14.176|—|—|—|—|—|—|—|—|—|—|
-|NeuralFieldParking|1/1|100.0%|6.301|53.514|5,351.433|54.699|0|0|0|2.10e-12|0.991|5,407.123|313.24|
-|HOPE|24/30|80.0%|6.147|84.588|8,458.834|126.050|0|0|0|15,546.228|5.678|24,136.790|1,744.64|
+|BiRRT_HC|30/30|100.0%|0.039|55.815|5,581.461|93.069|0|0|0|1.01e-22|17.504|5,692.034|387.65|
+|BiRRT_HCR|30/30|100.0%|0.158|71.390|7,139.035|91.310|0|0|0|1.06e-22|7.997|7,238.342|520.13|
+|CC_PRM|30/30|100.0%|0.461|53.250|5,324.975|62.688|0|0|0|2.83e-22|4.758|5,392.422|361.98|
+|LamirauxSmooth|30/30|100.0%|16.027|55.858|5,585.783|102.085|0|0|2.53e-28|6.77e-24|9.070|5,696.937|388.07|
+|LaumondRS|30/30|100.0%|15.811|32.397|3,239.656|30.182|0|0|0|2.16e-23|1.632|3,271.470|180.28|
+|RTR_TTS|30/30|100.0%|0.032|60.451|6,045.148|28.131|0|0|0|5.50e-22|138.097|6,211.376|432.14|
+|Sinusoid_RTR|8/30|26.7%|6.141|125.440|12,543.971|203.353|0|0|3.70e-25|9.18e-24|52.577|12,799.901|996.60|
+|BIAGT|1/1|100.0%|3.717|69.591|6,959.079|55.019|0|0|0|8.77e-24|1.168|7,015.266|501.02|
+|BicchiTangents|1/1|100.0%|0.205|42.102|4,210.199|54.082|0|0|0|2.25e-22|2.038|4,266.319|265.51|
+|BL_Dijkstra|1/1|100.0%|7.598|45.140|4,514.017|35.500|0|0|0|989.790|17.902|5,557.209|376.10|
+|CPRM|30/30|100.0%|10.080|79.289|7,928.859|81.643|0|0|2.53e-28|1.46e-24|178.533|8,189.035|601.58|
+|DPGrid|1/1|100.0%|5.951|24.520|2,452.013|22.708|0|0|8.11e-24|1.97e-26|126.680|2,601.401|122.87|
+|GraphBellman|0/1|0.0%|23.417|—|—|—|0|—|—|—|—|—|—|
+|HA_CG|1/1|100.0%|17.161|33.832|3,383.179|36.314|0|0|0|8.85e-13|78.315|3,497.808|199.67|
+|HJBA|30/30|100.0%|0.984|48.947|4,894.739|44.900|0|0|0|3.68e-24|1.629|4,941.268|323.33|
+|OSEHS|0/1|0.0%|97.039|—|—|—|0|—|—|—|—|—|—|
+|RRTStarConnect|30/30|100.0%|0.112|68.269|6,826.911|82.290|0|0|0|8.44e-23|7.579|6,916.780|492.58|
+|SmoothBiRRT|12/30|40.0%|75.445|55.435|5,543.516|67.261|0|0|0|3.27e-23|10.683|5,621.460|381.61|
+|TEB|30/30|100.0%|26.335|34.463|3,446.285|35.208|0|0|0|7.54e-24|82.352|3,563.844|205.32|
+|WGRRT|29/30|96.7%|3.754|62.498|6,249.823|73.879|0|0|0|3.28e-22|4.933|6,328.635|442.19|
+|AnytimePSRO|1/1|100.0%|17.869|19.986|1,998.561|17.135|0|0|0|0|141.987|2,157.683|84.85|
+|BOMP|1/1|100.0%|19.470|22.783|2,278.343|14.949|0|6.162|0|0|288.056|2,587.510|121.68|
+|DFTPAV_Path|1/1|100.0%|22.394|35.876|3,587.595|36.572|0|0|2.53e-28|6.36e-24|7.499|3,631.667|211.13|
+|DL_IAPS_PJSO|1/1|100.0%|16.304|47.032|4,703.155|24.469|0|0|5.92e-24|7.47e-24|2.939|4,730.562|305.28|
+|Eta3|1/1|100.0%|56.482|17.267|1,726.716|32.520|0|0.750|2.53e-28|2.44e-20|1.898|1,761.884|50.95|
+|H_OBCA|1/1|100.0%|18.253|17.006|1,700.570|20.675|0|1.289|0|6.47e-26|4.923|1,727.456|48.00|
+|HyperplaneOCP|1/1|100.0%|76.391|11.420|1,141.974|19.346|0|0|0|6.47e-26|5.914|1,167.234|0|
+|IndirectOCP|1/1|100.0%|22.247|11.773|1,177.329|21.345|0|0|0|0|2.984|1,201.658|2.95|
+|KinoDeform|29/30|96.7%|7.311|40.307|4,030.726|54.985|0|0|0|7.47e-27|2.748|4,088.459|250.27|
+|LIOM|1/1|100.0%|63.413|91.125|9,112.470|155.427|0|0|0|3.36e-15|906.378|10,174.275|771.66|
+|PointPotentialOCP|0/1|0.0%|109.280|—|—|—|0|—|—|—|—|—|—|
+|RITP|1/1|100.0%|15.833|42.021|4,202.082|23.329|0|0|8.32e-25|2.66e-24|0.865|4,226.276|262.08|
+|SE2_NMPC|0/1|0.0%|106.836|—|—|—|0|—|—|—|—|—|—|
+|SLiFS|1/1|100.0%|36.116|41.665|4,166.500|40.203|0|0|0|7.54e-24|310.211|4,516.915|286.98|
+|STC|0/1|0.0%|20.174|—|—|—|0|—|—|—|—|—|—|
+|TDR_OBCA|1/1|100.0%|20.041|26.232|2,623.173|31.878|0|3.909|0|6.47e-26|411.379|3,070.338|163.04|
+|TPCKC|0/1|0.0%|113.719|—|—|—|0|—|—|—|—|—|—|
+|TriangleArea|1/1|100.0%|18.013|19.161|1,916.062|47.365|0|0.572|0|0|279.006|2,243.004|92.16|
+|VPF|1/1|100.0%|17.762|18.143|1,814.292|26.745|0|0|0|0|35.756|1,876.793|60.79|
+|GuidanceRules|0/1|0.0%|0.017|—|—|—|1|—|—|—|—|—|—|
+|FeedbackParking|0/1|0.0%|14.176|—|—|—|0|—|—|—|—|—|—|
+|NeuralFieldParking|1/1|100.0%|6.301|53.514|5,351.433|54.699|0|0|0|2.10e-15|0.991|5,407.123|363.24|
+|HOPE|24/30|80.0%|6.147|84.588|8,458.834|126.050|0|0|0|15.546|5.678|8,606.108|637.31|
 
-[Case data](cases/Case10.mat) · [Plot data](figures/data/HA_CG_10_01.npz) · [Cost key](#the-seven-cost-terms) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-11)
+[Case data](cases/Case10.mat) · [Plot data](figures/data/HA_CG_10_01.npz) · [Cost key](#cost-of-an-accepted-plan) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-11)
 
 ### Case 11
 
@@ -865,55 +876,55 @@ The footprints and signed speeds use **HA_CG, trial 1** throughout. The path len
 
 ![Case 11. HA_CG vehicle footprints and signed reference and tracked speeds.](figures/case-11.png)
 
-**Lowest cost 1,049.330** · TPCKC, trial 1. No contact was detected in either check for this run.
+**Best contact-free cost 914.132** · SE2_NMPC, trial 1.
 
-|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open|Closed|Start|Goal|Track|Cost|Loss %|
+|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open rejects|Closed|Start|Goal|Track|Cost|Loss %|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|BiRRT_HC|30/30|100.0%|0.033|44.303|4,430.343|76.381|0|0|0|4.94e-20|14.719|4,521.443|330.89|
-|BiRRT_HCR|30/30|100.0%|0.095|59.412|5,941.151|76.750|0|0|0|8.80e-20|7.239|6,025.139|474.19|
-|CC_PRM|30/30|100.0%|0.143|45.487|4,548.654|58.261|0|0|0|0.473|4.063|4,611.451|339.47|
-|LamirauxSmooth|30/30|100.0%|0.946|123.251|12,325.117|236.423|0|0|1.97e-23|1.86e-21|17.459|12,578.999|1,098.77|
-|LaumondRS|30/30|100.0%|0.732|38.737|3,873.702|34.221|0|0|0|8.66e-22|0.630|3,908.553|272.48|
-|RTR_TTS|30/30|100.0%|0.059|22.201|2,220.133|28.893|0|0|0|2.39e-19|92.368|2,341.394|123.13|
-|Sinusoid_RTR|30/30|100.0%|0.331|24.983|2,498.339|35.328|0|0|1.97e-22|3.16e-20|19.659|2,553.327|143.33|
-|BIAGT|1/1|100.0%|0.161|39.689|3,968.926|51.333|0|0|0|1.28e-20|0.467|4,020.726|283.17|
-|BicchiTangents|1/1|100.0%|0.220|24.695|2,469.525|29.664|0|0|0|7.28e-21|0.530|2,499.719|138.22|
-|BL_Dijkstra|1/1|100.0%|19.079|42.360|4,235.988|33.744|0|0|0|728,889.394|0.379|733,159.505|69,769.32|
-|CPRM|30/30|100.0%|9.525|44.583|4,458.294|46.468|0|0.014|1.97e-23|2.34e-21|262.067|4,766.843|354.27|
-|DPGrid|1/1|100.0%|8.992|25.325|2,532.462|25.232|0|0|42,172.147|0|164.224|44,894.064|4,178.36|
-|GraphBellman|0/1|0.0%|16.593|—|—|—|—|—|—|—|—|—|—|
-|HA_CG|1/1|100.0%|1.249|39.076|3,907.643|34.212|0|0|0|1.21e-09|1.102|3,942.957|275.76|
-|HJBA|30/30|100.0%|1.025|51.519|5,151.869|60.625|0|0|0|3.23e-20|4.503|5,216.998|397.17|
-|OSEHS|1/1|100.0%|0.719|24.488|2,448.836|32.867|0|0|0|1.85e-21|0.554|2,482.257|136.56|
-|RRTStarConnect|30/30|100.0%|0.085|47.921|4,792.129|61.406|0|0|0|9.65e-20|4.836|4,858.371|363.00|
-|SmoothBiRRT|30/30|100.0%|7.753|46.687|4,668.665|56.327|0|0|0|3.37e-20|5.990|4,730.983|350.86|
-|TEB|30/30|100.0%|11.856|29.526|2,952.612|28.224|0|0|0|1.44e-20|4.446|2,985.282|184.49|
-|WGRRT|28/30|93.3%|6.081|55.057|5,505.687|69.458|0|0|0|3.91e-19|3.687|5,578.832|431.66|
-|AnytimePSRO|1/1|100.0%|9.216|11.429|1,142.918|25.969|0|0|0|0|107.072|1,275.959|21.60|
-|BOMP|1/1|100.0%|6.767|11.953|1,195.250|21.623|0|0|0|0|15.238|1,232.111|17.42|
-|DFTPAV_Path|1/1|100.0%|7.697|19.238|1,923.804|22.087|0|0|1.97e-23|3.22e-21|1.120|1,947.011|85.55|
-|DL_IAPS_PJSO|1/1|100.0%|2.379|52.086|5,208.597|21.727|0|0|5.83e-22|4.37e-20|0.628|5,230.952|398.50|
-|Eta3|1/1|100.0%|63.049|12.078|1,207.801|21.004|0|0|1.36e-22|2.46e-19|1.774|1,230.579|17.27|
-|H_OBCA|1/1|100.0%|9.128|11.110|1,111.004|16.215|0|0|0|6.47e-23|2.026|1,129.244|7.62|
-|HyperplaneOCP|0/1|0.0%|91.664|—|—|—|—|—|—|—|—|—|—|
-|IndirectOCP|0/1|0.0%|25.156|—|—|—|—|—|—|—|—|—|—|
-|KinoDeform|25/30|83.3%|10.762|33.685|3,368.529|51.202|0|0|0|7.88e-25|1.821|3,421.551|226.07|
-|LIOM|1/1|100.0%|90.063|60.313|6,031.258|141.868|0|0|0|8.04e-11|870.469|7,043.596|571.25|
-|PointPotentialOCP|1/1|100.0%|27.249|27.671|2,767.095|14.030|0|0.015|0|6.16e-23|3.411|2,784.552|165.36|
-|RITP|1/1|100.0%|0.916|37.224|3,722.353|19.511|0|0|1.23e-21|4.01e-21|0.380|3,742.244|256.63|
-|SE2_NMPC|0/1|0.0%|94.950|—|—|—|—|—|—|—|—|—|—|
-|SLiFS|1/1|100.0%|21.174|35.145|3,514.510|66.016|0|0|0|1.44e-20|170.750|3,751.276|257.49|
-|STC|0/1|0.0%|12.597|—|—|—|—|—|—|—|—|—|—|
-|TDR_OBCA|1/1|100.0%|11.608|23.331|2,333.109|28.604|0|0|0|0|648.567|3,010.280|186.88|
-|TPCKC|1/1|100.0%|26.473|9.052|905.207|21.214|0|0|0|0|122.909|1,049.330|0|
-|TriangleArea|1/1|100.0%|4.243|11.400|1,140.000|28.967|0|0|0|0|77.893|1,246.860|18.82|
-|VPF|1/1|100.0%|3.562|16.227|1,622.681|23.745|0|0|0|0|23.689|1,670.115|59.16|
-|GuidanceRules|0/1|0.0%|0.002|—|—|—|—|—|—|—|—|—|—|
-|FeedbackParking|0/1|0.0%|4.493|—|—|—|—|—|—|—|—|—|—|
-|NeuralFieldParking|1/1|100.0%|1.592|26.480|2,647.974|34.905|0|0|0|2.03e-06|0.618|2,683.497|155.73|
-|HOPE|29/30|96.7%|2.404|253.088|25,308.826|508.290|0.007|1.15e-04|0|17,363.817|16.649|43,197.588|4,016.68|
+|BiRRT_HC|30/30|100.0%|0.033|44.303|4,430.343|76.381|0|0|0|4.94e-23|14.719|4,521.443|394.62|
+|BiRRT_HCR|30/30|100.0%|0.095|59.412|5,941.151|76.750|0|0|0|8.80e-23|7.239|6,025.139|559.11|
+|CC_PRM|30/30|100.0%|0.143|45.487|4,548.654|58.261|0|0|0|4.73e-04|4.063|4,610.978|404.41|
+|LamirauxSmooth|30/30|100.0%|1.337|123.084|12,308.418|236.426|0|0|1.97e-26|1.86e-24|17.459|12,562.303|1,274.23|
+|LaumondRS|30/30|100.0%|0.785|38.737|3,873.702|34.221|0|0|0|8.66e-25|0.630|3,908.553|327.57|
+|RTR_TTS|30/30|100.0%|0.059|22.201|2,220.133|28.893|0|0|0|2.39e-22|92.368|2,341.394|156.13|
+|Sinusoid_RTR|30/30|100.0%|0.331|24.983|2,498.339|35.328|0|0|1.97e-25|3.16e-23|19.659|2,553.327|179.32|
+|BIAGT|1/1|100.0%|0.161|39.689|3,968.926|51.333|0|0|0|1.28e-23|0.467|4,020.726|339.84|
+|BicchiTangents|1/1|100.0%|0.220|24.695|2,469.525|29.664|0|0|0|7.28e-24|0.530|2,499.719|173.45|
+|BL_Dijkstra|1/1|100.0%|19.079|42.360|4,235.988|33.744|0|0|0|728.889|0.379|4,999.000|446.86|
+|CPRM|30/30|100.0%|9.525|44.583|4,458.294|46.468|0|1.380|1.97e-26|2.34e-24|262.067|4,768.209|421.61|
+|DPGrid|1/1|100.0%|22.634|25.332|2,533.227|25.223|0|0|1.97e-23|0|157.234|2,715.683|197.08|
+|GraphBellman|0/1|0.0%|16.593|—|—|—|0|—|—|—|—|—|—|
+|HA_CG|1/1|100.0%|1.317|22.240|2,223.955|24.102|0|0|0|1.19e-12|22.859|2,270.916|148.42|
+|HJBA|30/30|100.0%|1.025|51.519|5,151.869|60.625|0|0|0|3.23e-23|4.503|5,216.998|470.70|
+|OSEHS|1/1|100.0%|0.719|24.488|2,448.836|32.867|0|0|0|1.85e-24|0.554|2,482.257|171.54|
+|RRTStarConnect|30/30|100.0%|0.085|47.921|4,792.129|61.406|0|0|0|9.65e-23|4.836|4,858.371|431.47|
+|SmoothBiRRT|30/30|100.0%|7.753|46.687|4,668.665|56.327|0|0|0|3.37e-23|5.990|4,730.983|417.54|
+|TEB|30/30|100.0%|14.060|23.621|2,362.145|23.790|0|0|0|3.20e-24|23.132|2,409.067|163.54|
+|WGRRT|28/30|93.3%|6.081|55.057|5,505.687|69.458|0|0|0|3.91e-22|3.687|5,578.832|510.29|
+|AnytimePSRO|1/1|100.0%|4.929|11.370|1,137.017|20.492|0|0|0|0|57.294|1,214.803|32.89|
+|BOMP|1/1|100.0%|11.628|12.434|1,243.393|16.862|0|0|0|0|14.377|1,274.633|39.44|
+|DFTPAV_Path|1/1|100.0%|8.618|19.452|1,945.200|22.020|0|0|1.97e-26|3.96e-24|1.072|1,968.291|115.32|
+|DL_IAPS_PJSO|1/1|100.0%|1.135|52.086|5,208.597|21.727|0|0|5.83e-25|4.37e-23|0.628|5,230.952|472.23|
+|Eta3|1/1|100.0%|12.530|12.078|1,207.801|21.004|0|0|1.36e-25|2.46e-22|1.774|1,230.579|34.62|
+|H_OBCA|1/1|100.0%|5.837|11.246|1,124.611|16.194|0|0|0|0|1.979|1,142.784|25.01|
+|HyperplaneOCP|1/1|100.0%|47.295|8.842|884.219|21.197|0|0|0|0|11.004|916.420|0.25|
+|IndirectOCP|1/1|100.0%|5.965|8.978|897.815|22.260|0|0|0|0|1.817|921.892|0.85|
+|KinoDeform|25/30|83.3%|10.762|33.685|3,368.529|51.202|0|0|0|7.88e-28|1.821|3,421.551|274.29|
+|LIOM|1/1|100.0%|93.198|60.676|6,067.616|118.105|0|0|0|2.79e-17|743.168|6,928.889|657.97|
+|PointPotentialOCP|1/1|100.0%|30.806|9.451|945.088|22.804|0|0|0|6.16e-26|50.469|1,018.360|11.40|
+|RITP|1/1|100.0%|0.897|37.224|3,722.353|19.511|0|0|1.23e-24|4.01e-24|0.380|3,742.244|309.38|
+|SE2_NMPC|1/1|100.0%|62.928|8.770|877.011|22.342|0|0|0|0|14.780|914.132|0|
+|SLiFS|1/1|100.0%|13.590|28.639|2,863.884|62.115|0|0|0|3.20e-24|124.845|3,050.844|233.74|
+|STC|0/1|0.0%|7.748|—|—|—|0|—|—|—|—|—|—|
+|TDR_OBCA|1/1|100.0%|9.258|23.331|2,333.109|28.604|0|0|0|0|648.567|3,010.280|229.30|
+|TPCKC|0/1|0.0%|21.531|—|—|—|0|—|—|—|—|—|—|
+|TriangleArea|1/1|100.0%|4.051|11.618|1,161.759|23.817|0|0|0|0|58.654|1,244.230|36.11|
+|VPF|1/1|100.0%|9.986|22.562|2,256.153|41.606|0|0|0|0|209.858|2,507.617|174.32|
+|GuidanceRules|0/1|0.0%|0.002|—|—|—|0|—|—|—|—|—|—|
+|FeedbackParking|0/1|0.0%|4.493|—|—|—|0|—|—|—|—|—|—|
+|NeuralFieldParking|1/1|100.0%|1.592|26.480|2,647.974|34.905|0|0|0|2.03e-09|0.618|2,683.497|193.56|
+|HOPE|28/30|93.3%|2.404|260.426|26,042.602|524.437|1|0|0|17.984|17.163|26,602.186|2,810.10|
 
-[Case data](cases/Case11.mat) · [Plot data](figures/data/HA_CG_11_01.npz) · [Cost key](#the-seven-cost-terms) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-12)
+[Case data](cases/Case11.mat) · [Plot data](figures/data/HA_CG_11_01.npz) · [Cost key](#cost-of-an-accepted-plan) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-12)
 
 ### Case 12
 
@@ -921,55 +932,55 @@ The footprints and signed speeds use **HA_CG, trial 1** throughout. The path len
 
 ![Case 12. HA_CG vehicle footprints and signed reference and tracked speeds.](figures/case-12.png)
 
-**Lowest cost 1,205.322** · IndirectOCP, trial 1. No contact was detected in either check for this run.
+**Best contact-free cost 1,188.973** · IndirectOCP, trial 1.
 
-|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open|Closed|Start|Goal|Track|Cost|Loss %|
+|Planner|Solved|Success|Plan s|Execution s|100T|Smooth|Open rejects|Closed|Start|Goal|Track|Cost|Loss %|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|BiRRT_HC|30/30|100.0%|0.035|32.181|3,218.098|52.515|0|0|0|1.93e-20|9.982|3,280.595|172.18|
-|BiRRT_HCR|30/30|100.0%|0.120|43.635|4,363.483|56.282|0|0|0|2.36e-20|4.670|4,424.435|267.07|
-|CC_PRM|30/30|100.0%|1.079|49.059|4,905.857|60.847|0|0|0|7.16e-20|4.007|4,970.711|312.40|
-|LamirauxSmooth|30/30|100.0%|12.457|182.464|18,246.439|357.256|0|0|0|2.88e-21|19.920|18,623.615|1,445.12|
-|LaumondRS|30/30|100.0%|12.143|36.734|3,673.427|35.620|0|0|0|1.78e-20|1.166|3,710.213|207.82|
-|RTR_TTS|19/30|63.3%|8.927|795.977|79,597.748|700.741|0|0|0|7.65e-18|961.979|81,260.468|6,641.80|
-|Sinusoid_RTR|3/30|10.0%|5.566|206.750|20,675.010|472.245|0|0|1.32e-22|4.11e-23|158.553|21,305.808|1,667.64|
-|BIAGT|1/1|100.0%|3.208|51.616|5,161.649|54.092|0|0|0|4.99e-21|1.175|5,216.916|332.82|
-|BicchiTangents|1/1|100.0%|0.212|30.223|3,022.304|31.774|0|0|0|4.27e-20|0.489|3,054.568|153.42|
-|BL_Dijkstra|1/1|100.0%|29.621|45.177|4,517.706|44.113|0|0|0|3,061,527.125|1.215|3,066,090.158|254,279.28|
-|CPRM|28/30|93.3%|7.117|70.756|7,075.567|76.433|0|0|0|2.52e-21|112.659|7,264.659|502.72|
-|DPGrid|1/1|100.0%|11.328|24.794|2,479.375|26.205|0|0|32,311.312|0|69.911|34,886.803|2,794.40|
-|GraphBellman|0/1|0.0%|19.430|—|—|—|—|—|—|—|—|—|—|
-|HA_CG|1/1|100.0%|12.873|69.600|6,959.995|54.256|0|0|0|9.59e-09|1.794|7,016.046|482.09|
-|HJBA|30/30|100.0%|0.321|41.479|4,147.893|41.749|0|0|0|4.86e-21|1.826|4,191.467|247.75|
-|OSEHS|1/1|100.0%|15.006|32.137|3,213.667|33.448|0|0|0|1.11e-20|1.295|3,248.410|169.51|
-|RRTStarConnect|30/30|100.0%|0.221|41.810|4,181.012|49.781|0|0|0|1.48e-16|3.681|4,234.474|251.31|
-|SmoothBiRRT|15/30|50.0%|71.390|44.500|4,449.975|51.814|0|0|0|6.12e-19|4.751|4,506.541|273.89|
-|TEB|30/30|100.0%|24.741|59.183|5,918.277|42.978|0|0|0|2.39e-20|48.450|6,009.706|398.60|
-|WGRRT|30/30|100.0%|4.167|51.916|5,191.616|63.164|0|0|0|1.05e-18|2.090|5,256.871|336.14|
-|AnytimePSRO|1/1|100.0%|25.278|21.635|2,163.502|22.547|0|0|0|0|280.931|2,466.980|104.67|
-|BOMP|1/1|100.0%|27.196|17.998|1,799.785|13.137|0|0|0|0|57.497|1,870.419|55.18|
-|DFTPAV_Path|1/1|100.0%|45.254|23.923|2,392.320|29.190|0|0|0|2.05e-20|2.532|2,424.042|101.11|
-|DL_IAPS_PJSO|1/1|100.0%|40.229|45.446|4,544.641|20.834|0|0|5.17e-21|4.58e-20|2.900|4,568.375|279.02|
-|Eta3|1/1|100.0%|70.521|18.344|1,834.446|26.034|0|0.008|2.53e-25|1.96e-21|4.967|1,865.455|54.77|
-|H_OBCA|1/1|100.0%|36.081|17.472|1,747.240|12.200|0|0.015|0|6.47e-23|6.248|1,765.703|46.49|
-|HyperplaneOCP|0/1|0.0%|103.286|—|—|—|—|—|—|—|—|—|—|
-|IndirectOCP|1/1|100.0%|34.301|11.637|1,163.672|22.143|0|0|0|0|19.508|1,205.322|0|
-|KinoDeform|27/30|90.0%|10.101|39.798|3,979.810|61.674|0|0|0|0|2.179|4,043.663|235.48|
-|LIOM|1/1|100.0%|69.700|61.712|6,171.210|203.925|0|0|0|2.52e-10|520.514|6,895.650|472.10|
-|PointPotentialOCP|0/1|0.0%|105.314|—|—|—|—|—|—|—|—|—|—|
-|RITP|1/1|100.0%|12.359|54.857|5,485.706|25.188|0|0|2.28e-22|2.02e-20|0.375|5,511.270|357.24|
-|SE2_NMPC|0/1|0.0%|107.573|—|—|—|—|—|—|—|—|—|—|
-|SLiFS|1/1|100.0%|24.114|63.541|6,354.058|82.783|0|0|0|2.39e-20|634.374|7,071.215|486.67|
-|STC|0/1|0.0%|33.272|—|—|—|—|—|—|—|—|—|—|
-|TDR_OBCA|1/1|100.0%|96.210|20.444|2,044.385|29.649|0|0|0|1.62e-23|274.129|2,348.163|94.82|
-|TPCKC|0/1|0.0%|109.762|—|—|—|—|—|—|—|—|—|—|
-|TriangleArea|1/1|100.0%|14.506|22.301|2,230.096|40.986|0|0|0|0|229.851|2,500.933|107.49|
-|VPF|1/1|100.0%|18.797|16.367|1,636.704|19.209|0|0|0|0|15.206|1,671.120|38.65|
-|GuidanceRules|0/1|0.0%|0.002|—|—|—|—|—|—|—|—|—|—|
-|FeedbackParking|0/1|0.0%|9.177|—|—|—|—|—|—|—|—|—|—|
-|NeuralFieldParking|1/1|100.0%|4.558|42.793|4,279.310|49.112|0|0|0|6.77e-13|1.907|4,330.329|259.27|
-|HOPE|30/30|100.0%|2.188|403.449|40,344.942|721.418|0|0|0|1.97e-05|26.033|41,092.393|3,309.25|
+|BiRRT_HC|30/30|100.0%|0.035|32.181|3,218.098|52.515|0|0|0|1.93e-23|9.982|3,280.595|175.92|
+|BiRRT_HCR|30/30|100.0%|0.120|43.635|4,363.483|56.282|0|0|0|2.36e-23|4.670|4,424.435|272.12|
+|CC_PRM|30/30|100.0%|1.079|49.059|4,905.857|60.847|0|0|0|7.16e-23|4.007|4,970.711|318.07|
+|LamirauxSmooth|30/30|100.0%|12.957|182.464|18,246.439|357.256|0|0|0|2.88e-24|19.920|18,623.615|1,466.36|
+|LaumondRS|30/30|100.0%|12.181|36.734|3,673.427|35.620|0|0|0|1.78e-23|1.166|3,710.213|212.05|
+|RTR_TTS|19/30|63.3%|8.927|795.977|79,597.748|700.741|0|0|0|7.65e-21|961.979|81,260.468|6,734.51|
+|Sinusoid_RTR|3/30|10.0%|5.566|206.750|20,675.010|472.245|0|0|1.32e-25|4.11e-26|158.553|21,305.808|1,691.95|
+|BIAGT|1/1|100.0%|3.208|51.616|5,161.649|54.092|0|0|0|4.99e-24|1.175|5,216.916|338.78|
+|BicchiTangents|1/1|100.0%|0.212|30.223|3,022.304|31.774|0|0|0|4.27e-23|0.489|3,054.568|156.91|
+|BL_Dijkstra|1/1|100.0%|29.621|45.177|4,517.706|44.113|0|0|0|3,061.527|1.215|7,624.561|541.27|
+|CPRM|28/30|93.3%|7.117|70.756|7,075.567|76.433|0|0|0|2.52e-24|112.659|7,264.659|511.00|
+|DPGrid|1/1|100.0%|27.640|24.982|2,498.239|26.337|0|0|7.89e-25|0|59.856|2,584.433|117.37|
+|GraphBellman|0/1|0.0%|19.430|—|—|—|0|—|—|—|—|—|—|
+|HA_CG|1/1|100.0%|12.764|32.128|3,212.770|32.256|0|0|0|1.12e-11|95.400|3,340.425|180.95|
+|HJBA|30/30|100.0%|0.321|41.479|4,147.893|41.749|0|0|0|4.86e-24|1.826|4,191.467|252.53|
+|OSEHS|1/1|100.0%|15.006|32.137|3,213.667|33.448|0|0|0|1.11e-23|1.295|3,248.410|173.21|
+|RRTStarConnect|30/30|100.0%|0.221|41.810|4,181.012|49.781|0|0|0|1.48e-19|3.681|4,234.474|256.15|
+|SmoothBiRRT|15/30|50.0%|71.390|44.500|4,449.975|51.814|0|0|0|6.12e-22|4.751|4,506.541|279.03|
+|TEB|30/30|100.0%|25.038|33.287|3,328.669|31.157|0|0|0|2.12e-23|103.960|3,463.785|191.33|
+|WGRRT|30/30|100.0%|4.167|51.916|5,191.616|63.164|0|0|0|1.05e-21|2.090|5,256.871|342.14|
+|AnytimePSRO|1/1|100.0%|15.912|14.056|1,405.561|24.339|0|0|0|0|309.976|1,739.875|46.33|
+|BOMP|1/1|100.0%|19.813|17.998|1,799.785|13.137|0|0|0|0|57.497|1,870.419|57.31|
+|DFTPAV_Path|1/1|100.0%|34.599|35.328|3,532.774|30.115|0|0|0|2.20e-23|3.225|3,566.114|199.93|
+|DL_IAPS_PJSO|1/1|100.0%|27.767|45.446|4,544.641|20.834|0|0|5.17e-24|4.58e-23|2.900|4,568.375|284.23|
+|Eta3|1/1|100.0%|23.052|18.344|1,834.446|26.034|0|0.815|2.53e-28|1.96e-24|4.967|1,866.261|56.96|
+|H_OBCA|1/1|100.0%|15.152|13.579|1,357.924|16.297|0|0.807|0|1.62e-26|4.092|1,379.120|15.99|
+|HyperplaneOCP|1/1|100.0%|19.998|11.792|1,179.246|27.223|0|0|0|1.62e-26|6.171|1,212.640|1.99|
+|IndirectOCP|1/1|100.0%|18.711|11.642|1,164.234|22.122|0|0|0|0|2.616|1,188.973|0|
+|KinoDeform|27/30|90.0%|10.101|39.798|3,979.810|61.674|0|0|0|0|2.179|4,043.663|240.10|
+|LIOM|1/1|100.0%|47.891|25.631|2,563.080|56.480|0|0|0|2.92e-11|224.023|2,843.583|139.16|
+|PointPotentialOCP|1/1|100.0%|17.491|11.779|1,177.941|28.523|0|1.268|0|4.98e-24|100.034|1,307.766|9.99|
+|RITP|1/1|100.0%|12.334|54.857|5,485.706|25.188|0|0|2.28e-25|2.02e-23|0.375|5,511.270|363.53|
+|SE2_NMPC|1/1|100.0%|40.086|11.827|1,182.697|28.725|0|0|0|0|99.523|1,310.946|10.26|
+|SLiFS|1/1|100.0%|20.303|38.464|3,846.394|38.644|0|0|0|2.12e-23|237.919|4,122.957|246.77|
+|STC|0/1|0.0%|17.876|—|—|—|0|—|—|—|—|—|—|
+|TDR_OBCA|1/1|100.0%|46.132|20.444|2,044.385|29.649|0|0|0|1.62e-26|274.129|2,348.163|97.50|
+|TPCKC|1/1|100.0%|59.487|11.833|1,183.344|27.712|0|2.272|0|0|172.341|1,385.668|16.54|
+|TriangleArea|1/1|100.0%|15.200|14.501|1,450.143|30.580|0|0|0|0|457.559|1,938.282|63.02|
+|VPF|1/1|100.0%|21.463|17.813|1,781.323|32.595|0|0|0|0|52.374|1,866.292|56.97|
+|GuidanceRules|0/1|0.0%|0.002|—|—|—|0|—|—|—|—|—|—|
+|FeedbackParking|0/1|0.0%|9.177|—|—|—|0|—|—|—|—|—|—|
+|NeuralFieldParking|1/1|100.0%|4.558|42.793|4,279.310|49.112|0|0|0|6.77e-16|1.907|4,330.329|264.21|
+|HOPE|30/30|100.0%|2.188|403.449|40,344.942|721.418|0|0|0|1.97e-08|26.033|41,092.393|3,356.13|
 
-[Case data](cases/Case12.mat) · [Plot data](figures/data/HA_CG_12_01.npz) · [Cost key](#the-seven-cost-terms) · [Overall results](#overall-results) · [All scenes](#parking-scenes)
+[Case data](cases/Case12.mat) · [Plot data](figures/data/HA_CG_12_01.npz) · [Cost key](#cost-of-an-accepted-plan) · [Overall results](#overall-results) · [All scenes](#parking-scenes)
 
 ## Run and verify
 
@@ -994,13 +1005,13 @@ python scoring/evaluate.py results/examples/LIOM_01_01.mat
 Follow [SETUP.md](SETUP.md) for MATLAB, external solvers, compiled modules, policy weights and preprocessing. In a fresh MATLAB session at the repository root, run one trial and prepare its scoring input.
 
 ~~~matlab
-[result, receipt] = RunAndExport('GuidanceRules',1,1,'runs');
+[result, receipt] = RunAndExport('GuidanceRules',4,1,'runs');
 ~~~
 
 From the same directory, use Python to score the returned plan and save a replay file.
 
 ~~~sh
-python scoring/evaluate.py runs/receipts/GuidanceRules_01_01.json --archive runs/example.mat --out runs/score.json
+python scoring/evaluate.py runs/receipts/GuidanceRules_04_01.json --archive runs/example.mat --out runs/score.json
 ~~~
 
 For all prescribed trials, use a separate output folder. First run the MATLAB commands, then the Python command.

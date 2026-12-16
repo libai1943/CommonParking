@@ -89,10 +89,10 @@ SUMMARY="""## Overall results
 | Solved · Success | Valid open-loop plans divided by all attempts. The 28 deterministic planners ran once per task (12 attempts each). The 15 stochastic planners ran 30 times per task (360 attempts each). |
 | Plan s | Mean wall time over **all** attempts, including failures and overruns. It includes the measured case-specific search whenever a planner uses that input. See [timing](#timing-and-repeatability). |
 | Execution s | Simulated time from the first vehicle state through completion of tracking and any stop at the end. Average valid trials within each case, then give solved cases equal weight. |
-| Loss % | For each valid attempt, compute **100 × (J / J<sub>best</sub> − 1)**. J<sub>best</sub> is the lowest valid cost observed in the same case across all planners and trials. Average within each case, then give equal weight to each case with a valid result. Lower is better. |
+| Loss % | For each valid attempt, compute **100 × max(J − J<sub>best</sub>, 1000q) / J<sub>best</sub>**. J<sub>best</sub> is the lowest contact-free cost observed in the same case across all planners and trials. Average within each case, then give equal weight to each case with a valid result. Lower is better. |
 | Cases | Number of cases that contribute to mean loss. A zero loss counts. A case with no valid output contributes to the failure rate and stays out of the loss mean. |
 
-**5,304 of 5,736 attempts returned valid plans.** These counts describe planning success. Contact is penalized separately. In [case 02](#case-02) and [case 09](#case-09) the lowest penalized cost includes contact. Both tables also identify the lowest cost with zero detected contact in both checks.
+**TOTAL_VALID of 5,736 attempts returned valid plans.** The open-loop checks rejected OPEN_REJECT submissions for contact. The [starting-state audit](results/initial_states.json) covers all 43 planners. Every scored reference starts from rest with straight front wheels.
 """
 METHODS="""## Methods and publications
 
@@ -105,8 +105,9 @@ RULES="""## How scoring works
 ### What counts as a solution
 
 1. **Finish the solver stage within 100 s.** The planner must report a complete result that meets the applicable solver termination or progress criterion. A candidate left in memory after a failed solve cannot qualify on that basis alone. The [output adapter](scoring/ExportSceneReferences.m) reads the underlying solver flag when a wrapper combines convergence with a separate quality test. The trial record preserves both decisions.
-2. **Connect the prescribed poses.** At both open-loop endpoints the absolute error must be at most 5 cm in each coordinate and at most 1° in wrapped heading. The initial and final speeds must be within 0.01 m/s of rest. The [validity checks](scoring/local_tracking.py) reject malformed samples, disconnected segments, impossible travel times and violations of the physical bounds.
-3. **Score each valid plan.** Contact and imperfect closed-loop tracking add cost. They do not change the planning flag. A failed trial receives no cost or loss. Its measured planning time still counts.
+2. **Connect the prescribed poses.** The submitted start pose and the timed reference must match the task start within 10⁻⁶ in metres and radians, with starting speed within 10⁻⁶ m/s of zero. At the open-loop goal the absolute error must be at most 5 cm in each coordinate and at most 1° in wrapped heading. The final speed must be within 0.01 m/s of rest. The [validity checks](scoring/local_tracking.py) reject malformed samples, disconnected segments, impossible travel times and motion limits exceeded beyond the common numerical tolerance of 0.001 in each quantity’s SI units. The initial state has the stricter tolerances given here.
+3. **Check the start and the submitted footprints.** The timed reference must start with the front wheels straight (numerical tolerance 10⁻⁶ rad). Any contact at a submitted configuration disqualifies the plan. A rejected trial contributes its planning time and receives no execution cost or loss.
+4. **Track and score.** Execute an accepted reference from the prescribed pose with zero speed and steering. Contact during tracking increases cost. Only runs with no detected contact in either check can supply a case reference.
 
 The vehicle has a 2.8 m wheelbase, 0.96 m front overhang, 0.929 m rear overhang and 1.942 m width. Speed is bounded by 2.5 m/s in either direction, acceleration by 1 m/s², steering angle by 0.7 rad and steering rate by 0.5 rad/s. Planners receive a 1 cm allowance on each side. Both collision tests use the uninflated physical rectangle.
 
@@ -120,25 +121,33 @@ The vehicle has a 2.8 m wheelbase, 0.96 m front overhang, 0.929 m rear overhang 
 | Closed loop · q | A common nonlinear model predictive controller tracks the reference at 0.1 s intervals with a 20-step horizon. A bounded bicycle model advances at steps of at most 1 ms. Divide the number of executed frames in contact by all integrated frames, including the first and last. |
 | Contact | The [separating-axis test](scoring/scene_geometry.py) checks each vehicle rectangle against the obstacle polygons. Touching counts as contact. A sample touching two obstacles counts once. Both p and q lie between zero and one. |
 
-An obstacle crossing between two clear optimization nodes adds no open-loop point penalty. If the simulated vehicle contacts an obstacle there, the closed-loop frames contribute to q. A tracker that steers clear of an open-loop contact still leaves the penalty for p in the score.
+Only the submitted configurations enter the open-loop check. The execution check covers the entire simulated motion.
 
-### The seven cost terms
+### Timing a path
 
-**J = 100T + Smooth + Open + Closed + Start + Goal + Track**. The components use seconds, metres and radians, with heading errors normalized by 1°. Planning latency appears only in the timing column.
+A geometric path may start with a curved arc. The car starts with straight wheels and spends the required time steering before departure. For HA_CG and for time profiles generated from the shared circular search path, [the timing routine](+cp/GearRunTiming.m) groups consecutive arcs by travel direction. It averages steering over a 0.5 m window within each group, extending endpoint values at the ends. A forward and backward speed pass enforces acceleration, braking and steering-rate limits. Steering changes inside a group take place in motion. Reversals occur at rest, with time reserved for steering through a discontinuity. The original circular geometry remains the tracking target. The smoothed steering reference can differ from its curvature at a join, and the tracker measures the resulting motion.
+
+The optimizer seed uses a uniform time grid and reserves at least two intervals per moving segment. The actual solver supplies its own time law when it returns a trajectory. Methods that use only the search geometry retain their own construction rules. The [case files](data/shared_seeds_1cm/f080) include the 400-point starting profiles.
+
+### Cost of an accepted plan
+
+**J = 100T + Smooth + Closed + Start + Goal + Track**. The components use seconds, metres and radians, with heading errors normalized by 1°. Planning latency appears only in the timing column.
 
 | Column | Contribution to J | Measurement |
 |---|---|---|
 | 100T | 100 × T | Elapsed closed-loop simulation time to rest, in seconds. |
 | Smooth | 1 × ∫(a² + v²ω²) dt + 1 × ∫φ² dt + 5 × N | All terms use **closed-loop** motion. The symbols denote acceleration a, speed v, steering rate ω and steering angle φ. N counts sign changes after excluding speeds below 0.01 m/s in magnitude. |
-| Open | **100 × p** | Fraction of submitted configurations in contact. |
-| Closed | **10 × q** | Fraction of executed frames in contact. |
-| Start | 100,000 × [(Δx / 0.01)² + (Δy / 0.01)² + (Δθ / 1°)²] | Open-loop initial pose error. |
+| Open | Eligibility check | Contact at any submitted pose excludes the plan. |
+| Closed | **1,000 × q** | Fraction of executed frames in contact. |
+| Start | 100 × [(Δx / 0.01)² + (Δy / 0.01)² + (Δθ / 1°)²] | Open-loop initial pose error. |
 | Goal | Same formula at the target | Open-loop final pose error. |
 | Track | 10,000 × (A + G) × (1 + 10,000 r²) | Discrepancy between planned and executed motion over the full horizon. |
 
 **Tracking.** A sums the absolute triangle areas between corresponding path segments, so deviations on opposite sides cannot cancel. G is the time mean of squared position error plus (2.8 × wrapped heading error in radians)². Project the final executed pose onto the reference using that same pose distance. The last closest sample gives r, the fraction of planned distance still remaining. An early stop can therefore increase the tracking cost even on a straight path.
 
-**Example.** In case 02, GuidanceRules touched obstacles at 28 of 242 submitted poses and 3,353 of 16,235 executed frames. The two contributions are 11.570 and 2.065. Both grow linearly from zero. Even full contact in both checks adds at most 110 points, equivalent to 1.1 s of maneuver duration. This tradeoff makes the contact columns essential when interpreting a low cost.
+**Example.** In case 02, GuidanceRules made contact at 28 of 242 submitted poses. It therefore has no cost or loss. For a valid submission, 1% contact during execution adds 10 points. An open-loop error of 1 mm in a single position coordinate adds 1 point.
+
+**Reference and loss.** Only trials with both contact counts zero can set the case reference R. We report the additive cost J and compute loss by adding the closed-loop contact charge C = 1000q to the positive part of the remaining cost above R. Equivalently, loss (%) = 100 × [max(0, J − C − R) + C] / R. This keeps the entire contact charge even if a shorter execution offsets it in the raw sum. The cost columns remain additive and a trial with contact cannot receive zero loss.
 
 ### Did the tracked vehicle reach the goal region?
 
@@ -146,11 +155,11 @@ The [goal check](scoring/goal_visit.py) inspects every executed frame, including
 
 | Closed-loop diagnostic | Valid plans meeting it |
 |---|---:|
-| Entered the position box at least once | 5,304 / 5,304 |
-| Met position and heading together at least once | 5,299 / 5,304 |
-| Met position and heading together in the final frame | 5,299 / 5,304 |
+| Entered the position box at least once | AT_POSITION / TOTAL_VALID |
+| Met position and heading together at least once | AT_POSE / TOTAL_VALID |
+| Met position and heading together in the final frame | AT_END / TOTAL_VALID |
 
-The five exceptions to the combined test were CPRM (case 01, trials 15 and 21, and case 04, trial 17), IndirectOCP (case 07, trial 1) and TPCKC (case 08, trial 1). The [per-trial diagnostics](results/goal_visits.json) accompany the continuous tracking penalty. The success denominator stays tied to open-loop planning.
+The [per-trial diagnostics](results/goal_visits.json) accompany the tracking penalty. The final pose test and the recorded absolute speed of at most 0.01 m/s refer to the same last frame.
 
 ### Timing and repeatability
 
@@ -160,7 +169,9 @@ For the 22 planners marked in [Implementation adaptations](#implementation-adapt
 
 SEARCH_TIMES_HERE
 
-For example, LIOM in [case 10](#case-10) used 15.764 s for search and 86.385 s for the solver. Its 102.149 s planning time includes both stages. The solver met its deadline.
+For example, the shared search for [case 09](#case-09) takes CASE_TIME s. Each dependent attempt carries that time once, even if its own solver finishes immediately. The combined planning time can exceed 100 s.
+
+**Run conditions.** We reran all 22 search-dependent implementations and DPGrid under the current settings, using six concurrent single-threaded MATLAB workers. Tracking ran separately. For the other 20 implementations, unchanged planner outputs, measured times and execution records support recalculation of the eligibility checks, cost components and case references. Wall times are machine- and load-dependent.
 
 **Execution.** Each valid result has an **execution_s** measured from the first to the last integrated vehicle state. **terminal_hold_s** identifies the part spent settling after the reference ends. **final_speed_mps** records the signed speed at completion. Only execution contributes to the duration term in the cost. The two time columns are reported independently.
 
@@ -170,7 +181,7 @@ The seed is `261210000 + 100 × case_id + trial`, with indices starting at one. 
 """
 CASEINTRO="""## Results by case
 
-Each table covers all 43 planners. **Solved** counts valid runs. **Plan s** averages elapsed planning seconds across every run. **Execution s** averages simulated time to rest for valid runs. The seven cost columns, **Cost** and **Loss %** average valid runs only. A dash means no valid result. A reported zero is measured. A small nonzero number may use scientific notation.
+Each table covers all 43 planners. **Solved** counts valid runs. **Plan s** averages elapsed planning seconds across every run. **Execution s** averages simulated time to rest for valid runs. The six cost columns, **Cost** and **Loss %** average valid runs only. **Open rejects** counts trials rejected for submitted contact. A dash means no valid result. A reported zero is measured. A small nonzero number may use scientific notation.
 
 Each reference below is an individual trial. A stochastic method can supply the lowest-cost trial while its average loss remains positive. The comparison uses full precision before rounding. The [workbook](results/CommonParking.xlsx?raw=true) includes the individual trials below each case table.
 
@@ -199,13 +210,13 @@ python scoring/evaluate.py results/examples/LIOM_01_01.mat
 Follow [SETUP.md](SETUP.md) for MATLAB, external solvers, compiled modules, policy weights and preprocessing. In a fresh MATLAB session at the repository root, run one trial and prepare its scoring input.
 
 ~~~matlab
-[result, receipt] = RunAndExport('GuidanceRules',1,1,'runs');
+[result, receipt] = RunAndExport('GuidanceRules',4,1,'runs');
 ~~~
 
 From the same directory, use Python to score the returned plan and save a replay file.
 
 ~~~sh
-python scoring/evaluate.py runs/receipts/GuidanceRules_01_01.json --archive runs/example.mat --out runs/score.json
+python scoring/evaluate.py runs/receipts/GuidanceRules_04_01.json --archive runs/example.mat --out runs/score.json
 ~~~
 
 For all prescribed trials, use a separate output folder. First run the MATLAB commands, then the Python command.
@@ -243,7 +254,10 @@ def main():
     for r in dataset:grouped[r['case_id'],r['planner']].append(r)
     with (ROOT/'cases/CaseCatalog.csv').open(encoding='utf-8-sig',newline='') as h:
         names={int(r['id']):r['name'] for r in csv.DictReader(h)}
-    pieces=[HEADER,outline(),SUMMARY]
+    visits=load('results/goal_visits.json')
+    total=f'{len(visits):,}'
+    nopen=sum((r.get('open_hit_count',0)>0)for r in dataset)
+    pieces=[HEADER,outline(),SUMMARY.replace('TOTAL_VALID',total).replace('OPEN_REJECT',str(nopen))]
     mainrows=[]
     for m in methods:
         q=by_name[m['planner']]
@@ -269,7 +283,10 @@ The [source papers](#methods-and-publications) describe the planning mechanisms.
         [link(m),mark(m),'Yes' if m['planner'] in shared['planners'] else 'No','Yes' if m['planner'] in mesh else 'No',clean(m['adaptation'])] for m in methods]))
     timing=table(['Case','Search (s)','Case','Search (s)','Case','Search (s)'],'crcrcr',[
         [item for k in (i,i+4,i+8) for item in (f'{k:02}',f"{shared['generation_wall_s'][str(k)]:.7f}")] for i in range(1,5)])
-    pieces.extend([RULES.replace('SEARCH_TIMES_HERE',timing),CASEINTRO,nav()])
+    rules=RULES.replace('SEARCH_TIMES_HERE',timing).replace('TOTAL_VALID',total).replace('CASE_TIME',cell(shared['generation_wall_s']['9']))
+    for token,field in zip(['AT_POSITION','AT_POSE','AT_END'],['entered_position','entered_pose','final_pose']):
+        rules=rules.replace(token, f'{sum(row[field] for row in visits):,}')
+    pieces.extend([rules,CASEINTRO,nav()])
     keys=['execution_s','tf_cost','smoothness_cost','open_collision_penalty','closed_collision_penalty',
           'open_start_penalty','open_goal_penalty','tracking_penalty','total_cost','loss_percent']
     for i in range(1,13):
@@ -279,11 +296,8 @@ The [source papers](#methods-and-publications) describe the planning mechanisms.
         allvalid=[r for r in dataset if r['case_id']==i and r['success']]
         ref=refs[i]
         win=next(r for r in allvalid if r['planner']==ref['planner'] and r['trial']==ref['trial'])
-        bestclear=min((r for r in allvalid if r['open_hit_count']==0 and r['closed_hit_count']==0), key=lambda r:r['total_cost'])
-        note=f"**Lowest cost {cell(ref['cost'])}** · {ref['planner']}, trial {ref['trial']}."
-        if win['open_hit_count'] or win['closed_hit_count']:
-            note+=f" This run had contact at {win['open_hit_count']}/{win['open_pose_count']} submitted poses and {win['closed_hit_count']:,}/{win['closed_frame_count']:,} executed frames. **Lowest cost with no detected contact {cell(bestclear['total_cost'])}** · {bestclear['planner']}, trial {bestclear['trial']}."
-        else:note+=' No contact was detected in either check for this run.'
+        assert win['open_hit_count']==win['closed_hit_count']==0
+        note=f"**Best contact-free cost {cell(ref['cost'])}** · {ref['planner']}, trial {ref['trial']}."
         pieces.append(note)
         lines=[]
         for m in methods:
@@ -291,10 +305,11 @@ The [source papers](#methods-and-publications) describe the planning mechanisms.
             valid=[r for r in attempts if r['success']]
             assert len(attempts)==m['trials']
             stats=[cell(fmean(r[k] for r in valid),2 if k=='loss_percent' else 3) if valid else '—' for k in keys]
+            stats[3]=str(sum(t.get('open_hit_count',0)>0 for t in attempts))
             lines.append([m['planner'],f'{len(valid)}/{len(attempts)}',f'{len(valid)/len(attempts):.1%}',
                           cell(fmean(r['planning_s'] for r in attempts)),*stats])
-        pieces.append(table(['Planner','Solved','Success','Plan s','Execution s','100T','Smooth','Open','Closed','Start','Goal','Track','Cost','Loss %'],'l'+'r'*13,lines))
-        pieces.append(f'[Case data](cases/Case{i:02}.mat) · [Plot data](figures/data/HA_CG_{i:02}_01.npz) · [Cost key](#the-seven-cost-terms) · [Overall results](#overall-results) · [All scenes](#parking-scenes)'+(f' · [Next case](#case-{i+1:02})' if i<12 else ''))
+        pieces.append(table(['Planner','Solved','Success','Plan s','Execution s','100T','Smooth','Open rejects','Closed','Start','Goal','Track','Cost','Loss %'],'l'+'r'*13,lines))
+        pieces.append(f'[Case data](cases/Case{i:02}.mat) · [Plot data](figures/data/HA_CG_{i:02}_01.npz) · [Cost key](#cost-of-an-accepted-plan) · [Overall results](#overall-results) · [All scenes](#parking-scenes)'+(f' · [Next case](#case-{i+1:02})' if i<12 else ''))
     pieces.append(FOOT)
     return '\n\n'.join(p.strip() for p in pieces)+'\n'
 
