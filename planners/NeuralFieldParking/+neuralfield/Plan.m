@@ -2,8 +2,7 @@ function result=Plan(c)
 % Yang & Meng (2003), Eqs. (10)-(13): interleaved neural dynamics and motion.
 result=cp.EmptyResult('NeuralFieldParking',c.id,'path');
 o=cp.Tune('NeuralFieldParking',struct('cellDivisor',20,'nHeading',24,'interpolate',false,'maximumTicks',5000));
-root=fileparts(fileparts(fileparts(fileparts(mfilename('fullpath')))));fieldRoot=fullfile(root,'data','neural_field_1cm');if isfield(o,'cacheTag'),fieldRoot=fullfile(root,'data',o.cacheTag);end;custom=getenv('COMMONPARKING_NEURAL_CACHE');if ~isempty(custom),fieldRoot=custom;end;file=fullfile(fieldRoot,sprintf('Case%d.mat',c.id));
-if isfile(file),stored=load(file,'data');data=stored.data;else,data=neuralfield.NeuralFieldTopology(c);end
+data=neuralfield.NeuralFieldTopology(c);
 assert(isequaln(data.vehicle,c.vehicle),'Neural topology vehicle mismatch.');
 if ~data.valid,result.status.code='goal_configuration_blocked';return;end
 near=data.target;

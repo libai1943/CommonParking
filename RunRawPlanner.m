@@ -7,6 +7,7 @@ arguments
  outputDir (1,1) string = ""
 end
 root=SetupCommonParking();registry=jsondecode(fileread(fullfile(root,'protocol','evaluated_methods.json')));
+if strcmpi(planner,"HA*+CG"),planner="HA_CG";end
 idx=find(strcmpi({registry.planner},planner));assert(isscalar(idx),'Unknown planner. Use the protocol registry.');
 name=registry(idx).planner;
 assert(trial<=registry(idx).trials,'Trial number exceeds the frozen repeat count for this planner.');
@@ -25,7 +26,7 @@ result=RunPlanner(name,caseId,trial);
 assert(strcmp(result.planner,name)&&result.case_id==caseId,'Native planner identity mismatch.');
 row=struct('planner',name,'case_id',caseId,'trial',trial,'seed',seed,'budget_ms',100000, ...
  'solver_stage_s',result.solver_stage_s,'seed_search_s',result.seed_search_s, ...
- 'planning_wall_s',result.computation_time_s,'planner_status',result.status,'has_output',~isempty(result.(result.kind)), ...
+ 'guidance_s',result.guidance_s,'planning_wall_s',result.computation_time_s,'planner_status',result.status,'has_output',~isempty(result.(result.kind)), ...
  'configuration_id',getenv('COMMONPARKING_CONFIGURATION_ID'),'frozen_manifest_sha256',getenv('COMMONPARKING_MANIFEST_SHA256'));
 if strlength(outputDir)>0
  save([stem '.mat'],'result','-v7');

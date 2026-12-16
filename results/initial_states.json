@@ -39,7 +39,7 @@
     "curved_path_departures": 10
   },
   "BOMP": {
-    "scored": 11,
+    "scored": 12,
     "attempts": 12,
     "max_abs_speed_mps": 0.0,
     "max_abs_steer_rad": 0.0,
@@ -117,15 +117,15 @@
     "curved_path_departures": 347
   },
   "DFTPAV_Path": {
-    "scored": 9,
+    "scored": 6,
     "attempts": 12,
     "max_abs_speed_mps": 0.0,
     "max_abs_steer_rad": 0.0,
     "max_abs_xy_m": 0.0,
-    "max_abs_heading_rad": 2.4492935982947064e-16,
+    "max_abs_heading_rad": 5.551115123125783e-17,
     "max_abs_submitted_xy_m": 0.0,
-    "max_abs_submitted_heading_rad": 2.4492935982947064e-16,
-    "max_abs_first_check_component": 2.4492935982947064e-16,
+    "max_abs_submitted_heading_rad": 5.551115123125783e-17,
+    "max_abs_first_check_component": 5.551115123125783e-17,
     "output": "path",
     "curved_path_departures": 0
   },
@@ -218,7 +218,7 @@
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
     "output": "path",
-    "curved_path_departures": 11
+    "curved_path_departures": 12
   },
   "HJBA": {
     "scored": 360,
@@ -234,7 +234,7 @@
     "curved_path_departures": 354
   },
   "HOPE": {
-    "scored": 350,
+    "scored": 349,
     "attempts": 360,
     "max_abs_speed_mps": 0.0,
     "max_abs_steer_rad": 0.0,
@@ -244,7 +244,7 @@
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
     "output": "path",
-    "curved_path_departures": 350
+    "curved_path_departures": 349
   },
   "H_OBCA": {
     "scored": 12,
@@ -299,7 +299,7 @@
     "curved_path_departures": 0
   },
   "LIOM": {
-    "scored": 12,
+    "scored": 7,
     "attempts": 12,
     "max_abs_speed_mps": 0.0,
     "max_abs_steer_rad": 0.0,
@@ -416,7 +416,7 @@
     "curved_path_departures": 0
   },
   "SE2_NMPC": {
-    "scored": 9,
+    "scored": 10,
     "attempts": 12,
     "max_abs_speed_mps": 0.0,
     "max_abs_steer_rad": 0.0,
@@ -507,7 +507,7 @@
     "curved_path_departures": 0
   },
   "TPCKC": {
-    "scored": 8,
+    "scored": 7,
     "attempts": 12,
     "max_abs_speed_mps": 0.0,
     "max_abs_steer_rad": 0.0,

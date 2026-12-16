@@ -1,0 +1,220 @@
+{
+  "AnytimePSRO": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "BIAGT": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "BL_Dijkstra": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "BOMP": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "BiRRT_HC": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "BiRRT_HCR": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "BicchiTangents": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "CC_PRM": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "CPRM": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "DFTPAV_Path": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "DL_IAPS_PJSO": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "DPGrid": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "Eta3": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "FeedbackParking": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "GraphBellman": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "GuidanceRules": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "HA_CG": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "HJBA": {
+    "charged_inputs": [
+      "guidance_s"
+    ],
+    "notes": "Charge the case-specific reachable set and safe candidate set once. Sampling and branch solves run on the solver clock."
+  },
+  "HOPE": {
+    "charged_inputs": [],
+    "notes": "Time the map, reset, inference, online maneuvers and native output conversion. Generic policy training and loading are outside the clock."
+  },
+  "H_OBCA": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "HyperplaneOCP": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "IndirectOCP": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "KinoDeform": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "LIOM": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "LamirauxSmooth": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "LaumondRS": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "NeuralFieldParking": {
+    "charged_inputs": [],
+    "notes": "Build the topology inside the solver clock on each call."
+  },
+  "OSEHS": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "PointPotentialOCP": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "RITP": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "RRTStarConnect": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "RTR_TTS": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "SE2_NMPC": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "SLiFS": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "STC": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "Sinusoid_RTR": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "SmoothBiRRT": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "TDR_OBCA": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "TEB": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "TPCKC": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "TriangleArea": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "VPF": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "WGRRT": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  }
+}

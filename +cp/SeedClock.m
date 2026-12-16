@@ -1,5 +1,5 @@
 function seconds=SeedClock(action,key,value)
-% Charge an actually reused hybrid A* search once per input and attempt.
+% Charge each task-specific input once per attempt, even on repeated reads.
 persistent files elapsed
 if isempty(elapsed) || strcmp(action,'reset')
     files={}; elapsed=0;

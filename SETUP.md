@@ -58,13 +58,13 @@ $env:COMMONPARKING_PYTHON = (Get-Command python).Source
 
 The [manifest](planners/HOPE/checkpoint.json) identifies the external release by SHA-256 for 22 source files with normalized line endings and the two binary files `HOPE_SAC1.pt` and `autoencoder.pt`. The runner checks the SAC1 digest before loading. A changed upstream file requires a matching checkout. Policy initialization precedes online timing.
 
-## Offline data
+## Reusable task inputs
 
-The physical model is loaded by `LoadCase`. The planning model has a 1 cm envelope at the front, rear and both sides. Offline preparation occurs before the online planner clock starts.
+The physical model is loaded by `LoadCase`. The planning model has a 1 cm envelope at the front, rear and both sides. The measurements for reusable task-specific inputs are charged to each consuming call.
 
 - `data/shared_seeds_1cm/f080` contains 12 shared hybrid A* search initializations and their swept-body checks. The steering-curvature fraction used for these seeds is 0.8. The consuming planner checks the case and geometry before reuse. To regenerate in a separate directory, set `COMMONPARKING_SEED_OUTPUT` and run `PrepareSafeSeeds(0.8)`. Set `COMMONPARKING_SHARED_SEEDS` to that parent directory for use.
 - `data/hjba_guidance_1cm` contains 12 HJBA candidate-pose sets. `PrepareHJBAOffline(folder)` rebuilds them using the HJBA kernel. Set `COMMONPARKING_HJBA_GUIDANCE` to select this directory.
-- The larger neural field caches are generated locally. Run the following in MATLAB. Set `COMMONPARKING_NEURAL_CACHE` first to choose a writable directory outside the source tree. With no override, the default is `data/neural_field_1cm`.
+- NeuralFieldParking constructs the topology in the timed solver. Optional topology checks use separate local files. Run the following in MATLAB. Set `COMMONPARKING_NEURAL_CACHE` first to choose a writable directory outside the source tree. With no override, the default is `data/neural_field_1cm`.
 
 ~~~matlab
 PrepareNeuralTopology();
@@ -84,7 +84,7 @@ disp(result.status)
 disp(record.planning_wall_s)
 ~~~
 
-Each planner also provides `Run_<name>(caseId,trial,outputDir)`. The first two arguments are one-based. The runner uses a single MATLAB computational thread, seed `261210000 + 100*caseId + trial`, and the repeat count in [the registry](protocol/evaluated_methods.json). Leave `COMMONPARKING_TUNING` unset for the [published settings](protocol/selected_settings.json). The solver stage has a 100 s budget. Planning time also includes the measured generation time for any reused hybrid A* search input. The [timing protocol](README.md#timing-and-repeatability) reports closed-loop execution separately. Some native solvers stop earlier under method-specific limits.
+Each planner also provides `Run_<name>(caseId,trial,outputDir)`. The first two arguments are one-based. The runner uses a single MATLAB computational thread, seed `261210000 + 100*caseId + trial`, and the repeat count in [the registry](protocol/evaluated_methods.json). Leave `COMMONPARKING_TUNING` unset for the [published settings](protocol/selected_settings.json). The solver stage has a 100 s budget. Planning time also includes the measured generation time for any reused hybrid A* search input with its swept-body check or the HJBA task guidance. The [timing protocol](README.md#timing-and-repeatability) reports closed-loop execution separately. Some native solvers stop earlier under method-specific limits.
 
 The example creates `HA_CG_01_01.mat` with the native `result` structure and a matching JSON record. The MAT preserves the returned path or trajectory and available solver and diagnostic fields. JSON records status, output presence, seed and timing. A candidate may be present even if a native check fails. Preserve both fields for the separate scoring step. Existing records are protected from overwrite. Omit the output directory for an in-memory call.
 

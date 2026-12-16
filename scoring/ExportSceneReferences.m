@@ -19,10 +19,11 @@ for k=1:numel(items)
   r.path.native_curvature=struct('type','hcr','start',r.diagnostics.start,'controls',r.diagnostics.controls);
  end
  assert(isfield(r,'solver_stage_s')&&isfield(r,'seed_search_s'),'Use a timed native result with a recorded initialization and solver stage.');
- assert(abs(r.computation_time_s-r.solver_stage_s-r.seed_search_s)<1e-8,'Inconsistent planning time.');
+ if ~isfield(r,'guidance_s'),assert(~strcmp(r.planner,'HJBA'),'A complete HJBA timing record is required.');r.guidance_s=0;end
+ assert(abs(r.computation_time_s-r.solver_stage_s-r.seed_search_s-r.guidance_s)<1e-8,'Inconsistent planning time.');
  withinBudget=r.solver_stage_s<=100;
  row=struct('planner',r.planner,'case_id',r.case_id,'trial',item.trial,'seed',item.seed, ...
- 'planning_s',r.computation_time_s,'solver_stage_s',r.solver_stage_s,'seed_search_s',r.seed_search_s, ...
+ 'planning_s',r.computation_time_s,'guidance_s',r.guidance_s,'solver_stage_s',r.solver_stage_s,'seed_search_s',r.seed_search_s, ...
  'source_file',item.source_file,'native_status',r.status, ...
  'success',logical(r.status.success)&&withinBudget,'failure_reason','','reference_file','');
  nativeOverride=false;
@@ -87,7 +88,7 @@ for k=1:numel(items)
      row.success=false;row.failure_reason='Native path does not reach the prescribed start/goal pose.';write(target,row);continue;
     end
    end
-   contract=[char(r.planner),fileread(which('cp.GearRunTiming')),fileread(which('cpe.MakeReference')),fileread(which('parking.StoppedSteeringTiming')),fileread(which('parking.SampledCurvatureTiming')),fileread(which('parking.CurvatureTiming'))];
+   contract=[char(r.planner),fileread(which('cp.GearRunTiming')),fileread(which('hacg.Profile')),fileread(which('cpe.MakeReference')),fileread(which('parking.StoppedSteeringTiming')),fileread(which('parking.SampledCurvatureTiming')),fileread(which('parking.CurvatureTiming'))];
    raw=r.(r.kind);md=java.security.MessageDigest.getInstance('SHA-256');md.update(getByteStreamFromArray(struct('kind',r.kind,'raw',raw,'caseData',c,'reference_engine',contract)));digest=typecast(md.digest(),'uint8');key=lower(reshape(dec2hex(digest,2)',1,[]));
    refFile=fullfile(cache,[key '.mat']);
    if ~isfile(refFile)

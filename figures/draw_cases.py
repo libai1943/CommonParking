@@ -51,7 +51,7 @@ def panel(i,row):
     ax.plot(*path[:,:2].T,color=PATH,lw=1.45)
     ax.margins(.067);ax.xaxis.set_major_locator(MaxNLocator(5,integer=True));ax.yaxis.set_major_locator(MaxNLocator(5,integer=True))
     ax.tick_params(length=2.5,pad=3,labelsize=8);ax.set_xlabel('x (m)',labelpad=1);ax.set_ylabel('y (m)',labelpad=1)
-    fig.text(.046,.919,f'{i:02}    HA_CG   /   Planned footprints',weight='bold',size=11.2)
+    fig.text(.046,.919,f'{i:02}    HA*+CG   /   Planned footprints',weight='bold',size=11.2)
     fig.add_artist(Line2D([.427,.427],[.1,.932],lw=.8,color='#dae3eb',transform=fig.transFigure))
     fig.text(.473,.919,'Signed speed',weight='bold',size=11.2)
     fig.text(.957,.919,f'{s[-1]:.2f} m   ·   {t[-1]:.2f} s',ha='right',size=10.4,color=NOTE)

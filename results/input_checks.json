@@ -1,0 +1,307 @@
+{
+  "engine_sha256": "cce2effd7ca817cd424bcb94d42325065a6f19d3fa7d79114e2b6de9e9a51d6b",
+  "checked": 5296,
+  "by_planner": {
+    "AnytimePSRO": {
+      "checked": 12,
+      "max_registration_m": 0.0,
+      "max_registration_rad": 0.0,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "BIAGT": {
+      "checked": 11,
+      "max_registration_m": 1.7820846620300082e-05,
+      "max_registration_rad": 5.360818583710625e-06,
+      "min_poses": 137,
+      "max_poses": 295
+    },
+    "BL_Dijkstra": {
+      "checked": 11,
+      "max_registration_m": 3.144567829881926e-05,
+      "max_registration_rad": 9.459402134814887e-06,
+      "min_poses": 170,
+      "max_poses": 1118
+    },
+    "BOMP": {
+      "checked": 12,
+      "max_registration_m": 4.511459568295306e-05,
+      "max_registration_rad": 1.5965449215116223e-05,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "BiRRT_HC": {
+      "checked": 359,
+      "max_registration_m": 9.341390260224863e-05,
+      "max_registration_rad": 2.8100515978124463e-05,
+      "min_poses": 195,
+      "max_poses": 1452
+    },
+    "BiRRT_HCR": {
+      "checked": 340,
+      "max_registration_m": 7.807751839428654e-05,
+      "max_registration_rad": 2.3420795104645013e-05,
+      "min_poses": 198,
+      "max_poses": 1766
+    },
+    "BicchiTangents": {
+      "checked": 10,
+      "max_registration_m": 4.966101054798904e-06,
+      "max_registration_rad": 1.4938890040561148e-06,
+      "min_poses": 444,
+      "max_poses": 1047
+    },
+    "CC_PRM": {
+      "checked": 360,
+      "max_registration_m": 6.131153511433903e-05,
+      "max_registration_rad": 1.8380105390569664e-05,
+      "min_poses": 200,
+      "max_poses": 969
+    },
+    "CPRM": {
+      "checked": 347,
+      "max_registration_m": 2.403387823480878e-12,
+      "max_registration_rad": 7.229772336359019e-13,
+      "min_poses": 300,
+      "max_poses": 2180
+    },
+    "DFTPAV_Path": {
+      "checked": 6,
+      "max_registration_m": 0.01303219239947483,
+      "max_registration_rad": 0.003207491967832904,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "DL_IAPS_PJSO": {
+      "checked": 12,
+      "max_registration_m": 4.722182809387622e-05,
+      "max_registration_rad": 3.284953585525052e-05,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "DPGrid": {
+      "checked": 11,
+      "max_registration_m": 3.7696465427783795e-12,
+      "max_registration_rad": 2.6050273049804673e-12,
+      "min_poses": 472,
+      "max_poses": 1379
+    },
+    "Eta3": {
+      "checked": 10,
+      "max_registration_m": 5.958869057175613e-05,
+      "max_registration_rad": 0.00010324163899144702,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "FeedbackParking": {
+      "checked": 4,
+      "max_registration_m": 1.1771148924981272e-11,
+      "max_registration_rad": 1.5090151350705128e-12,
+      "min_poses": 56403,
+      "max_poses": 118410
+    },
+    "GraphBellman": {
+      "checked": 1,
+      "max_registration_m": 2.8386964039474628e-05,
+      "max_registration_rad": 8.539289268139072e-06,
+      "min_poses": 290,
+      "max_poses": 290
+    },
+    "GuidanceRules": {
+      "checked": 1,
+      "max_registration_m": 2.4537171619817186e-05,
+      "max_registration_rad": 6.136111619536866e-06,
+      "min_poses": 306,
+      "max_poses": 306
+    },
+    "HA_CG": {
+      "checked": 12,
+      "max_registration_m": 2.638444512797282e-07,
+      "max_registration_rad": 6.328729806881483e-08,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "HJBA": {
+      "checked": 360,
+      "max_registration_m": 3.4069375437596114e-05,
+      "max_registration_rad": 1.02486568096527e-05,
+      "min_poses": 191,
+      "max_poses": 609
+    },
+    "HOPE": {
+      "checked": 349,
+      "max_registration_m": 0.010782214817328342,
+      "max_registration_rad": 0.0032250251704386557,
+      "min_poses": 166,
+      "max_poses": 49810
+    },
+    "H_OBCA": {
+      "checked": 12,
+      "max_registration_m": 0.0,
+      "max_registration_rad": 0.0,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "HyperplaneOCP": {
+      "checked": 11,
+      "max_registration_m": 0.0,
+      "max_registration_rad": 0.0,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "IndirectOCP": {
+      "checked": 9,
+      "max_registration_m": 0.0,
+      "max_registration_rad": 0.0,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "KinoDeform": {
+      "checked": 332,
+      "max_registration_m": 5.75161939395605e-06,
+      "max_registration_rad": 2.5811769235328792e-06,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "LIOM": {
+      "checked": 7,
+      "max_registration_m": 0.0,
+      "max_registration_rad": 0.0,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "LamirauxSmooth": {
+      "checked": 360,
+      "max_registration_m": 2.161381297553139e-12,
+      "max_registration_rad": 5.329070518200751e-13,
+      "min_poses": 681,
+      "max_poses": 5392
+    },
+    "LaumondRS": {
+      "checked": 360,
+      "max_registration_m": 2.5096244216242906e-05,
+      "max_registration_rad": 7.484988350459076e-06,
+      "min_poses": 133,
+      "max_poses": 329
+    },
+    "NeuralFieldParking": {
+      "checked": 12,
+      "max_registration_m": 2.4598287409003203e-05,
+      "max_registration_rad": 7.399589879941715e-06,
+      "min_poses": 148,
+      "max_poses": 317
+    },
+    "OSEHS": {
+      "checked": 9,
+      "max_registration_m": 1.6926994335874475e-05,
+      "max_registration_rad": 5.091932373302299e-06,
+      "min_poses": 141,
+      "max_poses": 287
+    },
+    "PointPotentialOCP": {
+      "checked": 8,
+      "max_registration_m": 1.2560739669470201e-15,
+      "max_registration_rad": 0.0,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "RITP": {
+      "checked": 12,
+      "max_registration_m": 2.517040688017814e-05,
+      "max_registration_rad": 1.2061554938602725e-05,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "RRTStarConnect": {
+      "checked": 360,
+      "max_registration_m": 7.823880576598408e-05,
+      "max_registration_rad": 2.353558462253602e-05,
+      "min_poses": 185,
+      "max_poses": 945
+    },
+    "RTR_TTS": {
+      "checked": 326,
+      "max_registration_m": 5.418644608611477e-05,
+      "max_registration_rad": 1.719181199644204e-05,
+      "min_poses": 472,
+      "max_poses": 37312
+    },
+    "SE2_NMPC": {
+      "checked": 10,
+      "max_registration_m": 0.0,
+      "max_registration_rad": 0.0,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "SLiFS": {
+      "checked": 12,
+      "max_registration_m": 0.0,
+      "max_registration_rad": 0.0,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "STC": {
+      "checked": 8,
+      "max_registration_m": 0.0,
+      "max_registration_rad": 0.0,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "Sinusoid_RTR": {
+      "checked": 199,
+      "max_registration_m": 4.4393264580119626e-12,
+      "max_registration_rad": 9.325873406851315e-13,
+      "min_poses": 873,
+      "max_poses": 7799
+    },
+    "SmoothBiRRT": {
+      "checked": 265,
+      "max_registration_m": 6.4065569481279e-05,
+      "max_registration_rad": 1.927203030227531e-05,
+      "min_poses": 184,
+      "max_poses": 1323
+    },
+    "TDR_OBCA": {
+      "checked": 11,
+      "max_registration_m": 0.0,
+      "max_registration_rad": 0.0,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "TEB": {
+      "checked": 360,
+      "max_registration_m": 0.0,
+      "max_registration_rad": 0.0,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "TPCKC": {
+      "checked": 7,
+      "max_registration_m": 0.0,
+      "max_registration_rad": 0.0,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "TriangleArea": {
+      "checked": 12,
+      "max_registration_m": 0.0,
+      "max_registration_rad": 0.0,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "VPF": {
+      "checked": 12,
+      "max_registration_m": 0.0,
+      "max_registration_rad": 0.0,
+      "min_poses": 400,
+      "max_poses": 400
+    },
+    "WGRRT": {
+      "checked": 354,
+      "max_registration_m": 3.59075413675049e-05,
+      "max_registration_rad": 1.0801608879784652e-05,
+      "min_poses": 121,
+      "max_poses": 804
+    }
+  }
+}

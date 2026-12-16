@@ -12,16 +12,15 @@ import json, hashlib, math, time
 import numpy as np
 from scene_geometry import footprint_collision
 
-CONFIG = dict(version='gear-run-v4', initial_steering_tolerance_rad=1e-6, starting_state_tolerance=1e-6, control_dt_s=.1, prediction_nodes=20,
+CONFIG = dict(version='execution-v5', initial_steering_tolerance_rad=1e-6, starting_state_tolerance=1e-6, control_dt_s=.1, prediction_nodes=20,
               rest_speed_mps=.01, max_hold_steps=100,
               integration_dt_s=.001,
               tracking_weights=[100.,100.,50.,5.,1.], terminal_factor=5.,
               input_weight=.01, input_difference_weight=.05,
               native_xy_validity_m=.05, native_heading_validity_rad=math.pi/180,
-              numeric_bound_tolerance=.001, boundary_xy_scale_m=.01,
-              boundary_heading_scale_rad=math.pi/180, boundary_weight=100.,
+              numeric_bound_tolerance=.001, terminal_pose_weight=10000.,
               time_weight=100., effort_weight=1., steering_weight=1.,
-              switch_weight=5., open_collision_weight=0.,
+              switch_weight=5., closed_collision_step=10000.,
               closed_collision_weight=1000., tracking_weight=1e4,
               tracking_heading_length_m=2.8, incomplete_progress_multiplier=1e4)
 TRACKER_SETTINGS=Path(__file__).with_name('tracker_settings.json')
@@ -109,9 +108,13 @@ def validity(q,c):
         reason.append('Open-loop front wheels do not start straight.')
     # Each stored segment must allow a continuous bounded-speed connection.
     # Small transcription defects are assessed through tracking, not gated out.
-    d=np.linalg.norm(np.diff(z[:,:2],axis=0),axis=1);allowed=v['vmax']*np.diff(t)+.05
-    angular=np.abs(np.diff(z[:,2]));angleallowed=v['vmax']*math.tan(v['phimax'])/v['lw']*np.diff(t)+math.radians(2)
+    dt=np.diff(t);d=np.linalg.norm(np.diff(z[:,:2],axis=0),axis=1);allowed=(v['vmax']+.001)*dt+.002
+    angular=np.abs(np.diff(z[:,2]));angleallowed=(v['vmax']+.001)*math.tan(v['phimax']+.001)/v['lw']*dt+.001
     if np.any(d>allowed) or np.any(angular>angleallowed):reason.append('Disconnected adjacent native trajectory samples.')
+    # Bound changes of the states themselves even when reported controls look legal.
+    if (np.any(abs(np.diff(z[:,3]))>(v['amax']+.001)*dt+1e-9) or
+        np.any(abs(np.diff(z[:,4]))>(v['wmax']+.001)*dt+1e-9)):
+        reason.append('Speed or steering changes faster than its actuator limit.')
     length=float(np.sum(d));T=float(t[-1]);amax=v['amax'];vmax=v['vmax']
     rest_distance=amax*T*T/4 if T<=2*vmax/amax else vmax*(T-vmax/amax)
     if length>rest_distance+.05:reason.append('Open-loop duration cannot support the total distance under the fixed rest-to-rest speed/acceleration bounds.')
@@ -119,12 +122,20 @@ def validity(q,c):
     # A per-knot tolerance must not accumulate into a hidden teleport when an
     # inconsistent path is oversampled. Also check displacement over windows.
     mileage=np.r_[0.,np.cumsum(d)];grid=np.unique(np.r_[np.arange(0,T,.1),T]);local=np.interp(grid,t,mileage)
-    if np.any(np.diff(local)>vmax*np.diff(grid)+.05):reason.append('A native trajectory window exceeds the fixed translational speed envelope.')
+    if np.any(np.diff(local)>(vmax+.001)*np.diff(grid)+.005):reason.append('A native trajectory window exceeds the fixed translational speed envelope.')
     return not reason,' '.join(reason),e
 
-def boundary_penalty(e):
-    # No dead band: even a valid but inaccurate OPEN-loop endpoint costs more.
-    return CONFIG['boundary_weight']*float(np.sum((e/[CONFIG['boundary_xy_scale_m'],CONFIG['boundary_xy_scale_m'],CONFIG['boundary_heading_scale_rad']])**2))
+def executed_penalties(dx,dy,yaw,hits,frames):
+    """Metres and shortest angular difference in radians. All are terminal frame values."""
+    if not (0<=hits<=frames and frames>0 and np.isfinite([dx,dy,yaw]).all()):
+        raise ValueError('Invalid terminal pose or contact counts')
+    heading=abs(float(wrap(yaw)))
+    return dict(terminal_dx_m=float(dx),terminal_dy_m=float(dy),terminal_heading_error_rad=heading,
+                terminal_position_penalty=CONFIG['terminal_pose_weight']*(abs(float(dx))+abs(float(dy))),
+                terminal_heading_penalty=CONFIG['terminal_pose_weight']*heading,
+                closed_collision_penalty=CONFIG['closed_collision_step']*int(hits>0)+CONFIG['closed_collision_weight']*(hits/frames))
+
+COST_TERMS=('tf_cost','smoothness_cost','tracking_penalty','closed_collision_penalty','terminal_position_penalty','terminal_heading_penalty')
 
 def track(q,c,commands=None):
     """Track the full reference and hold its final pose to operational rest.
@@ -183,7 +194,21 @@ def track(q,c,commands=None):
         raise ValueError('Extra or missing terminal commands')
     return traces[:used],np.asarray(controls),dict(tracker='receding-horizon nonlinear MPC; bounded perfect bicycle chassis',tracker_numerical_non_success_steps=int(failures),tracker_max_equality_residual=resmax,tracking_wall_s=time.perf_counter()-clock)
 
-def evaluate(q,c,submitted,commands=None,keep_trace=False):
+def registration(q,submitted,mesh_t=None):
+    """Match collision samples to the actual tracked input, accounting for path retiming."""
+    t,z=reference_matrix(q)
+    def distance(a):
+        return np.r_[0.,np.cumsum(np.linalg.norm(np.diff(a[:,:2],axis=0),axis=1))]
+    if mesh_t is not None and np.size(mesh_t)>0 and abs(mesh_t[-1]-t[-1])<1e-4:
+        u=np.asarray(mesh_t);v=t
+    else:
+        u=distance(submitted);v=distance(z)
+        if min(u[-1],v[-1])<=1e-10:return math.inf,math.inf
+        u=u/u[-1];v=v/v[-1]
+    delta=sample(v,z[:,:3],u)-submitted
+    return float(np.max(np.linalg.norm(delta[:,:2],axis=1))),float(np.max(np.abs(wrap(delta[:,2]))))
+
+def evaluate(q,c,submitted,commands=None,keep_trace=False,mesh_t=None):
     valid,reason,errors=validity(q,c)
     if not valid:return dict(valid=False,failure_reason=reason)
     submitted=np.asarray(submitted,dtype=float)
@@ -194,6 +219,19 @@ def evaluate(q,c,submitted,commands=None,keep_trace=False):
     delta[2]=wrap(delta[2])
     if np.max(abs(delta))>CONFIG['starting_state_tolerance']:
         return dict(valid=False,failure_reason='First submitted configuration differs from the task start.')
+    enderr=submitted[-1]-np.array([task['xf'],task['yf'],task['thetaf']])
+    enderr[2]=wrap(enderr[2])
+    if max(abs(enderr[:2]))>CONFIG['native_xy_validity_m']+1e-8 or abs(enderr[2])>CONFIG['native_heading_validity_rad']+1e-8:
+        return dict(valid=False,failure_reason='Last submitted configuration does not reach the prescribed goal pose.')
+    # Check for breaks in the submitted poses as well as in the timed reference.
+    # The envelope matches a segment on the submitted clock or a sampled path.
+    seg=np.linalg.norm(np.diff(submitted[:,:2],axis=0),axis=1)
+    turn=abs(wrap(np.diff(submitted[:,2])))
+    if len(seg)<2 or max(seg)>1. or max(turn)>.4:
+        return dict(valid=False,failure_reason='Disconnected or insufficiently resolved submission.')
+    mismatch,turn_error=registration(q,submitted,mesh_t)
+    if mismatch>CONFIG['native_xy_validity_m']+1e-8 or turn_error>CONFIG['native_heading_validity_rad']+1e-8:
+        return dict(valid=False,failure_reason='Submitted collision poses disagree with the timed reference.')
     openhit=footprint_collision(submitted,c)
     if openhit.any():
         return dict(valid=False,failure_reason='Contact at a submitted open-loop configuration.',
@@ -222,11 +260,9 @@ def evaluate(q,c,submitted,commands=None,keep_trace=False):
     steer=float(np.sum(h*(phi[:-1]**2+phi[:-1]*phi[1:]+phi[1:]**2)/3))
     signs=np.sign(velocity[np.abs(velocity)>=.01]);switches=int(np.sum(signs[1:]!=signs[:-1]))
     parts=dict(tf_cost=CONFIG['time_weight']*T,smoothness_cost=CONFIG['effort_weight']*eff+CONFIG['steering_weight']*steer+CONFIG['switch_weight']*switches,
-               open_collision_penalty=CONFIG['open_collision_weight']*of,
-               closed_collision_penalty=CONFIG['closed_collision_weight']*cf,
-               open_start_penalty=boundary_penalty(errors[0]),open_goal_penalty=boundary_penalty(errors[1]),
+               **executed_penalties(closed[-1,0]-task['xf'],closed[-1,1]-task['yf'],closed[-1,2]-task['thetaf'],int(closedhit.sum()),len(closedhit)),
                tracking_penalty=CONFIG['tracking_weight']*(area+gapmean)*completion_factor)
-    result=dict(valid=True,initial_steering_rad=float(z[0,4]),initial_speed_mps=float(z[0,3]),**parts,total_cost=float(sum(parts.values())),open_collision_fraction=of,closed_collision_fraction=cf,tracking_absolute_area_m2=area,tracking_mean_squared_pose_gap=gapmean,projected_uncompleted_fraction=remaining,tracking_completion_multiplier=completion_factor,open_boundary_errors=errors.tolist(),engine_sha256=ENGINE,**diagnostics)
+    result=dict(valid=True,initial_steering_rad=float(z[0,4]),initial_speed_mps=float(z[0,3]),**parts,total_cost=float(sum(parts[key] for key in COST_TERMS)),open_collision_fraction=of,closed_collision_fraction=cf,tracking_absolute_area_m2=area,tracking_mean_squared_pose_gap=gapmean,projected_uncompleted_fraction=remaining,tracking_completion_multiplier=completion_factor,open_boundary_errors=errors.tolist(),engine_sha256=ENGINE,**diagnostics)
     result.update(execution_s=T,terminal_hold_s=round(T-float(t[-1]),10),
                   final_speed_mps=float(velocity[-1]),
                   open_hit_count=int(openhit.sum()),open_pose_count=len(openhit),

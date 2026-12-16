@@ -59,7 +59,9 @@ for uniform=[false true]
  moving=abs(q.v)>1e-8;begin=find(diff([false;moving])==1);last=find(diff([moving;false])==-1);
  assert(numel(begin)==2 && q.v(begin(1))>0 && q.v(begin(2))<0 && last(1)+1<begin(2));
  assert(abs(q.phi(1))<1e-8 && max(abs(q.v([1 end])))<1e-8);
- assert(max(abs(diff(q.phi)./diff(q.t)))<=v.wmax+1e-7 && max(abs(diff(q.v)./diff(q.t)))<=v.amax+1e-7);
+ assert(max(abs(diff(q.v)./diff(q.t)))<=v.amax+1e-7);
+ assert(max(abs(diff(q.phi)))>.1);
+ expected=atan(v.lw*arcs.primitives(:,2));assert(all(min(abs(q.phi(moving)-expected'),[],2)<1e-9));
  if uniform,assert(numel(q.t)==400 && max(abs(diff(diff(q.t))))<1e-8);end
 end
 end

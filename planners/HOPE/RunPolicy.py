@@ -191,9 +191,10 @@ def main():
                 torch.manual_seed(seed)
                 env.action_space.seed(seed)
                 data = loadmat(args.cases / f'Case{case_id:02}.mat', simplify_cells=True)['caseData']
+                started = time.perf_counter()
                 env_raw.map = CaseMap(data)
                 planner.reset()
-                started = time.perf_counter()
+                setup_s = time.perf_counter() - started
                 obs = env.reset()
                 previous = obs['target']
                 for step in range(1, configs.TOLERANT_TIME + 1):
@@ -208,12 +209,13 @@ def main():
                         planner.set_planner_path(info['path_to_dest'])
                     if done:
                         break
+                seconds = time.perf_counter() - started
                 status = info['status']
                 result = {
                     'case_id': case_id, 'trial': trial, 'seed': seed, 'checkpoint': args.checkpoint, 'padding_m': args.padding,
-                    'seconds': time.perf_counter() - started,
-                    'status': status.name if time.perf_counter()-started <= args.budget_s else 'PLANNING_DEADLINE',
-                    'success': status == Status.ARRIVED and time.perf_counter()-started <= args.budget_s,
+                    'seconds': seconds, 'map_and_reset_s': setup_s,
+                    'status': status.name if seconds <= args.budget_s else 'PLANNING_DEADLINE',
+                    'success': status == Status.ARRIVED and seconds <= args.budget_s,
                     'budget_ms': int(args.budget_s * 1000), 'arrival_criterion': {'position_per_axis_m': args.arrival_m, 'heading_deg': args.arrival_deg},
                     'primitives': [p for p in env_raw.vehicle.primitives if abs(p[0]) > 1e-10],
                     'last_pose': env_raw.vehicle.state.get_pos(),

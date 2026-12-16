@@ -8,7 +8,10 @@ if raw.success
  p=cp.PathFromArcs([c.task.x0 c.task.y0 c.task.theta0],raw.primitives,c.vehicle,o.spacing);
  b=teb.Initialize([p.x p.y p.theta],o,'global_hybrid_astar');
  if isfield(o,'stoppedSeed')&&o.stoppedSeed
-  q=cp.OptimizationSeed(c,raw,o.constraintNodes);b.pose=[q.x q.y q.theta q.v q.phi];b.dt=diff(q.t);
+  % Initialize the elastic band from the unmodified search arcs. No CG
+  % iterations are used. Build rate-limited poses and controls together.
+  bp=hacg.ContinuousPath(c,raw);
+  q=hacg.Profile(bp,c.vehicle,o.constraintNodes,false);b.pose=[q.x q.y q.theta q.v q.phi];b.dt=diff(q.t);
  end
  b.signature=teb.Signature(b.pose(:,1:2),env);candidates=b;
 end

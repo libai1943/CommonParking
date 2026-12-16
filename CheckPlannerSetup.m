@@ -52,7 +52,6 @@ row('HOPE source and SAC1 checkpoint',isfile(fullfile(hope,'configs.py'))&&isfil
 seed=envOr('COMMONPARKING_SHARED_SEEDS',fullfile(root,'data','shared_seeds_1cm'));
 row('Hybrid A* search seeds',hasCases(fullfile(seed,'f080')));
 row('HJBA guidance',hasCases(envOr('COMMONPARKING_HJBA_GUIDANCE',fullfile(root,'data','hjba_guidance_1cm'))));
-row('Neural field caches',hasCases(envOr('COMMONPARKING_NEURAL_CACHE',fullfile(root,'data','neural_field_1cm'))));
 report=table(string(labels(:)),logical(ready(:)),'VariableNames',{'Component','Found'});
 disp(report);
 if ~all(ready),fprintf('See SETUP.md for dependencies used by individual methods.\n');end

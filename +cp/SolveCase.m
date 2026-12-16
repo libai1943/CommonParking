@@ -11,7 +11,7 @@ switch name
         canonical = 'RRTStarConnect'; planner = @rrtstarconnect.Plan;kind='path';
     case "NEURALFIELDPARKING"
         canonical = 'NeuralFieldParking'; planner = @neuralfield.Plan;kind='path';
-    case {"HA_CG","HA+CG"}
+    case {"HA_CG","HA*+CG"}
         canonical = 'HA_CG'; planner = @hacg.Plan;kind='path';
     case "STC"
         canonical = 'STC'; planner = @stc.Plan;kind='trajectory';

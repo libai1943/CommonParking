@@ -1,0 +1,152 @@
+{
+  "BL_Dijkstra": {
+    "family": "State-Space Sampling and Search",
+    "repetitions": 1,
+    "source_key": "A0010"
+  },
+  "BOMP": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0263"
+  },
+  "BiRRT_HC": {
+    "family": "Geometric and Analytical Construction Methods",
+    "repetitions": 30,
+    "source_key": "A0007"
+  },
+  "CC_PRM": {
+    "family": "Geometric and Analytical Construction Methods",
+    "repetitions": 30,
+    "source_key": "A0064"
+  },
+  "CPRM": {
+    "family": "State-Space Sampling and Search",
+    "repetitions": 30,
+    "source_key": "A0267"
+  },
+  "DFTPAV_Path": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0084"
+  },
+  "DL_IAPS_PJSO": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0355"
+  },
+  "FeedbackParking": {
+    "family": "Simulation-Based Methods",
+    "repetitions": 1,
+    "source_key": "A0185"
+  },
+  "GuidanceRules": {
+    "family": "Knowledge-Based Inference Methods",
+    "repetitions": 1,
+    "source_key": "A0276"
+  },
+  "HA_CG": {
+    "family": "State-Space Sampling and Search",
+    "repetitions": 1,
+    "source_key": "A0049"
+  },
+  "HJBA": {
+    "family": "State-Space Sampling and Search",
+    "repetitions": 30,
+    "source_key": "A0036"
+  },
+  "HOPE": {
+    "family": "Learning-Based Methods",
+    "repetitions": 30,
+    "source_key": "A0109"
+  },
+  "H_OBCA": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0339"
+  },
+  "IndirectOCP": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0231"
+  },
+  "LIOM": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0173"
+  },
+  "LamirauxSmooth": {
+    "family": "Geometric and Analytical Construction Methods",
+    "repetitions": 30,
+    "source_key": "A0140"
+  },
+  "LaumondRS": {
+    "family": "Geometric and Analytical Construction Methods",
+    "repetitions": 30,
+    "source_key": "A0145"
+  },
+  "NeuralFieldParking": {
+    "family": "Simulation-Based Methods",
+    "repetitions": 1,
+    "source_key": "A0319"
+  },
+  "OSEHS": {
+    "family": "State-Space Sampling and Search",
+    "repetitions": 1,
+    "source_key": "A0028"
+  },
+  "PointPotentialOCP": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0132"
+  },
+  "RITP": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0176"
+  },
+  "RRTStarConnect": {
+    "family": "State-Space Sampling and Search",
+    "repetitions": 30,
+    "source_key": "A0130"
+  },
+  "SE2_NMPC": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0255"
+  },
+  "Sinusoid_RTR": {
+    "family": "Geometric and Analytical Construction Methods",
+    "repetitions": 30,
+    "source_key": "A0222"
+  },
+  "TDR_OBCA": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0086"
+  },
+  "TEB": {
+    "family": "State-Space Sampling and Search",
+    "repetitions": 30,
+    "source_key": "A0254"
+  },
+  "TPCKC": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0072"
+  },
+  "TriangleArea": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0161"
+  },
+  "VPF": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0338"
+  },
+  "WGRRT": {
+    "family": "State-Space Sampling and Search",
+    "repetitions": 30,
+    "source_key": "A0298"
+  }
+}

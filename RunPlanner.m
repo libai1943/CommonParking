@@ -8,7 +8,7 @@ SetupCommonParking();c=LoadCase(caseId);root=fileparts(mfilename('fullpath'));
 cp.SeedClock('reset');
 if strcmpi(plannerName,'HOPE')
  result=hopeadapter.Plan(c,trial);
- result.solver_stage_s=result.computation_time_s;result.seed_search_s=0;
+ result.solver_stage_s=result.computation_time_s;result.seed_search_s=0;result.guidance_s=0;
  return
 end
 if isempty(getenv('COMMONPARKING_SHARED_SEEDS')),setenv('COMMONPARKING_SHARED_SEEDS',fullfile(root,'data','shared_seeds_1cm'));end
@@ -27,7 +27,9 @@ if strcmp(result.kind,'path')&&~isempty(result.path)&&~isempty(file)&&isfile(fil
 end
 result.solver_stage_s=toc(clock);
 result.seed_search_s=cp.SeedClock('read');
-result.computation_time_s=result.solver_stage_s+result.seed_search_s;
+result.guidance_s=0;
+if strcmp(result.planner,'HJBA'),result.guidance_s=result.seed_search_s;result.seed_search_s=0;end
+result.computation_time_s=result.solver_stage_s+result.seed_search_s+result.guidance_s;
 result.diagnostics.budget=cp.Budget('info');result.diagnostics.budget_ms=100000;
 if result.solver_stage_s>100
  result.diagnostics.status_before_budget=result.status;

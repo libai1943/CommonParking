@@ -3,7 +3,10 @@ function [samples,report,grid,value,safe]=Guidance(c,o)
 cp.Budget('check');
 cache=getenv('COMMONPARKING_HJBA_GUIDANCE');file=fullfile(cache,sprintf('Case%d.mat',c.id));
 if ~isempty(cache)&&isfile(file)
- data=load(file,'candidate_poses','base_report');
+ data=load(file,'candidate_poses','base_report','offline_wall_s','task','obstacle','vehicle','config');
+ assert(isequaln(data.task,c.task)&&isequaln(data.vehicle,c.vehicle)&&isequaln(data.obstacle,c.obstacle),'HJBA cache does not match the task.');
+ cfg=o;cfg=rmfield(cfg,'seedBase');assert(isequaln(cfg,data.config),'HJBA cache settings mismatch.');
+ cp.SeedClock('charge',file,data.offline_wall_s);
  chosen=randperm(size(data.candidate_poses,1),min(o.connectedCount,size(data.candidate_poses,1)));
  samples=data.candidate_poses(chosen,:);report=data.base_report;report.samples=samples;
  report.offline_guidance=true;grid=[];value=[];safe=[];return

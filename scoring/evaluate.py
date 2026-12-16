@@ -7,12 +7,12 @@ import numpy as np
 from scipy.io import loadmat, savemat
 from local_tracking import evaluate, FIELDS
 from submission import submitted, OPT
-from goal_visit import goal_visit
 
-def assess(q,case,poses,commands=None,retain=False):
-    info=evaluate(q,case,poses,commands,keep_trace=True)
+
+def assess(q,case,poses,commands=None,retain=False,mesh_t=None):
+    info=evaluate(q,case,poses,commands,keep_trace=True,mesh_t=mesh_t)
     if info['valid']:
-        info['goal_visit']=goal_visit(info.pop('trace'),case['task'])
+        info.pop('trace')
         if not retain:
             info.pop('control_updates')
     return info
@@ -25,7 +25,7 @@ def replay(path, retrack=False):
             raise ValueError('Invalid replay mesh')
     row={k:data[k] for k in ('planner','case_id','trial')}
     row.update(assess(data['reference'],data['caseData'],data['submitted'],
-                        None if retrack else data['control_updates']))
+                        None if retrack else data['control_updates'],mesh_t=data.get('mesh_t')))
     row['success']=row.pop('valid')
     return row
 
@@ -33,9 +33,9 @@ def score(receipt,archive):
     source=json.loads(receipt.read_text(encoding='utf-8-sig'))
     if source.get('reference_conversion_error'):
         raise ValueError(source['failure_reason'])
-    row={k:source[k] for k in ('planner','case_id','trial','seed','planning_s','solver_stage_s','seed_search_s','success')}
-    clocks=[row[k] for k in ('solver_stage_s','seed_search_s','planning_s')]
-    if not np.all(np.isfinite(clocks)) or min(clocks)<0 or abs(sum(clocks[:2])-clocks[2])>1e-8:
+    row={k:source[k] for k in ('planner','case_id','trial','seed','planning_s','solver_stage_s','seed_search_s','guidance_s','success')}
+    clocks=[row[k] for k in ('solver_stage_s','seed_search_s','guidance_s','planning_s')]
+    if not np.all(np.isfinite(clocks)) or min(clocks)<0 or abs(sum(clocks[:3])-clocks[3])>1e-8:
         raise ValueError('Planning time must include measured initialization exactly once')
     row['native_code']=source['native_status']['code']
     row['native_success']=source['native_status']['success']
@@ -50,7 +50,7 @@ def score(receipt,archive):
         raise ValueError('Receipt, output and case must agree')
     p,t=submitted(r)
     q=f['q'];c=f['caseData']
-    info=assess(q,c,p,retain=bool(archive))
+    info=assess(q,c,p,retain=bool(archive),mesh_t=t)
     row['success']=info.pop('valid')
     if archive and row['success']:
         data={k:row[k] for k in ('planner','case_id','trial')}

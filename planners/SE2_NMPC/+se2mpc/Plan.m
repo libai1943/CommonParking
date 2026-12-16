@@ -9,7 +9,7 @@ if any(endpointDistance<o.clearance-o.feasibilityTolerance,'all')
 end
 raw=cp.InitialSearch(c,o.search);result.diagnostics.search=raw;
 if ~raw.success,result.status.code='initialization_failed';result.status.message='The disclosed Hybrid A* seed failed.';return;end
-initial=cp.OptimizationSeed(c,raw,o.intervals+1);
+initial=cp.RateBoundedSeed(c,raw,o.intervals+1);
 [q,solver,details]=se2mpc.Solve(c,initial,polygons,o);result.solver=solver;
 result.diagnostics.initial=initial;result.diagnostics.native=details;
 if solver.success

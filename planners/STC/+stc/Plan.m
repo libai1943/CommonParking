@@ -5,7 +5,7 @@ raw=cp.InitialSearch(c,options.search);
 result.solver.search_success=raw.success;
 if ~raw.success,result.status.code='search_failed';result.status.message='Hybrid A* failed.';return;end
 % The paper's initialization is Hybrid A* plus minimum-time longitudinal
-% timing. It does not use the HA+CG smoother or insert stops at every arc.
+% timing. It does not use the HA*+CG smoother or insert stops at every arc.
 initial=cp.OptimizationSeed(c,raw,options.nodes);
 history=cell(0,1);
 for k=1:size(options.discPartitions,1)

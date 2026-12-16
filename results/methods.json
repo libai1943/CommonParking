@@ -184,7 +184,7 @@
     "citation": "Dmitri Dolgov et al., “Path planning for autonomous vehicles in unknown semi-structured environments,” International Journal of Robotics Research, 2010.",
     "doi": "10.1177/0278364909359210",
     "trials": 1,
-    "adaptation": "Generate the guide at 80% of the steering curvature limit. Use conjugate-gradient smoothing with the body allowance already applied and time each uninterrupted forward or reverse run."
+    "adaptation": "Refine search arcs by conjugate gradients. Match the endpoints of each gear segment by integrating the reconstructed curvature, then limit speed by steering rate, acceleration and braking."
   },
   {
     "planner": "HJBA",
@@ -195,7 +195,7 @@
     "citation": "Xuemin Chi et al., “Fast path planning for autonomous vehicle parking with safety-guarantee using Hamilton-Jacobi reachability,” IEEE Transactions on Vehicular Technology, 2026.",
     "doi": "10.1109/TVT.2026.3677282",
     "trials": 30,
-    "adaptation": "Precompute case guidance for the common geometry. Run the bidirectional search with up to eight workers and allow steering stops in the path clock."
+    "adaptation": "Charge the complete reachable-set and safe-candidate preparation to each attempt. Run the bidirectional search with up to eight workers and allow steering stops in the path clock."
   },
   {
     "planner": "HOPE",
@@ -206,7 +206,7 @@
     "citation": "Mingyang Jiang et al., “HOPE: A reinforcement learning-based hybrid policy path planner for diverse parking scenarios,” IEEE Transactions on Intelligent Transportation Systems, 2025.",
     "doi": "10.1109/TITS.2025.3550417",
     "trials": 30,
-    "adaptation": "Use the released HOPE_SAC1.pt policy on the CPU. Convert each map to the policy frame with 10 m padding and cap the rollout at 2,000 steps."
+    "adaptation": "Use the released HOPE_SAC1.pt policy on the CPU. Convert each map to the policy frame with 10 m padding and cap the rollout at 2,000 steps. Include map setup and reset in every trial."
   },
   {
     "planner": "H_OBCA",
@@ -228,7 +228,7 @@
     "citation": "Jiayu Fan, Nikolce Murgovski, and Jun Liang, “Efficient optimization-based trajectory planning for unmanned systems in confined environments,” IEEE Transactions on Intelligent Transportation Systems, 2024.",
     "doi": "10.1109/TITS.2024.3436045",
     "trials": 1,
-    "adaptation": "Initialize separating planes from adjacent vehicle footprints and obstacle edges. Use 399 intervals and a 90 s native solver CPU limit."
+    "adaptation": "Initialize the separating planes on a reconstructed, rate-bounded search path with straight wheels at both ends. Use 399 intervals and a 90 s native solver CPU limit."
   },
   {
     "planner": "IndirectOCP",
@@ -261,7 +261,7 @@
     "citation": "Bai Li et al., “Optimization-based trajectory planning for autonomous parking with irregularly placed obstacles: A lightweight iterative framework,” IEEE Transactions on Intelligent Transportation Systems, 2022.",
     "doi": "10.1109/TITS.2021.3109011",
     "trials": 1,
-    "adaptation": "Use a 4 × 2 disc cover with fixed corridor boxes in each subproblem. Use a uniform gear-run seed, 0.1 m corridor expansion steps and up to 12 outer updates."
+    "adaptation": "Use a 4 × 2 disc cover, a finite-rate lift of the unmodified search arcs for the first corridor, 0.1 m expansion steps and up to 12 outer updates."
   },
   {
     "planner": "LamirauxSmooth",
@@ -294,7 +294,7 @@
     "citation": "Simon X. Yang and Max Q.-H. Meng, “Real-time collision-free motion planning of a mobile robot using a neural dynamics-based approach,” IEEE Transactions on Neural Networks, 2003.",
     "doi": "10.1109/TNN.2003.820618",
     "trials": 1,
-    "adaptation": "Discretize heading into 36 bins, interpolate field values and cap propagation at 10,000 ticks. Prepare the neighborhood topology for each map."
+    "adaptation": "Discretize heading into 36 bins, interpolate field values and cap propagation at 10,000 ticks. Prepare the neighborhood topology inside every timed call."
   },
   {
     "planner": "OSEHS",
@@ -360,7 +360,7 @@
     "citation": "Christoph Rösmann, Artemi Makarow, and Torsten Bertram, “Online motion planning based on nonlinear model predictive control with non-Euclidean rotation groups,” European Control Conference, 2021.",
     "doi": "10.23919/ECC54610.2021.9654872",
     "trials": 1,
-    "adaptation": "Express the static maneuver at the rear axle with 399 intervals and wrapped heading differences. Check the endpoint gap before refinement."
+    "adaptation": "Initialize the 399 intervals with a finite-rate steering profile ending at zero. Use the rear axle, wrapped heading differences and the prescribed start and goal."
   },
   {
     "planner": "SLiFS",
@@ -426,7 +426,7 @@
     "citation": "Christoph Rösmann, Frank Hoffmann, and Torsten Bertram, “Integrated online trajectory planning and optimization in distinctive topologies,” Robotics and Autonomous Systems, 2017.",
     "doi": "10.1016/j.robot.2016.11.007",
     "trials": 30,
-    "adaptation": "Initialize with stops at reversals. Use weights of 100,000,000 for actuator limits, 1,000,000 for dynamics and 100,000 for obstacles, with ten LM iterations per configured stage."
+    "adaptation": "Build an initial finite-rate band from the search arcs, with stops at reversals. Use weights of 100,000,000 for actuator limits, 1,000,000 for dynamics and 100,000 for obstacles, with ten LM iterations per configured stage."
   },
   {
     "planner": "TPCKC",

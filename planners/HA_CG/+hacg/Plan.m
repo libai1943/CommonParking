@@ -1,5 +1,5 @@
 function result = Plan(c)
-% Dolgov et al., IJRR 2010: Hybrid A* followed by nonlinear conjugate gradient.
+% Dolgov et al., IJRR 2010: Hybrid A* search followed by nonlinear conjugate gradient.
 cp.Budget('check');
 options = hacg.Config();
 result = cp.EmptyResult('HA_CG',c.id,'path');
@@ -19,8 +19,7 @@ if ~raw.success
 end
 stageClock=tic;[smoothed,details] = hacg.Smooth(c,raw,options.cg);
 timings.cg_wall_s=toc(stageClock);stageClock=tic;
-cfg = BenchmarkConfig(); t = c.task;
-result.path = cp.PathFromArcs([t.x0 t.y0 t.theta0],smoothed.primitives,c.vehicle,cfg.output.path_spacing_max_m);
+[result.path,mesh]=hacg.ContinuousPath(c,smoothed);
 timings.output_wall_s=toc(stageClock);
 result.status.success = true;
 result.status.code = 'path_found';
@@ -32,12 +31,6 @@ if ~isempty(details.fine.runs),result.solver.fine_cg_exitflag=details.fine.runs{
 result.solver.retained_search_path = details.coarse.returned_input && details.fine.returned_input;
 result.diagnostics.search = raw;
 result.diagnostics.cg = details;
-clock=details.fine.reference_clock;
-offsets=[0;cumsum(clock.counts-1)];
-blocks=cell(size(clock.counts));
-for phase=1:numel(blocks)
-    blocks{phase}=details.fine.returned_knots(offsets(phase)+1:offsets(phase+1)+1,:);
-end
-result.diagnostics.optimization_mesh=cp.CollisionMesh(blocks,clock.durations,'Global fixed pre-CG clock, path only');
+result.diagnostics.optimization_mesh=mesh;
 result.diagnostics.timings=timings;
 end

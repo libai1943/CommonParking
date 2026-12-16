@@ -18,10 +18,15 @@ else
         'phi',atan(c.vehicle.lw*[curvature;curvature(end)]),'gear',gear, ...
         'cusp_indices',[1;find(diff(gear)~=0)+1;size(q,1)]);
 end
-seed=cp.EmptyResult('LIOM_initial_path',c.id,'path');seed.path=p;
-reference=cpe.MakeReference(seed,c);initial=cpe.ReferenceAt(reference,linspace(0,reference.tf,options.nodes)',c.vehicle);
-if isfield(options,'stoppedSeed')&&options.stoppedSeed&&raw.success
- mode='uniform_phase';if isfield(options,'seedMode'),mode=options.seedMode;end;initial=cp.OptimizationSeed(c,raw,options.nodes,mode);
+if raw.success&&isfield(options,'stoppedSeed')&&options.stoppedSeed
+    % Use the search primitives as supplied. Within the LIOM solve, lift them
+    % to a finite-rate initial corridor reference before the first outer step.
+    band=hacg.ContinuousPath(c,raw);
+    initial=hacg.Profile(band,c.vehicle,options.nodes,false);
+else
+    seed=cp.EmptyResult('LIOM_initial_path',c.id,'path');seed.path=p;
+    reference=cpe.MakeReference(seed,c);
+    initial=cpe.ReferenceAt(reference,linspace(0,reference.tf,options.nodes)',c.vehicle);
 end
 % The time grid is uniform and the paper uses forward Euler dynamics.
 initial.omega=max(-c.vehicle.wmax,min(c.vehicle.wmax,[diff(initial.phi)./diff(initial.t);0]));
