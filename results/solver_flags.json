@@ -1,0 +1,90 @@
+[
+  {
+    "planner": "PointPotentialOCP",
+    "case_id": 2,
+    "trial": 1,
+    "solver_success": true,
+    "solver_flag": 1,
+    "wrapper_code": "ocp_or_mesh_check_failed",
+    "dense_check": {
+      "passed": 0,
+      "max_ode_defect": 9.91066366223814e-07,
+      "max_point_potential": 0.01075827969284926,
+      "max_bound_violation": 0,
+      "samples": 3193,
+      "step_s": 0.005202937162561602
+    },
+    "mesh_tolerance": 0.0001,
+    "constraint_tolerance": 1e-07,
+    "submitted_count": 400,
+    "submitted_contact_count": 0,
+    "closed_contact_frames": 28,
+    "open_eligible": true
+  },
+  {
+    "planner": "PointPotentialOCP",
+    "case_id": 10,
+    "trial": 1,
+    "solver_success": true,
+    "solver_flag": 1,
+    "wrapper_code": "ocp_or_mesh_check_failed",
+    "dense_check": {
+      "passed": 0,
+      "max_ode_defect": 1.7315787883553924e-06,
+      "max_point_potential": 0.013259603382888785,
+      "max_bound_violation": 0,
+      "samples": 3193,
+      "step_s": 0.004375430855588647
+    },
+    "mesh_tolerance": 0.0001,
+    "constraint_tolerance": 1e-07,
+    "submitted_count": 400,
+    "submitted_contact_count": 0,
+    "closed_contact_frames": 29,
+    "open_eligible": true
+  },
+  {
+    "planner": "PointPotentialOCP",
+    "case_id": 11,
+    "trial": 1,
+    "solver_success": true,
+    "solver_flag": 1,
+    "wrapper_code": "ocp_or_mesh_check_failed",
+    "dense_check": {
+      "passed": 0,
+      "max_ode_defect": 4.7145500436940324e-07,
+      "max_point_potential": 0.0009536089344801546,
+      "max_bound_violation": 0,
+      "samples": 3193,
+      "step_s": 0.0029195227373595128
+    },
+    "mesh_tolerance": 0.0001,
+    "constraint_tolerance": 1e-07,
+    "submitted_count": 400,
+    "submitted_contact_count": 0,
+    "closed_contact_frames": 0,
+    "open_eligible": true
+  },
+  {
+    "planner": "PointPotentialOCP",
+    "case_id": 12,
+    "trial": 1,
+    "solver_success": true,
+    "solver_flag": 1,
+    "wrapper_code": "ocp_or_mesh_check_failed",
+    "dense_check": {
+      "passed": 0,
+      "max_ode_defect": 7.54905403188566e-07,
+      "max_point_potential": 0.009648948522337664,
+      "max_bound_violation": 0,
+      "samples": 3193,
+      "step_s": 0.0036843619192196467
+    },
+    "mesh_tolerance": 0.0001,
+    "constraint_tolerance": 1e-07,
+    "submitted_count": 400,
+    "submitted_contact_count": 0,
+    "closed_contact_frames": 15,
+    "open_eligible": true
+  }
+]

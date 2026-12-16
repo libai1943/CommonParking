@@ -150,6 +150,23 @@ def verify(examples):
         if name in OPT:assert item['min_poses']==item['max_poses']==400
     keys={(r['planner'],r['case_id'],r['trial']):r for r in rows}
     assert len(rows)==len(keys)==status['trial_rows']==5736
+    exceptions=read('results/solver_flags.json')
+    overrides={(r['planner'],r['case_id'],r['trial']) for r in rows if r['success'] and not r['native_success']}
+    assert len(exceptions)==len(overrides)==4
+    for item in exceptions:
+        key=(item['planner'],item['case_id'],item['trial'])
+        overrides.remove(key)
+        trial=keys[key]
+        assert item['solver_success'] and item['solver_flag']==1 and item['open_eligible']
+        assert item['wrapper_code']==trial['native_code']
+        detail=item['dense_check']
+        assert not detail['passed'] and detail['samples']==3193
+        assert detail['max_point_potential']>item['constraint_tolerance']
+        assert detail['max_ode_defect']<=item['mesh_tolerance']
+        assert detail['max_bound_violation']<=item['constraint_tolerance']
+        assert item['submitted_count']==trial['open_pose_count']==400
+        assert item['submitted_contact_count']==trial['open_hit_count']==0
+        assert item['closed_contact_frames']==trial['closed_hit_count']
     assert set(keys)=={(p,i,j) for p,n in expected.items() for i in range(1,13) for j in range(1,n+1)}
     assert Counter(r['planner'] for r in rows if r['success'])==status['valid_by_method']
     inventory=read('protocol/timing.json')
