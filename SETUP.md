@@ -84,7 +84,7 @@ disp(result.status)
 disp(record.planning_wall_s)
 ~~~
 
-Each planner also provides `Run_<name>(caseId,trial,outputDir)`. The first two arguments are one-based. The runner uses a single MATLAB computational thread, seed `261210000 + 100*caseId + trial`, and the repeat count in [the registry](protocol/evaluated_methods.json). Leave `COMMONPARKING_TUNING` unset for the [published settings](protocol/selected_settings.json). The common online budget is 100 seconds per call. Some native solvers stop earlier under method-specific limits.
+Each planner also provides `Run_<name>(caseId,trial,outputDir)`. The first two arguments are one-based. The runner uses a single MATLAB computational thread, seed `261210000 + 100*caseId + trial`, and the repeat count in [the registry](protocol/evaluated_methods.json). Leave `COMMONPARKING_TUNING` unset for the [published settings](protocol/selected_settings.json). The solver stage has a 100 s budget. Planning time also includes the measured generation time for any reused hybrid A* search input. The [timing protocol](README.md#timing-and-repeatability) reports closed-loop execution separately. Some native solvers stop earlier under method-specific limits.
 
 The example creates `HA_CG_01_01.mat` with the native `result` structure and a matching JSON record. The MAT preserves the returned path or trajectory and available solver and diagnostic fields. JSON records status, output presence, seed and timing. A candidate may be present even if a native check fails. Preserve both fields for the separate scoring step. Existing records are protected from overwrite. Omit the output directory for an in-memory call.
 

@@ -66,9 +66,9 @@ HEADER="""# CommonParking
 
 **43 planners · 12 parking tasks · 5,736 timed attempts**
 
-[Scenes](#parking-scenes) · [Overall results](#overall-results) · [Methods and publications](#methods-and-publications) · [Scoring](#how-scoring-works) · [Case tables](#results-by-case) · [Run and verify](#run-and-verify) · [Download Excel](results/CommonParking.xlsx?raw=true)
+[Scenes](#parking-scenes) · [Overall results](#overall-results) · [Methods and publications](#methods-and-publications) · [Adaptations](#implementation-adaptations) · [Timing](#timing-and-repeatability) · [Scoring](#how-scoring-works) · [Case tables](#results-by-case) · [Run and verify](#run-and-verify) · [Download Excel](results/CommonParking.xlsx?raw=true)
 
-CommonParking measures how often a planner returns a valid parking maneuver within 100 seconds. A shared tracking simulation then measures maneuver duration, smoothness and obstacle contact on twelve static maps using the same vehicle.
+CommonParking compares planning success, planning time and the quality of the executed maneuver on twelve static maps. The planner and the simulated vehicle have separate clocks. Only the closed-loop execution time enters the cost.
 
 ## Parking scenes
 
@@ -76,7 +76,7 @@ CommonParking measures how often a planner returns a valid parking maneuver with
 
 **Survey Fig. 9.** Read left to right, then top to bottom. Gray polygons are obstacles. Green and red arrows show the initial and target headings. The blue line traces the rear-axle midpoint. Translucent rectangles show the physical vehicle about every 0.8 m along an open-loop path produced by hybrid A\\* search and conjugate-gradient smoothing (HA_CG).
 
-This overview reproduces the survey illustration. The [case tables](#results-by-case) show the **current HA_CG runs** on the same twelve maps and poses. The paths differ because the planner settings changed. Each new plot pairs the planned footprints with the reference and tracked speeds.
+The [survey figure (PDF)](figures/survey-fig9.pdf) and the [case tables](#results-by-case) use the same HA_CG trial on each map. Each case plot pairs its footprints with the reference and tracked speeds.
 
 Choose a task to see its map, maneuver and all 43 results. The [case catalog](cases/CaseCatalog.csv) lists the exact poses and scenario sources.
 """
@@ -87,7 +87,8 @@ SUMMARY="""## Overall results
 | Column | How to read it |
 |---|---|
 | Solved · Success | Valid open-loop plans divided by all attempts. The 28 deterministic planners ran once per task (12 attempts each). The 15 stochastic planners ran 30 times per task (360 attempts each). |
-| Plan s | Mean elapsed planning time in seconds across **all** attempts, including unsuccessful calls and overruns. This is wall-clock time on the test host. Summed CPU time across threads was not recorded. |
+| Plan s | Mean wall time over **all** attempts, including failures and overruns. It includes the measured case-specific search whenever a planner uses that input. See [timing](#timing-and-repeatability). |
+| Execution s | Simulated time from the first vehicle state through completion of tracking and any stop at the end. Average valid trials within each case, then give solved cases equal weight. |
 | Loss % | For each valid attempt, compute **100 × (J / J<sub>best</sub> − 1)**. J<sub>best</sub> is the lowest valid cost observed in the same case across all planners and trials. Average within each case, then give equal weight to each case with a valid result. Lower is better. |
 | Cases | Number of cases that contribute to mean loss. A zero loss counts. A case with no valid output contributes to the failure rate and stays out of the loss mean. |
 
@@ -103,7 +104,7 @@ RULES="""## How scoring works
 
 ### What counts as a solution
 
-1. **Return a plan within 100 s.** The planner must report a complete result that meets the applicable solver termination or progress criterion. A candidate left in memory after a failed solve cannot qualify on that basis alone. The [output adapter](scoring/ExportSceneReferences.m) reads the underlying solver flag when a wrapper combines convergence with a separate quality test. The trial record preserves both decisions.
+1. **Finish the solver stage within 100 s.** The planner must report a complete result that meets the applicable solver termination or progress criterion. A candidate left in memory after a failed solve cannot qualify on that basis alone. The [output adapter](scoring/ExportSceneReferences.m) reads the underlying solver flag when a wrapper combines convergence with a separate quality test. The trial record preserves both decisions.
 2. **Connect the prescribed poses.** At both open-loop endpoints the absolute error must be at most 5 cm in each coordinate and at most 1° in wrapped heading. The initial and final speeds must be within 0.01 m/s of rest. The [validity checks](scoring/local_tracking.py) reject malformed samples, disconnected segments, impossible travel times and violations of the physical bounds.
 3. **Score each valid plan.** Contact and imperfect closed-loop tracking add cost. They do not change the planning flag. A failed trial receives no cost or loss. Its measured planning time still counts.
 
@@ -114,7 +115,8 @@ The vehicle has a 2.8 m wheelbase, 0.96 m front overhang, 0.929 m rear overhang 
 | Stage | Samples and interpretation |
 |---|---|
 | Open loop · p | For a numerical optimizer, test the 400 collision configurations on its equally spaced time mesh, including both endpoints. For every other output, test the original discrete path or trajectory poses. Divide the number of poses in contact by the number checked. Extra interpolation points do not enter this count. |
-| Time assignment | A timed trajectory keeps its clock. A geometric path receives a bounded speed profile, with stops for reversals and steering changes where required. The resulting duration **T** also sets the closed-loop simulation horizon. The evaluation clock for a path can differ from its optimization mesh clock. |
+| Tracking reference | The controller follows a submitted trajectory on its native time grid. A path receives a bounded speed profile with stops for reversals and stationary steering when required. These timestamps guide the controller. |
+| Execution time T | Measure elapsed **simulation** time through the full reference. If the car is still moving, hold the final pose at zero target speed and keep tracking until the first control update with speed magnitude at most 0.01 m/s. Include the hold in contact, effort and tracking calculations. |
 | Closed loop · q | A common nonlinear model predictive controller tracks the reference at 0.1 s intervals with a 20-step horizon. A bounded bicycle model advances at steps of at most 1 ms. Divide the number of executed frames in contact by all integrated frames, including the first and last. |
 | Contact | The [separating-axis test](scoring/scene_geometry.py) checks each vehicle rectangle against the obstacle polygons. Touching counts as contact. A sample touching two obstacles counts once. Both p and q lie between zero and one. |
 
@@ -126,7 +128,7 @@ An obstacle crossing between two clear optimization nodes adds no open-loop poin
 
 | Column | Contribution to J | Measurement |
 |---|---|---|
-| 100T | 100 × T | Maneuver duration from the timed reference, in seconds. |
+| 100T | 100 × T | Elapsed closed-loop simulation time to rest, in seconds. |
 | Smooth | 1 × ∫(a² + v²ω²) dt + 1 × ∫φ² dt + 5 × N | All terms use **closed-loop** motion. The symbols denote acceleration a, speed v, steering rate ω and steering angle φ. N counts sign changes after excluding speeds below 0.01 m/s in magnitude. |
 | Open | **100 × p** | Fraction of submitted configurations in contact. |
 | Closed | **10 × q** | Fraction of executed frames in contact. |
@@ -136,7 +138,7 @@ An obstacle crossing between two clear optimization nodes adds no open-loop poin
 
 **Tracking.** A sums the absolute triangle areas between corresponding path segments, so deviations on opposite sides cannot cancel. G is the time mean of squared position error plus (2.8 × wrapped heading error in radians)². Project the final executed pose onto the reference using that same pose distance. The last closest sample gives r, the fraction of planned distance still remaining. An early stop can therefore increase the tracking cost even on a straight path.
 
-**Example.** In case 02, GuidanceRules touched obstacles at 28 of 242 submitted poses and 3,353 of 16,134 executed frames. The two contributions are 11.570 and 2.078. Both grow linearly from zero. Even full contact in both checks adds at most 110 points, equivalent to 1.1 s of maneuver duration. This tradeoff makes the contact columns essential when interpreting a low cost.
+**Example.** In case 02, GuidanceRules touched obstacles at 28 of 242 submitted poses and 3,353 of 16,235 executed frames. The two contributions are 11.570 and 2.065. Both grow linearly from zero. Even full contact in both checks adds at most 110 points, equivalent to 1.1 s of maneuver duration. This tradeoff makes the contact columns essential when interpreting a low cost.
 
 ### Did the tracked vehicle reach the goal region?
 
@@ -152,7 +154,15 @@ The five exceptions to the combined test were CPRM (case 01, trials 15 and 21, a
 
 ### Timing and repeatability
 
-The online budget is 100 s per attempt. For methods that refine an incumbent, the target refinement cutoff is the earlier of 100 s and twice the first-solution time. Returning a result can take additional time. A call returning after 100 s counts as unsuccessful, and its actual elapsed time is retained. Offline preparation, worker-pool startup, policy loading, tracking and scoring are outside the planning clock. HJBA uses up to eight workers. HOPE runs inference on the CPU.
+**Planning.** Each attempt records **planning_s = seed_search_s + solver_stage_s**. The 100 s limit applies to the solver stage. An anytime solver targets the earlier of 100 s or twice the first-solution time. A solver overrun counts as unsuccessful and its measured time remains in the mean. Offline preparation, worker startup, policy loading, simulation and scoring are outside this clock. HJBA uses up to eight workers. HOPE runs inference on the CPU.
+
+For the 22 planners marked in [Implementation adaptations](#implementation-adaptations), the shared hybrid A* search ran once per map. Each dependent attempt receives the full measured time for its map, including repeated trials and unsuccessful calls. A search run inside the timed call is already included. The [case files](data/shared_seeds_1cm/f080) store these values as **generation_wall_s**.
+
+SEARCH_TIMES_HERE
+
+For example, LIOM in [case 10](#case-10) used 15.764 s for search and 86.385 s for the solver. Its 102.149 s planning time includes both stages. The solver met its deadline.
+
+**Execution.** Each valid result has an **execution_s** measured from the first to the last integrated vehicle state. **terminal_hold_s** identifies the part spent settling after the reference ends. **final_speed_mps** records the signed speed at completion. Only execution contributes to the duration term in the cost. The two time columns are reported independently.
 
 The seed is `261210000 + 100 × case_id + trial`, with indices starting at one. Some repeats coincide when a random refinement stage is never reached. Each implementation uses the same [settings](protocol/selected_settings.json) across all cases. These settings were adapted on the twelve cases. The figures and scores describe this benchmark and the recorded implementations.
 
@@ -160,7 +170,7 @@ The seed is `261210000 + 100 × case_id + trial`, with indices starting at one. 
 """
 CASEINTRO="""## Results by case
 
-Each table covers all 43 planners. **Solved** counts valid runs. **Plan s** averages elapsed planning seconds across every run. **T s** is maneuver duration. The seven cost columns, **Cost** and **Loss %** average valid runs only. A dash means no valid result. A reported zero is measured. A small nonzero number may use scientific notation.
+Each table covers all 43 planners. **Solved** counts valid runs. **Plan s** averages elapsed planning seconds across every run. **Execution s** averages simulated time to rest for valid runs. The seven cost columns, **Cost** and **Loss %** average valid runs only. A dash means no valid result. A reported zero is measured. A small nonzero number may use scientific notation.
 
 Each reference below is an individual trial. A stochastic method can supply the lowest-cost trial while its average loss remains positive. The comparison uses full precision before rounding. The [workbook](results/CommonParking.xlsx?raw=true) includes the individual trials below each case table.
 
@@ -215,9 +225,9 @@ See the [license](LICENSE) and the component notices in the planner folders.
 
 ### Data behind the figures and tables
 
-[Trial records](results/trials400.json) retain the original planner timings, inputs to the cost function and counts for both contact checks. [Method records](results/methods.json) supply the categories, citations and review membership. [Goal visits](results/goal_visits.json) contain the full-trace goal checks for valid runs. The tables rescore archived outputs and use the recorded NMPC commands. The workbook and the README share the same results.
+[Trial records](results/trials400.json) retain the original planner timings, inputs to the cost function and counts for both contact checks. [Method records](results/methods.json) supply the categories, citations and review membership. [Goal visits](results/goal_visits.json) contain the full-trace goal checks for valid runs. The tables rescore archived plans using the recorded NMPC commands and a terminal hold wherever required. The workbook and the README share the same results.
 
-Run `python results/build_readme.py` to regenerate this page. With Matplotlib installed, `python figures/draw_cases.py` regenerates the twelve current case plots. The [plot files](figures/data) contain the original path (x, y, heading), the 400 optimization poses and timestamps, and 1,501 display samples (time, reference speed, tracked speed, tracked x and y). Collision counts use the original scoring grids. The survey overview is a separate illustration.
+Run `python results/build_readme.py` to regenerate this page. With Matplotlib installed, `python figures/draw_cases.py` regenerates the twelve current case plots. The [plot files](figures/data) contain the original path (x, y, heading), the 400 optimization poses and timestamps, and 1,501 display samples (time, reference speed, tracked speed, tracked x and y). Collision counts use the original scoring grids. Run python figures/draw_overview.py to draw the survey overview from those same paths.
 """
 def nav():
     return ' · '.join(f'[{i:02}](#case-{i:02})' for i in range(1,13))
@@ -238,9 +248,9 @@ def main():
     for m in methods:
         q=by_name[m['planner']]
         mainrows.append([link(m),FAMILIES[m['category']],mark(m),f"{q['valid']}/{q['attempts']}",
-            f"{q['success_fraction']:.1%}",cell(q['mean_planning_s']),cell(q['mean_loss_percent'],2),
+            f"{q['success_fraction']:.1%}",cell(q['mean_planning_s']),cell(q['mean_execution_s']),cell(q['mean_loss_percent'],2),
             f"{q['cases_with_loss']}/12"])
-    pieces.append(table(['Planner','Family','Survey','Solved','Success','Plan s','Loss %','Cases'],'llcrrrrr',mainrows))
+    pieces.append(table(['Planner','Family','Survey','Solved','Success','Plan s','Execution s','Loss %','Cases'],'llcrrrrrr',mainrows))
     pieces.append('[Back to scenes](#parking-scenes) · [Case tables](#results-by-case) · [How scoring works](#how-scoring-works)')
     pieces.append(METHODS)
     for category,label in FAMILIES.items():
@@ -248,8 +258,19 @@ def main():
         pieces.append('### '+label)
         pieces.append(table(['Planner','Survey','Mechanism','Publication'],'lcll',[
             [link(m),mark(m),clean(m['description']),papers(m)] for m in members]))
-    pieces.extend([RULES,CASEINTRO,nav()])
-    keys=['tf_s','tf_cost','smoothness_cost','open_collision_penalty','closed_collision_penalty',
+    shared=load('protocol/shared_search.json')
+    mesh=load('scoring/mesh_methods.json')
+    pieces.append("""## Implementation adaptations
+
+The [source papers](#methods-and-publications) describe the planning mechanisms. The table below records how each implementation handles these tasks. Each row links to the executable planner. The same vehicle limits, physical footprint and 1 cm planning allowance apply on every map. Settings were chosen on these twelve tasks to help the methods return usable motions and then held fixed across the maps. These results measure the implementations under those settings.
+
+**Shared search** identifies calls charged for a stored hybrid A* search path. **400 poses** identifies the uniform time mesh used to check optimization outputs. Other methods submit their own discrete poses. See the [settings](protocol/selected_settings.json), [search records](protocol/shared_search.json) and [mesh registry](scoring/mesh_methods.json).""")
+    pieces.append(table(['Planner','Survey','Shared search','400 poses','Implementation on these tasks'],'lcccl',[
+        [link(m),mark(m),'Yes' if m['planner'] in shared['planners'] else 'No','Yes' if m['planner'] in mesh else 'No',clean(m['adaptation'])] for m in methods]))
+    timing=table(['Case','Search (s)','Case','Search (s)','Case','Search (s)'],'crcrcr',[
+        [item for k in (i,i+4,i+8) for item in (f'{k:02}',f"{shared['generation_wall_s'][str(k)]:.7f}")] for i in range(1,5)])
+    pieces.extend([RULES.replace('SEARCH_TIMES_HERE',timing),CASEINTRO,nav()])
+    keys=['execution_s','tf_cost','smoothness_cost','open_collision_penalty','closed_collision_penalty',
           'open_start_penalty','open_goal_penalty','tracking_penalty','total_cost','loss_percent']
     for i in range(1,13):
         pieces.append(f'### Case {i:02}')
@@ -272,7 +293,7 @@ def main():
             stats=[cell(fmean(r[k] for r in valid),2 if k=='loss_percent' else 3) if valid else '—' for k in keys]
             lines.append([m['planner'],f'{len(valid)}/{len(attempts)}',f'{len(valid)/len(attempts):.1%}',
                           cell(fmean(r['planning_s'] for r in attempts)),*stats])
-        pieces.append(table(['Planner','Solved','Success','Plan s','T s','100T','Smooth','Open','Closed','Start','Goal','Track','Cost','Loss %'],'l'+'r'*13,lines))
+        pieces.append(table(['Planner','Solved','Success','Plan s','Execution s','100T','Smooth','Open','Closed','Start','Goal','Track','Cost','Loss %'],'l'+'r'*13,lines))
         pieces.append(f'[Case data](cases/Case{i:02}.mat) · [Plot data](figures/data/HA_CG_{i:02}_01.npz) · [Cost key](#the-seven-cost-terms) · [Overall results](#overall-results) · [All scenes](#parking-scenes)'+(f' · [Next case](#case-{i+1:02})' if i<12 else ''))
     pieces.append(FOOT)
     return '\n\n'.join(p.strip() for p in pieces)+'\n'

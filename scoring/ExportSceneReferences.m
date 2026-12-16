@@ -18,9 +18,12 @@ for k=1:numel(items)
  if strcmp(r.planner,'BiRRT_HCR')&&strcmp(r.kind,'path')&&~isempty(r.path)&&~isfield(r.path,'native_curvature')&&isfield(r,'diagnostics')&&isfield(r.diagnostics,'controls')&&isfield(r.diagnostics,'start')&&~isempty(r.diagnostics.controls)
   r.path.native_curvature=struct('type','hcr','start',r.diagnostics.start,'controls',r.diagnostics.controls);
  end
- withinBudget=r.computation_time_s<=100;
+ assert(isfield(r,'solver_stage_s')&&isfield(r,'seed_search_s'),'Use a timed native result with a recorded initialization and solver stage.');
+ assert(abs(r.computation_time_s-r.solver_stage_s-r.seed_search_s)<1e-8,'Inconsistent planning time.');
+ withinBudget=r.solver_stage_s<=100;
  row=struct('planner',r.planner,'case_id',r.case_id,'trial',item.trial,'seed',item.seed, ...
- 'planning_s',r.computation_time_s,'source_file',item.source_file,'native_status',r.status, ...
+ 'planning_s',r.computation_time_s,'solver_stage_s',r.solver_stage_s,'seed_search_s',r.seed_search_s, ...
+ 'source_file',item.source_file,'native_status',r.status, ...
  'success',logical(r.status.success)&&withinBudget,'failure_reason','','reference_file','');
  nativeOverride=false;
  % These two legacy post-checks included quality tests which are penalties,

@@ -15,6 +15,7 @@ def assess(q,case,poses,commands=None,retain=False):
         info['goal_visit']=goal_visit(info.pop('trace'),case['task'])
         if not retain:
             info.pop('control_updates')
+    info.pop('tf_s',None)
     return info
 
 def replay(path, retrack=False):
@@ -33,12 +34,15 @@ def score(receipt,archive):
     source=json.loads(receipt.read_text(encoding='utf-8-sig'))
     if source.get('reference_conversion_error'):
         raise ValueError(source['failure_reason'])
-    row={k:source[k] for k in ('planner','case_id','trial','seed','planning_s','success')}
+    row={k:source[k] for k in ('planner','case_id','trial','seed','planning_s','solver_stage_s','seed_search_s','success')}
+    clocks=[row[k] for k in ('solver_stage_s','seed_search_s','planning_s')]
+    if not np.all(np.isfinite(clocks)) or min(clocks)<0 or abs(sum(clocks[:2])-clocks[2])>1e-8:
+        raise ValueError('Planning time must include measured initialization exactly once')
     row['native_code']=source['native_status']['code']
     if not row['success']:
         row['failure_reason']=source.get('failure_reason') or row['native_code']
         return row
-    if row['planning_s']>100:
+    if row['solver_stage_s']>100:
         raise ValueError('Inconsistent time limit in receipt')
     r=loadmat(source['source_file'],simplify_cells=True,variable_names='result')['result']
     f=loadmat(source['reference_file'],simplify_cells=True)

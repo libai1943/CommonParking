@@ -19,14 +19,15 @@ def check(r):
     if not r['success']:
         assert 'total_cost' not in r and 'loss_percent' not in r
         return
-    assert r['planning_s']<=100 and r['tf_s']>0
+    assert r['solver_stage_s']<=100 and r['execution_s']>0 and 0<=r['terminal_hold_s']<r['execution_s']
+    assert abs(r['final_speed_mps'])<=cfg['rest_speed_mps']+1e-10
     if r['planner'] in OPT:assert r['open_pose_count']==400
     for field in ('open','closed'):
         n=r[field+'_hit_count'];d=r['open_pose_count' if field=='open' else 'closed_frame_count']
         assert isinstance(n,int) and 0<=n<=d and d>1
         near(n/d,r[field+'_collision_fraction'])
         near(n/d*cfg[field+'_collision_weight'],r[field+'_collision_penalty'])
-    near(cfg['time_weight']*r['tf_s'],r['tf_cost'])
+    near(cfg['time_weight']*r['execution_s'],r['tf_cost'])
     near(cfg['effort_weight']*r['effort_integral']+cfg['steering_weight']*r['steering_integral']+cfg['switch_weight']*r['gear_changes'],r['smoothness_cost'])
     for field,(x,y,angle) in zip(('open_start_penalty','open_goal_penalty'),r['open_boundary_errors'],strict=True):
         assert max(abs(x),abs(y))<=cfg['native_xy_validity_m']+1e-8 and abs(angle)<=cfg['native_heading_validity_rad']+1e-8
@@ -65,13 +66,24 @@ def verify(examples):
         assert r['final_pose']==(max(abs(r['final_dx_m']),abs(r['final_dy_m']))<=.05+1e-10 and r['final_heading_error_deg']<=1+1e-10)
     assert sum(r['entered_position'] for r in visits)==5304
     assert sum(r['entered_pose'] for r in visits)==5299
-    for r in rows:check(r)
+    shared=read('protocol/shared_search.json')
+    assert len(set(shared['planners']))==22
+    assert sum(m['in_narrative'] and m['planner'] in shared['planners'] for m in methods)==17
+    assert all(m['adaptation'].strip() for m in methods)
+    assert (root/'figures/survey-fig9.pdf').is_file()
+    for r in rows:
+        check(r)
+        assert r['solver_stage_s']>=0
+        near(r['seed_search_s'],shared['generation_wall_s'][str(r['case_id'])] if r['planner'] in shared['planners'] else 0)
+        near(r['planning_s'],r['seed_search_s']+r['solver_stage_s'])
     totals,best=compare(rows,verify=True)
     assert len(totals)==43 and len(best)==12
     import numpy as np
     from scipy.io import loadmat
     from scene_geometry import footprint_collision
     for i in range(1,13):
+        seed=loadmat(root/'data/shared_seeds_1cm/f080'/f'Case{i}.mat',simplify_cells=True)
+        near(seed['generation_wall_s'],shared['generation_wall_s'][str(i)])
         trial=keys['HA_CG',i,1]
         case=loadmat(root/'cases'/f'Case{i:02}.mat',simplify_cells=True)['caseData']
         with np.load(root/'figures/data'/f'HA_CG_{i:02}_01.npz') as data:
@@ -82,7 +94,7 @@ def verify(examples):
                 err=path[idx]-[task[k] for k in fields]
                 assert max(abs(err[:2]))<.05 and abs(np.arctan2(np.sin(err[2]),np.cos(err[2])))<np.pi/180
             assert profile.shape==(1501,5) and np.all(np.diff(profile[:,0])>0)
-            near(profile[-1,0],trial['tf_s'])
+            near(profile[-1,0],trial['execution_s'])
             mesh=data['mesh']
             assert mesh.shape==(400,3) and np.allclose(data['mesh_t'],np.linspace(0,data['mesh_t'][-1],400),rtol=0,atol=1e-10)
             assert int(footprint_collision(mesh,case).sum())==trial['open_hit_count']

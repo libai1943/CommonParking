@@ -1,0 +1,40 @@
+{
+  "planners": [
+    "AnytimePSRO",
+    "BOMP",
+    "DFTPAV_Path",
+    "DL_IAPS_PJSO",
+    "Eta3",
+    "HA_CG",
+    "H_OBCA",
+    "HyperplaneOCP",
+    "IndirectOCP",
+    "LIOM",
+    "LamirauxSmooth",
+    "LaumondRS",
+    "PointPotentialOCP",
+    "RITP",
+    "SE2_NMPC",
+    "SLiFS",
+    "STC",
+    "TDR_OBCA",
+    "TEB",
+    "TPCKC",
+    "TriangleArea",
+    "VPF"
+  ],
+  "generation_wall_s": {
+    "1": 1.0609908,
+    "2": 14.8524622,
+    "3": 0.1517057,
+    "4": 0.0889655,
+    "5": 0.5206321,
+    "6": 6.6057552,
+    "7": 0.0553527,
+    "8": 0.3628574,
+    "9": 23.044411,
+    "10": 15.7644798,
+    "11": 0.7193972,
+    "12": 12.1290863
+  }
+}

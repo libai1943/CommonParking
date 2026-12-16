@@ -31,7 +31,7 @@ def panel(i,row):
     with np.load(HERE/'data'/f'HA_CG_{i:02}_01.npz') as data:
         path=data['path']; t,v,executed,x,y=data['profiles'].T
         assert data['mesh'].shape==(400,3) and np.allclose(data['mesh_t'],np.linspace(0,data['mesh_t'][-1],400))
-    assert np.isclose(t[-1],row['tf_s']) and np.isfinite(path).all()
+    assert np.isclose(t[-1],row['execution_s']) and np.isfinite(path).all()
     s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(path[:,:2],axis=0),axis=1))]
     fig=plt.figure(figsize=(10.2,3.54),facecolor='white')
     ax=fig.add_axes([.046,.134,.346,.735]);ax.set_aspect('equal',adjustable='datalim')

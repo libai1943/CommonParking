@@ -5,7 +5,12 @@ arguments
  trial (1,1) double {mustBeInteger,mustBeInRange(trial,1,30)} = 1
 end
 SetupCommonParking();c=LoadCase(caseId);root=fileparts(mfilename('fullpath'));
-if strcmpi(plannerName,'HOPE'),result=hopeadapter.Plan(c,trial);return;end
+cp.SeedClock('reset');
+if strcmpi(plannerName,'HOPE')
+ result=hopeadapter.Plan(c,trial);
+ result.solver_stage_s=result.computation_time_s;result.seed_search_s=0;
+ return
+end
 if isempty(getenv('COMMONPARKING_SHARED_SEEDS')),setenv('COMMONPARKING_SHARED_SEEDS',fullfile(root,'data','shared_seeds_1cm'));end
 if isempty(getenv('COMMONPARKING_HJBA_GUIDANCE')),setenv('COMMONPARKING_HJBA_GUIDANCE',fullfile(root,'data','hjba_guidance_1cm'));end
 if strcmpi(plannerName,'HJBA')&&isempty(gcp('nocreate')),cluster=parcluster('Processes');parpool(cluster,min(8,cluster.NumWorkers));end
@@ -20,10 +25,12 @@ if strcmp(result.kind,'path')&&~isempty(result.path)&&~isempty(file)&&isfile(fil
   result.path.reference_speed_cap_m_s=cap;
  end
 end
-result.computation_time_s=toc(clock);
+result.solver_stage_s=toc(clock);
+result.seed_search_s=cp.SeedClock('read');
+result.computation_time_s=result.solver_stage_s+result.seed_search_s;
 result.diagnostics.budget=cp.Budget('info');result.diagnostics.budget_ms=100000;
-if result.computation_time_s>100
+if result.solver_stage_s>100
  result.diagnostics.status_before_budget=result.status;
- result.status=struct('success',false,'code','planning_deadline_exceeded','message','No complete output returned within 100 seconds.');
+ result.status=struct('success',false,'code','planning_deadline_exceeded','message','Solver stage exceeded 100 seconds.');
 end
 end

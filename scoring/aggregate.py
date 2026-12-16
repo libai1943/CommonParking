@@ -6,6 +6,7 @@ import math, json, argparse
 
 def compare(rows,verify=False):
     best={};cases=defaultdict(list);times=defaultdict(list);counts=defaultdict(int)
+    execution=defaultdict(list)
     for r in rows:
         i=r['case_id'];p=r['planner'];times[p].append(r['planning_s'])
         if r['success'] and (i not in best or r['total_cost']<best[i]['cost']):
@@ -17,11 +18,13 @@ def compare(rows,verify=False):
         if verify and not math.isclose(loss,r['loss_percent'],abs_tol=1e-8,rel_tol=1e-10):
             raise ValueError((p,i,r['trial'],'incorrect loss'))
         cases[p,i].append(loss);counts[p]+=1
+        execution[p,i].append(r['execution_s'])
     summary=[]
     for p in sorted(times):
         means=[fmean(g) for (method,i),g in cases.items() if method==p]
         summary.append(dict(planner=p,valid=counts[p],attempts=len(times[p]),
             success_fraction=counts[p]/len(times[p]),mean_planning_s=fmean(times[p]),
+            mean_execution_s=fmean(fmean(v) for (method,i),v in execution.items() if method==p) if means else None,
             mean_loss_percent=fmean(means) if means else None,cases_with_loss=len(means)))
     return summary,dict(sorted(best.items()))
 

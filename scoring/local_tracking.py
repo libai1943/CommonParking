@@ -12,7 +12,8 @@ import json, hashlib, math, time
 import numpy as np
 from scene_geometry import footprint_collision
 
-CONFIG = dict(version='native-frames-v2', control_dt_s=.1, prediction_nodes=20,
+CONFIG = dict(version='executed-duration-v3', control_dt_s=.1, prediction_nodes=20,
+              rest_speed_mps=.01, max_hold_steps=100,
               integration_dt_s=.001,
               tracking_weights=[100.,100.,50.,5.,1.], terminal_factor=5.,
               input_weight=.01, input_difference_weight=.05,
@@ -122,21 +123,39 @@ def boundary_penalty(e):
     return CONFIG['boundary_weight']*float(np.sum((e/[CONFIG['boundary_xy_scale_m'],CONFIG['boundary_xy_scale_m'],CONFIG['boundary_heading_scale_rad']])**2))
 
 def track(q,c,commands=None):
+    """Track the full reference and hold its final pose to operational rest.
+
+    An archived command prefix may end at the reference horizon. The terminal
+    phase starts with a fresh NMPC warm start for both new and archived runs.
+    A complete command replay uses the recorded terminal controls as well.
+    """
     t,z=reference_matrix(q);T=t[-1];v=c['vehicle'];task=c['task'];controller=NMPC(v) if commands is None else None;state=np.array([task['x0'],task['y0'],task['theta0'],0.,0.]);origin=state[:2].copy()
     # Translate only numerical coordinates; original task/reference stay saved.
     zz=z[:,:5].copy();zz[:,:2]-=origin;state[:2]-=origin
     timeline=np.r_[np.arange(0,T,CONFIG['control_dt_s']),T]
-    capacity=int(math.ceil(T/CONFIG['integration_dt_s']))+len(timeline)+2
+    nominal=len(timeline)-1
+    if commands is not None and len(commands)<nominal:
+        raise ValueError('Missing reference-phase commands')
+    timeline=np.r_[timeline,T+CONFIG['control_dt_s']*np.arange(1,CONFIG['max_hold_steps']+1)]
+    capacity=int(math.ceil(timeline[-1]/CONFIG['integration_dt_s']))+len(timeline)+2
     traces=np.empty((capacity,8));used=1;traces[0]=np.r_[0.,state[:2]+origin,state[2:],0.,0.]
     previous=np.zeros(2);failures=0;resmax=0.;controls=[];clock=time.perf_counter()
     for k in range(len(timeline)-1):
         now=timeline[k];end=timeline[k+1]
-        if commands is not None:
-            if len(commands)!=len(timeline)-1 or abs(commands[k,0]-now)>1e-10:
+        if k>=nominal and abs(state[3])<=CONFIG['rest_speed_mps']+1e-10:
+            break
+        if commands is not None and k<len(commands):
+            if abs(commands[k,0]-now)>1e-10:
                 raise ValueError('Replay commands do not match the reference clock')
             u=commands[k,1:3].copy()
         else:
+            if k==nominal:
+                if controller is None:controller=NMPC(v)
+                controller.warm=None
+            elif commands is not None and len(commands)!=nominal:
+                raise ValueError('Incomplete recorded terminal hold')
             ref=sample(t,zz,now+controller.h*np.arange(controller.n+1))
+            if k>=nominal:ref[:,3]=0.
             u,solved,res=controller.control(state,ref,previous)
             failures+=not solved;resmax=max(resmax,res)
         # Rate-limited chassis response, RK4, <=1 ms; saturation prevents
@@ -154,12 +173,16 @@ def track(q,c,commands=None):
         dy=h*(va*np.sin(theta)+2*vm*np.sin(theta+h*wa/2)+2*vm*np.sin(theta+h*wm/2)+vb*np.sin(theta+h*wm))/6
         chunk=np.column_stack([now+local+h,state[0]+origin[0]+np.cumsum(dx),state[1]+origin[1]+np.cumsum(dy),theta+dtheta,vb,pb,np.full(nodes,u[0]),np.full(nodes,u[1])])
         traces[used:used+nodes]=chunk;used+=nodes;state=chunk[-1,1:6].copy();state[:2]-=origin
+    if abs(state[3])>CONFIG['rest_speed_mps']+1e-10:
+        raise RuntimeError('Terminal hold did not settle. Execution time is unavailable.')
+    if commands is not None and len(commands) not in (nominal,len(controls)):
+        raise ValueError('Extra or missing terminal commands')
     return traces[:used],np.asarray(controls),dict(tracker='receding-horizon nonlinear MPC; bounded perfect bicycle chassis',tracker_numerical_non_success_steps=int(failures),tracker_max_equality_residual=resmax,tracking_wall_s=time.perf_counter()-clock)
 
 def evaluate(q,c,submitted,commands=None,keep_trace=False):
     valid,reason,errors=validity(q,c)
     if not valid:return dict(valid=False,failure_reason=reason)
-    t,z=reference_matrix(q);trace,controls,diagnostics=track(q,c,commands);tt=trace[:,0];closed=trace[:,1:];planned=sample(t,z,tt);T=float(t[-1]);h=np.diff(tt)
+    t,z=reference_matrix(q);trace,controls,diagnostics=track(q,c,commands);tt=trace[:,0];closed=trace[:,1:];planned=sample(t,z,tt);T=float(tt[-1]-tt[0]);h=np.diff(tt)
     submitted=np.asarray(submitted,dtype=float)
     if submitted.ndim!=2 or submitted.shape[1]!=3 or len(submitted)<2 or not np.isfinite(submitted).all():
         raise ValueError('Expected finite submitted x, y, heading columns')
@@ -192,7 +215,9 @@ def evaluate(q,c,submitted,commands=None,keep_trace=False):
                open_start_penalty=boundary_penalty(errors[0]),open_goal_penalty=boundary_penalty(errors[1]),
                tracking_penalty=CONFIG['tracking_weight']*(area+gapmean)*completion_factor)
     result=dict(valid=True,tf_s=T,**parts,total_cost=float(sum(parts.values())),open_collision_fraction=of,closed_collision_fraction=cf,tracking_absolute_area_m2=area,tracking_mean_squared_pose_gap=gapmean,projected_uncompleted_fraction=remaining,tracking_completion_multiplier=completion_factor,open_boundary_errors=errors.tolist(),engine_sha256=ENGINE,**diagnostics)
-    result.update(open_hit_count=int(openhit.sum()),open_pose_count=len(openhit),
+    result.update(execution_s=T,terminal_hold_s=round(T-float(t[-1]),10),
+                  final_speed_mps=float(velocity[-1]),
+                  open_hit_count=int(openhit.sum()),open_pose_count=len(openhit),
                   closed_hit_count=int(closedhit.sum()),closed_frame_count=len(closedhit),
                   effort_integral=eff,steering_integral=steer,gear_changes=switches)
     if commands is not None:
