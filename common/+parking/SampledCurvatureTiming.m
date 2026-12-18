@@ -1,5 +1,5 @@
 function q=SampledCurvatureTiming(c,p,N)
-% Time attachment only: preserve the declared sampled-path interpolation.
+% Evaluation-only clock: preserve native geometry; terminal steering is free.
 % Forward/backward speed-square passes enforce acceleration and exact
 % piecewise-linear steering-rate caps. Every gear change is at rest.
 v=c.vehicle;phases={};clock=0;cuts=p.cusp_indices;
@@ -16,7 +16,6 @@ for j=1:numel(cuts)-1
  phases{end+1}=struct('type','move','start',clock,'duration',sum(dt),'s',s,'v',speed,'times',[0;cumsum(dt)],'gear',p.gear(cuts(j))); %#ok<AGROW>
  clock=clock+sum(dt);
 end
-lastPhi=p.phi(end);if abs(lastPhi)>1e-12,phases{end+1}=struct('type','steer','start',clock,'duration',abs(lastPhi)/v.wmax,'s',p.s(end),'from',lastPhi,'to',0);clock=clock+abs(lastPhi)/v.wmax;end
 events=[0;clock];for k=1:numel(phases),a=phases{k};events=[events;a.start;a.start+a.duration];if strcmp(a.type,'move'),events=[events;a.start+a.times];end;end %#ok<AGROW>
 t=unique([linspace(0,clock,N)';events]);M=numel(t);S=zeros(M,1);speed=S;accel=S;phi=S;omega=S;
 for k=1:numel(phases)
@@ -32,6 +31,6 @@ for k=1:numel(phases)
  end
 end
 q=struct('t',t,'x',interp1(p.s,p.x,S,'linear'),'y',interp1(p.s,p.y,S,'linear'),'theta',interp1(p.s,unwrap(p.theta),S,'linear'),'v',speed,'phi',phi,'a',accel,'omega',omega);
-q.v([1 end])=0;q.phi([1 end])=0;
+q.v([1 end])=0;q.phi(1)=0;
 assert(max(abs(q.omega))<=v.wmax+1e-7&&max(abs(q.a))<=v.amax+1e-7);
 end

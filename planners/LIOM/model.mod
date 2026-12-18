@@ -45,6 +45,6 @@ subject to start_x:x[1]=boundary[1];subject to start_y:y[1]=boundary[2];
 subject to start_theta:theta[1]=boundary[3];
 subject to finish_x:x[N]=boundary[4];subject to finish_y:y[N]=boundary[5];
 subject to start_v:v[1]=0;subject to finish_v:v[N]=0;
-subject to start_phi:phi[1]=0;subject to finish_phi:phi[N]=0;
+subject to start_phi:phi[1]=0;
 subject to start_a:a[1]=0;subject to finish_a:a[N]=0;
 subject to start_w:w[1]=0;subject to finish_w:w[N]=0;

@@ -31,6 +31,6 @@ end
 % The time grid is uniform and the paper uses forward Euler dynamics.
 initial.omega=max(-c.vehicle.wmax,min(c.vehicle.wmax,[diff(initial.phi)./diff(initial.t);0]));
 initial.a=max(-c.vehicle.amax,min(c.vehicle.amax,[diff(initial.v)./diff(initial.t);0]));
-initial.v([1 end])=0;initial.phi([1 end])=0;initial.a([1 end])=0;initial.omega([1 end])=0;
+initial.v([1 end])=0;initial.phi(1)=0;initial.a([1 end])=0;initial.omega([1 end])=0;
 info.success=true;
 end

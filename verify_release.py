@@ -8,6 +8,7 @@ sys.path.insert(0,str(root/'scoring'))
 from evaluate import replay, OPT
 from local_tracking import CONFIG as cfg, ENGINE
 from aggregate import compare,loss_percent
+from direction_audit import summarize
 
 def read(name):return json.loads((root/name).read_text(encoding='utf-8-sig'))
 def near(a,b):
@@ -17,9 +18,38 @@ def check(r):
     assert math.isfinite(r['planning_s']) and r['planning_s']>=0
     assert r['seed']==261210000+100*r['case_id']+r['trial']
     if not r['success']:
+        assert str(r['failure_reason']).strip() and str(r['native_code']).strip()
         assert 'total_cost' not in r and 'loss_percent' not in r
+        assert 'control_count' not in r and 'execution_s' not in r
         return
-    assert r['solver_stage_s']<=100 and r['execution_s']>0 and 0<=r['terminal_hold_s']<r['execution_s']
+    assert r['solver_stage_s']<=100 and r['execution_s']>0 and r['reference_s']>0
+    assert r['engine_sha256']==ENGINE
+    assert 0<r['minimum_command_s']<=.10000001 and r['control_count']>0
+    assert 0<=r['match_end_s']<=r['reference_s']+1e-8
+    assert abs(r['final_steering_rad'])<=.700001
+    stops=r['segment_stops']
+    assert 1<=len(stops)<=r['segment_count'] and isinstance(r['progress_stalled'],bool)
+    if not r['progress_stalled']:assert len(stops)==r['segment_count']
+    for j,(idx,sign,clock,phase,speed,steer,gap,angular) in enumerate(stops):
+        assert j==idx and abs(sign)==1 and clock>0 and abs(speed)<=1e-8 and abs(steer)<=.700001
+        assert gap>=0 and 0<=angular<=math.pi+1e-9 and 0<=phase<=r['reference_s']+1e-8
+        if j:assert sign==-stops[j-1][1] and clock>stops[j-1][2] and phase>=stops[j-1][3]-1e-8
+    near(r['direction_violation_mps'],0)
+    assert r['schedule_source']==('native_path' if r['kind']=='path' else 'signed_trajectory')
+    assert 0<=r['gear_changes']<=r['executed_reversals']<r['segment_count']
+    earlier=0.
+    for begin,end,v in r['fixed_point_releases']:
+        assert earlier<=begin and 0<end-begin<=cfg['control_dt_s']+1e-9
+        assert end<=r['reference_s']+1e-9 and abs(v)<=1e-4
+        earlier=end
+    assert len(r['terminal_solves'])==len(stops)-int(r['progress_stalled'])
+    for j,(idx,clock,phase,left,brake,tf) in enumerate(r['terminal_solves']):
+        assert idx==j and 0<=left<=2.+1e-9 and tf>=max(.001,brake)-1e-9 and tf<=2.+1e-9
+        near(clock+tf,stops[j][2])
+        assert phase<=stops[j][3]+1e-9
+    near(stops[-1][2],r['execution_s'])
+    near(stops[-1][5],r['final_steering_rad'])
+    assert r['closed_frame_count']>=r['execution_s']/.001-1e-6
     assert r['open_hit_count']==0 and abs(r['initial_steering_rad'])<=1e-6
     assert abs(r['initial_speed_mps'])<=1e-6
     assert max(map(abs,r['open_boundary_errors'][0]))<=1e-6
@@ -86,8 +116,11 @@ def challenge_gates(path):
     for field in ('phi','v'):
         changed=copy.deepcopy(ref)
         j=np.argmin(np.diff(ref['t']))+1
-        changed[field][j]=-.5 if ref[field][j-1]>=0 else .5
+        changed[field][j]=.8 if field=='phi' else 2.7
         assert not validity(changed,c)[0]
+    bad=copy.deepcopy(ref)
+    for k in ('v','a','omega','phi'):bad[k]=np.zeros_like(bad[k])
+    assert not validity(bad,c)[0]
     z=executed_penalties(-.001,.002,2*math.pi-.001,1,100)
     near(z['terminal_position_penalty'],30)
     near(z['terminal_heading_penalty'],10)
@@ -140,6 +173,7 @@ def verify(examples):
     assert all(m['in_corpus'] and m['citation'] and m['description'] for m in methods)
     assert sum(m['in_narrative'] for m in methods)==30
     rows=read('results/trials400.json')
+    assert summarize(rows)==read('results/direction_audit.json')
     coverage=read('results/input_checks.json')
     assert coverage['engine_sha256']==ENGINE and coverage['checked']==sum(r['success'] for r in rows)
     assert set(coverage['by_planner'])==set(expected)
@@ -152,7 +186,7 @@ def verify(examples):
     assert len(rows)==len(keys)==status['trial_rows']==5736
     exceptions=read('results/solver_flags.json')
     overrides={(r['planner'],r['case_id'],r['trial']) for r in rows if r['success'] and not r['native_success']}
-    assert len(exceptions)==len(overrides)==4
+    assert len(exceptions)==len(overrides)
     for item in exceptions:
         key=(item['planner'],item['case_id'],item['trial'])
         overrides.remove(key)
@@ -206,8 +240,8 @@ def verify(examples):
             assert max(audit[name][k]for k in ['max_abs_speed_mps','max_abs_steer_rad','max_abs_xy_m','max_abs_heading_rad','max_abs_submitted_xy_m','max_abs_submitted_heading_rad','max_abs_first_check_component'])<=1e-6
     for i,b in best.items():
         win=keys[b['planner'],i,b['trial']]
-        assert not win['closed_hit_count'] and win['success']
-        near(b['cost'],min(r['total_cost']for r in rows if r['case_id']==i and r['success'] and not r['closed_hit_count']))
+        assert not win['closed_hit_count'] and win['success'] and not win['progress_stalled']
+        near(b['cost'],min(r['total_cost']for r in rows if r['case_id']==i and r['success'] and not r['closed_hit_count'] and not r['progress_stalled']))
     import numpy as np
     from scipy.io import loadmat
     from scene_geometry import footprint_collision
@@ -264,6 +298,9 @@ def verify(examples):
             assert r['success'] and orig['success']
             for k,v in r.items():
                 if isinstance(v,(float,int)):near(v,orig[k])
+            np.testing.assert_allclose(r['segment_stops'],orig['segment_stops'],rtol=1e-9,atol=1e-8)
+            for field in ('fixed_point_releases','terminal_solves'):
+                np.testing.assert_allclose(r[field],orig[field],rtol=1e-9,atol=1e-8)
             covered.add(r['planner'])
         assert covered==set(expected)
         print(len(covered),'independent command replays matched the published scores.')

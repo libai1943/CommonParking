@@ -7,12 +7,14 @@ import numpy as np
 from scipy.io import loadmat, savemat
 from local_tracking import evaluate, FIELDS
 from submission import submitted, OPT
+from gear_segments import attach_path_schedule, saved_reference
 
 
 def assess(q,case,poses,commands=None,retain=False,mesh_t=None):
     info=evaluate(q,case,poses,commands,keep_trace=True,mesh_t=mesh_t)
     if info['valid']:
         info.pop('trace')
+        info.pop('match_times')
         if not retain:
             info.pop('control_updates')
     return info
@@ -24,6 +26,9 @@ def replay(path, retrack=False):
         if t.shape!=(400,) or len(data['submitted'])!=400 or t[-1]<=0 or not np.allclose(t,np.linspace(0,t[-1],400),rtol=0,atol=1e-10):
             raise ValueError('Invalid replay mesh')
     row={k:data[k] for k in ('planner','case_id','trial')}
+    if data['reference'].get('geometric_steering',False) and data.get('kind')!='path':
+        raise ValueError('Geometric steering is reserved for paths')
+    if data.get('kind')=='path' and 'leg_signs' not in data['reference']:raise ValueError('Missing signed path schedule')
     row.update(assess(data['reference'],data['caseData'],data['submitted'],
                         None if retrack else data['control_updates'],mesh_t=data.get('mesh_t')))
     row['success']=row.pop('valid')
@@ -49,12 +54,13 @@ def score(receipt,archive):
     if r['planner']!=row['planner'] or r['case_id']!=row['case_id'] or f['caseData']['id']!=row['case_id']:
         raise ValueError('Receipt, output and case must agree')
     p,t=submitted(r)
-    q=f['q'];c=f['caseData']
+    q=attach_path_schedule(f['q'],r);c=f['caseData']
+    if q.get('geometric_steering',False) and r['kind']!='path':raise ValueError('Only geometric paths can carry curvature jumps')
     info=assess(q,c,p,retain=bool(archive),mesh_t=t)
     row['success']=info.pop('valid')
     if archive and row['success']:
         data={k:row[k] for k in ('planner','case_id','trial')}
-        data.update(reference={k:q[k] for k in ['t']+FIELDS},caseData={k:c[k] for k in ('id','vehicle','obstacle','task')},
+        data.update(kind=r['kind'],reference=saved_reference(q,FIELDS),caseData={k:c[k] for k in ('id','vehicle','obstacle','task')},
                     submitted=p,mesh_t=t,control_updates=info.pop('control_updates'))
         savemat(archive,data,do_compression=True)
     return dict(row,kind=r['kind'],**info)

@@ -3,7 +3,7 @@ cp.Budget('check');
 v=c.vehicle;n=numel(q.x);h=q.t(end)/(n-1);a=q.a(1:end-1);w=q.omega(1:end-1);
 model=[diff(q.x)-h*q.v(2:end).*cos(q.theta(2:end)),diff(q.y)-h*q.v(2:end).*sin(q.theta(2:end)), ...
  diff(q.theta)-h*q.v(2:end).*tan(q.phi(2:end))/v.lw,diff(q.v)-h*a,diff(q.phi)-h*w];
-boundary=[q.x(1)-c.task.x0;q.y(1)-c.task.y0;q.theta(1)-c.task.theta0;q.v(1);q.phi(1);q.x(end)-c.task.xf;q.y(end)-c.task.yf;q.theta(end)-goalHeading;q.v(end);q.phi(end)];
+boundary=[q.x(1)-c.task.x0;q.y(1)-c.task.y0;q.theta(1)-c.task.theta0;q.v(1);q.phi(1);q.x(end)-c.task.xf;q.y(end)-c.task.yf;q.theta(end)-goalHeading;q.v(end)];
 inequality=[abs(q.v)-v.vmax;abs(q.phi)-v.phimax;abs(a)-v.amax;abs(w)-v.wmax;abs(q.x(2:end-1)-reference.x(2:end-1))-radius;abs(q.y(2:end-1)-reference.y(2:end-1))-radius; ...
  min(c.task.theta0,goalHeading)-pi-q.theta;q.theta-max(c.task.theta0,goalHeading)-pi;o.minimumTime-q.t(end);q.t(end)-o.maximumTime];
 polys=parking.PolygonData(c);body=[v.lw+v.lf,v.lb/2;v.lw+v.lf,-v.lb/2;-v.lr,-v.lb/2;-v.lr,v.lb/2];G=[1 0;0 1;-1 0;0 -1];g=[v.lw+v.lf;v.lb/2;v.lr;v.lb/2];minDistance=inf;

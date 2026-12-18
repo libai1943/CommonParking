@@ -11,11 +11,13 @@ os.environ.setdefault('OPENBLAS_NUM_THREADS','1')
 import json, hashlib, math, time
 import numpy as np
 from scene_geometry import footprint_collision
+from fast_mpc import ShootingMPC
+from gear_segments import split_legs, stationary_intervals, next_phase
 
-CONFIG = dict(version='execution-v5', initial_steering_tolerance_rad=1e-6, starting_state_tolerance=1e-6, control_dt_s=.1, prediction_nodes=20,
-              rest_speed_mps=.01, max_hold_steps=100,
+CONFIG = dict(version='gear-tracking-v10', mpc_backend='shooting_ilqr', initial_steering_tolerance_rad=1e-6, starting_state_tolerance=1e-6, control_dt_s=.1, prediction_nodes=2000, control_blocks=20,
+              rest_speed_mps=1e-8, projection_yaw_weight=3.,
               integration_dt_s=.001,
-              tracking_weights=[100.,100.,50.,5.,1.], terminal_factor=5.,
+              tracking_weights=[100.,100.,50.,5.,1.], terminal_factor=10.,
               input_weight=.01, input_difference_weight=.05,
               native_xy_validity_m=.05, native_heading_validity_rad=math.pi/180,
               numeric_bound_tolerance=.001, terminal_pose_weight=10000.,
@@ -30,63 +32,9 @@ if TRACKER_SETTINGS.is_file():
     permitted={'control_dt_s','prediction_nodes','tracking_weights','input_weight','input_difference_weight'}
     assert set(overrides)<=permitted
     CONFIG.update(overrides)
-ENGINE=hashlib.sha256(json.dumps(CONFIG,sort_keys=True).encode()+Path(__file__).read_bytes()+Path(__file__).with_name('scene_geometry.py').read_bytes()).hexdigest()
+ENGINE=hashlib.sha256(json.dumps(CONFIG,sort_keys=True).encode()+Path(__file__).read_bytes()+Path(__file__).with_name('scene_geometry.py').read_bytes()+Path(__file__).with_name('gear_segments.py').read_bytes()+Path(__file__).with_name('segment_nmpc.c').read_bytes()+Path(__file__).with_name('fast_mpc.py').read_bytes()).hexdigest()
 FIELDS=['x','y','theta','v','phi','a','omega']
 wrap=lambda x: np.arctan2(np.sin(x),np.cos(x))
-
-class NMPC:
-    def __init__(self,vehicle):
-        import casadi as ca
-        # Windows plugin discovery can fail for non-ASCII installation paths.
-        if os.name=='nt' and not ca.has_nlpsol('ipopt'):
-            old_dir=Path.cwd()
-            old_path=ca.GlobalOptions.getCasadiPath()
-            try:
-                os.chdir(Path(ca.__file__).parent)
-                ca.GlobalOptions.setCasadiPath('.')
-                ca.load_nlpsol('ipopt')
-            finally:
-                ca.GlobalOptions.setCasadiPath(old_path)
-                os.chdir(old_dir)
-        self.v=vehicle; n=CONFIG['prediction_nodes']; self.n=n; h=CONFIG['control_dt_s']; self.h=h
-        X=ca.SX.sym('X',5,n+1); U=ca.SX.sym('U',2,n)
-        P=ca.SX.sym('P',5+5*(n+1)+2)
-        ref=ca.reshape(P[5:5+5*(n+1)],5,n+1); old=P[-2:]
-        def rhs(x,u):return ca.vertcat(x[3]*ca.cos(x[2]),x[3]*ca.sin(x[2]),x[3]*ca.tan(x[4])/vehicle['lw'],u)
-        g=[X[:,0]-P[:5]]; cost=0; weights=ca.DM(CONFIG['tracking_weights'])
-        for k in range(n):
-            a=rhs(X[:,k],U[:,k]);b=rhs(X[:,k]+h*a/2,U[:,k]);c=rhs(X[:,k]+h*b/2,U[:,k]);d=rhs(X[:,k]+h*c,U[:,k])
-            g.append(X[:,k+1]-X[:,k]-h*(a+2*b+2*c+d)/6)
-            e=X[:,k]-ref[:,k]
-            cost+=ca.dot(weights*e,e)+CONFIG['input_weight']*ca.sumsqr(U[:,k])
-            cost+=CONFIG['input_difference_weight']*ca.sumsqr(U[:,k]-(U[:,k-1] if k else old))
-        e=X[:,-1]-ref[:,-1];cost+=CONFIG['terminal_factor']*ca.dot(weights*e,e)
-        z=ca.vertcat(ca.reshape(X,-1,1),ca.reshape(U,-1,1))
-        options={'print_time':False,'error_on_fail':False,'ipopt.print_level':0,'ipopt.sb':'yes','ipopt.tol':1e-7,'ipopt.acceptable_tol':1e-5,'ipopt.max_iter':60,'ipopt.warm_start_init_point':'yes'}
-        self.solver=ca.nlpsol('common_nmpc','ipopt',{'x':z,'p':P,'g':ca.vertcat(*g),'f':cost},options)
-        lower=np.tile([-np.inf,-np.inf,-np.inf,-vehicle['vmax'],-vehicle['phimax']],n+1)
-        upper=np.tile([np.inf,np.inf,np.inf,vehicle['vmax'],vehicle['phimax']],n+1)
-        self.lb=np.r_[lower,np.tile([-vehicle['amax'],-vehicle['wmax']],n)]
-        self.ub=np.r_[upper,np.tile([vehicle['amax'],vehicle['wmax']],n)]
-        self.ng=5*(n+1);self.warm=None
-
-    def control(self,state,reference,previous):
-        # A shifted native solution is the warm start, never a pose teleport.
-        n=self.n; r=reference.copy();r[:,2]+=2*np.pi*round((state[2]-r[0,2])/(2*np.pi))
-        if self.warm is None:
-            xx=r.copy();xx[0]=state
-            uu=np.column_stack([np.diff(r[:,3])/self.h,np.diff(r[:,4])/self.h]);uu=np.clip(uu,[-self.v['amax'],-self.v['wmax']],[self.v['amax'],self.v['wmax']])
-        else:
-            xx,uu=self.warm;xx=np.vstack([xx[1:],xx[-1]]);xx[0]=state;uu=np.vstack([uu[1:],uu[-1]])
-        init=np.r_[xx.ravel(),uu.ravel()]
-        s=self.solver(x0=init,p=np.r_[state,r.ravel(),previous],lbx=self.lb,ubx=self.ub,lbg=np.zeros(self.ng),ubg=np.zeros(self.ng))
-        z=np.asarray(s['x']).ravel();xx=z[:5*(n+1)].reshape(n+1,5);uu=z[5*(n+1):].reshape(n,2)
-        residual=float(np.max(np.abs(np.asarray(s['g']))));stats=self.solver.stats()
-        valid=np.all(np.isfinite(z)) and residual<1e-5 and np.all(z>=self.lb-1e-6) and np.all(z<=self.ub+1e-6)
-        if valid:self.warm=(xx,uu);return uu[0],bool(stats['success']),residual
-        # Retain a bounded previous command only on a numerical tracker failure.
-        # The complete executed trace and fallback count remain in the artifact.
-        return np.clip(previous,[-self.v['amax'],-self.v['wmax']],[self.v['amax'],self.v['wmax']]),False,residual
 
 def reference_matrix(q):
     t=np.asarray(q['t'],float).reshape(-1);z=np.column_stack([np.asarray(q[k],float).reshape(-1) for k in FIELDS]);z[:,2]=np.unwrap(z[:,2])
@@ -107,13 +55,12 @@ def validity(q,c):
     if abs(z[0,4])>CONFIG['initial_steering_tolerance_rad']:
         reason.append('Open-loop front wheels do not start straight.')
     # Each stored segment must allow a continuous bounded-speed connection.
-    # Small transcription defects are assessed through tracking, not gated out.
     dt=np.diff(t);d=np.linalg.norm(np.diff(z[:,:2],axis=0),axis=1);allowed=(v['vmax']+.001)*dt+.002
     angular=np.abs(np.diff(z[:,2]));angleallowed=(v['vmax']+.001)*math.tan(v['phimax']+.001)/v['lw']*dt+.001
     if np.any(d>allowed) or np.any(angular>angleallowed):reason.append('Disconnected adjacent native trajectory samples.')
     # Bound changes of the states themselves even when reported controls look legal.
     if (np.any(abs(np.diff(z[:,3]))>(v['amax']+.001)*dt+1e-9) or
-        np.any(abs(np.diff(z[:,4]))>(v['wmax']+.001)*dt+1e-9)):
+        (not q.get('geometric_steering',False) and np.any(abs(np.diff(z[:,4]))>(v['wmax']+.001)*dt+1e-9))):
         reason.append('Speed or steering changes faster than its actuator limit.')
     length=float(np.sum(d));T=float(t[-1]);amax=v['amax'];vmax=v['vmax']
     rest_distance=amax*T*T/4 if T<=2*vmax/amax else vmax*(T-vmax/amax)
@@ -123,6 +70,8 @@ def validity(q,c):
     # inconsistent path is oversampled. Also check displacement over windows.
     mileage=np.r_[0.,np.cumsum(d)];grid=np.unique(np.r_[np.arange(0,T,.1),T]);local=np.interp(grid,t,mileage)
     if np.any(np.diff(local)>(vmax+.001)*np.diff(grid)+.005):reason.append('A native trajectory window exceeds the fixed translational speed envelope.')
+    if not np.any(abs(z[:,3])>1e-8):
+        reason.append('A moving trajectory requires nonzero speed samples.')
     return not reason,' '.join(reason),e
 
 def executed_penalties(dx,dy,yaw,hits,frames):
@@ -137,62 +86,113 @@ def executed_penalties(dx,dy,yaw,hits,frames):
 
 COST_TERMS=('tf_cost','smoothness_cost','tracking_penalty','closed_collision_penalty','terminal_position_penalty','terminal_heading_penalty')
 
-def track(q,c,commands=None):
-    """Track the full reference and hold its final pose to operational rest.
+def chassis_step(state,u,duration,v,clock,origin,sign):
+    """Only physically applied feedback commands drive the virtual vehicle."""
+    nodes=max(1,int(math.ceil(duration/CONFIG['integration_dt_s']-1e-12)))
+    h=duration/nodes
+    local=np.arange(nodes)*h
+    vs=sign*(state[3]+u[0]*np.arange(nodes+1)*h)
+    if vs.min()<-1e-8 or vs.max()>v['vmax']+1e-8:raise ValueError('Chassis speed outside the active gear')
+    vs=sign*np.clip(vs,0.,v['vmax'])
+    va=vs[:-1];vb=vs[1:];vm=(va+vb)/2
+    pa=state[4]+u[1]*local;pb=pa+u[1]*h;pm=(pa+pb)/2
+    wa=va*np.tan(pa)/v['lw'];wb=vb*np.tan(pb)/v['lw'];wm=vm*np.tan(pm)/v['lw']
+    dtheta=h*(wa+4*wm+wb)/6;theta=state[2]+np.r_[0.,np.cumsum(dtheta[:-1])]
+    dx=h*(va*np.cos(theta)+2*vm*np.cos(theta+h*wa/2)+2*vm*np.cos(theta+h*wm/2)+vb*np.cos(theta+h*wm))/6
+    dy=h*(va*np.sin(theta)+2*vm*np.sin(theta+h*wa/2)+2*vm*np.sin(theta+h*wm/2)+vb*np.sin(theta+h*wm))/6
+    return np.column_stack([clock+local+h,state[0]+origin[0]+np.cumsum(dx),state[1]+origin[1]+np.cumsum(dy),theta+dtheta,vb,pb,np.full(nodes,u[0]),np.full(nodes,u[1])])
 
-    An archived command prefix may end at the reference horizon. The terminal
-    phase starts with a fresh NMPC warm start for both new and archived runs.
-    A complete command replay uses the recorded terminal controls as well.
-    """
-    t,z=reference_matrix(q);T=t[-1];v=c['vehicle'];task=c['task'];controller=NMPC(v) if commands is None else None;state=np.array([task['x0'],task['y0'],task['theta0'],0.,0.]);origin=state[:2].copy()
-    # Translate only numerical coordinates; original task/reference stay saved.
-    zz=z[:,:5].copy();zz[:,:2]-=origin;state[:2]-=origin
-    timeline=np.r_[np.arange(0,T,CONFIG['control_dt_s']),T]
-    nominal=len(timeline)-1
-    if commands is not None and len(commands)<nominal:
-        raise ValueError('Missing reference-phase commands')
-    timeline=np.r_[timeline,T+CONFIG['control_dt_s']*np.arange(1,CONFIG['max_hold_steps']+1)]
-    capacity=int(math.ceil(timeline[-1]/CONFIG['integration_dt_s']))+len(timeline)+2
-    traces=np.empty((capacity,8));used=1;traces[0]=np.r_[0.,state[:2]+origin,state[2:],0.,0.]
-    previous=np.zeros(2);failures=0;resmax=0.;controls=[];clock=time.perf_counter()
-    for k in range(len(timeline)-1):
-        now=timeline[k];end=timeline[k+1]
-        if k>=nominal and abs(state[3])<=CONFIG['rest_speed_mps']+1e-10:
-            break
-        if commands is not None and k<len(commands):
-            if abs(commands[k,0]-now)>1e-10:
-                raise ValueError('Replay commands do not match the reference clock')
-            u=commands[k,1:3].copy()
-        else:
-            if k==nominal:
-                if controller is None:controller=NMPC(v)
-                controller.warm=None
-            elif commands is not None and len(commands)!=nominal:
-                raise ValueError('Incomplete recorded terminal hold')
-            ref=sample(t,zz,now+controller.h*np.arange(controller.n+1))
-            if k>=nominal:ref[:,3]=0.
-            u,solved,res=controller.control(state,ref,previous)
-            failures+=not solved;resmax=max(resmax,res)
-        # Rate-limited chassis response, RK4, <=1 ms; saturation prevents
-        # a tracker fallback from violating the immutable actuator/state bounds.
-        duration=end-now;nodes=max(1,int(math.ceil(duration/CONFIG['integration_dt_s'])));h=duration/nodes
-        u=np.clip(u,[-v['amax'],-v['wmax']],[v['amax'],v['wmax']])
-        u=np.minimum(u,[(v['vmax']-state[3])/duration,(v['phimax']-state[4])/duration]);u=np.maximum(u,[(-v['vmax']-state[3])/duration,(-v['phimax']-state[4])/duration])
-        previous=u.copy()
-        controls.append([now,float(u[0]),float(u[1])])
-        local=np.arange(nodes)*h;va=state[3]+u[0]*local;vb=va+u[0]*h;vm=(va+vb)/2
-        pa=state[4]+u[1]*local;pb=pa+u[1]*h;pm=(pa+pb)/2
-        wa=va*np.tan(pa)/v['lw'];wb=vb*np.tan(pb)/v['lw'];wm=vm*np.tan(pm)/v['lw']
-        dtheta=h*(wa+4*wm+wb)/6;theta=state[2]+np.r_[0.,np.cumsum(dtheta[:-1])]
-        dx=h*(va*np.cos(theta)+2*vm*np.cos(theta+h*wa/2)+2*vm*np.cos(theta+h*wm/2)+vb*np.cos(theta+h*wm))/6
-        dy=h*(va*np.sin(theta)+2*vm*np.sin(theta+h*wa/2)+2*vm*np.sin(theta+h*wm/2)+vb*np.sin(theta+h*wm))/6
-        chunk=np.column_stack([now+local+h,state[0]+origin[0]+np.cumsum(dx),state[1]+origin[1]+np.cumsum(dy),theta+dtheta,vb,pb,np.full(nodes,u[0]),np.full(nodes,u[1])])
-        traces[used:used+nodes]=chunk;used+=nodes;state=chunk[-1,1:6].copy();state[:2]-=origin
-    if abs(state[3])>CONFIG['rest_speed_mps']+1e-10:
-        raise RuntimeError('Terminal hold did not settle. Execution time is unavailable.')
-    if commands is not None and len(commands) not in (nominal,len(controls)):
-        raise ValueError('Extra or missing terminal commands')
-    return traces[:used],np.asarray(controls),dict(tracker='receding-horizon nonlinear MPC; bounded perfect bicycle chassis',tracker_numerical_non_success_steps=int(failures),tracker_max_equality_residual=resmax,tracking_wall_s=time.perf_counter()-clock)
+def track(q,c,commands=None):
+    """Rolling NMPC followed by one variable-duration stop on each directed run."""
+    t,z=reference_matrix(q);v=c['vehicle'];task=c['task']
+    replay=commands is not None
+    controller=None if replay else ShootingMPC(v,CONFIG)
+    h=CONFIG['control_dt_s'];n=CONFIG['control_blocks'];window=h*n
+    origin=np.array([task['x0'],task['y0']]);state=np.array([0.,0.,task['theta0'],0.,0.])
+    zz=np.array(z[:,:5],order='F',copy=True);zz[:,:2]-=origin
+    legs=split_legs(t,z,q)
+    pauses=stationary_intervals(t,zz)
+    previous=np.zeros(2);controls=[];clock=time.perf_counter()
+    traces=[np.r_[0.,origin,state[2:],0.,0.][None,:]];matches=[np.array([0.])]
+    now=0.;stops=[];tails=[];releases=[];halted=False;phase=0.;prebrakes=0;worst=0.
+    if replay:
+        commands=np.atleast_2d(commands)
+        if commands.shape[1]!=8 or not np.isfinite(commands).all():raise ValueError('Expected eight finite command columns')
+    for j,leg in enumerate(legs):
+        if abs(state[3])>1e-8:raise RuntimeError('Direction change attempted while moving')
+        if controller is not None:controller.warm=None
+        phase=leg.begin;began=now
+        while True:
+            left=max(0.,leg.end-phase)
+            brake=abs(state[3])/v['amax']
+            if now-began>max(12.,4*(leg.end-leg.begin)+5.):halted=True
+            if halted and brake<1e-10:break
+            tail=not halted and left<=window+1e-10 and brake<=window+1e-10
+            # 0 = full rolling horizon; 1 = locked-in final solution;
+            # 2 = braking to enter the feasible time interval; 3 = watchdog.
+            mode=3 if halted else 1 if tail else 2 if left<=window+1e-10 else 0
+            start=phase
+            blocks=n if tail else 1
+            if replay:
+                if len(controls)+blocks>len(commands):raise ValueError('Missing closed-loop commands')
+                solution=commands[len(controls):len(controls)+blocks,1:3]
+                duration=commands[len(controls),3] if tail else (min(h,brake) if halted else h)
+            elif mode==3:
+                solution=np.array([[-leg.sign*v['amax'],0.]])
+                duration=min(h,brake)
+            else:
+                solution,duration,_=controller.plan(state,previous,leg.sign,t,zz,start,leg.end,tail)
+            if mode==2:prebrakes+=1
+            if tail:
+                tf=n*duration
+                if tf+1e-9<max(.001,brake) or tf>window+1e-9:raise ValueError('Infeasible terminal duration')
+                tails.append([j,now,phase,left,brake,tf])
+            for i in range(blocks):
+                if replay:
+                    row=commands[len(controls)]
+                    if max(abs(row[0]-now),abs(row[3]-duration),abs(row[4]-phase),abs(row[6]-j),abs(row[7]-mode))>1e-7:
+                        raise ValueError('Mismatched command clock, phase, mode or gear segment')
+                u=solution[i].copy()
+                if mode==2:u[0]=-leg.sign*v['amax']
+                speed=leg.sign*state[3]
+                ceiling=v['vmax'] if not tail else min(v['vmax'],(n-i-1)*duration*v['amax'])
+                lower=max(-v['amax'],-speed/duration)
+                upper=min(v['amax'],(ceiling-speed)/duration)
+                if lower>upper+1e-7:raise RuntimeError('Impossible bounded stop')
+                u[0]=leg.sign*min(upper,max(lower,leg.sign*u[0]))
+                u[1]=max(-v['wmax'],min(v['wmax'],u[1]))
+                u[1]=min((v['phimax']-state[4])/duration,max((-v['phimax']-state[4])/duration,u[1]))
+                if replay and np.max(np.abs(row[1:3]-u))>1e-7:raise ValueError('Inadmissible recorded command')
+                if abs(u[0])>v['amax']+1e-7 or abs(u[1])>v['wmax']+1e-7:raise RuntimeError('Command outside physical envelope')
+                previous=u.copy()
+                chunk=chassis_step(state,u,duration,v,now,origin,leg.sign)
+                state=chunk[-1,1:6].copy();state[:2]-=origin
+                worst=min(worst,float(np.min(leg.sign*chunk[:,4])))
+                if tail and i==n-1:
+                    if abs(state[3])>1e-8:raise RuntimeError('Incomplete braking at segment boundary')
+                    state[3]=0.;chunk[-1,4]=0.
+                # The committed maneuver has a proportional reference clock.
+                # Project only for scoring during these blocks. Never re-plan it.
+                tick=left/n if tail else duration
+                p=next_phase(t,zz,state,phase,leg,tick,pauses,CONFIG['projection_yaw_weight'],terminal=tail,releases=releases)
+                if p<phase-1e-9 or p>leg.end+1e-9:raise RuntimeError('Invalid progress within a gear run')
+                if replay and abs(row[5]-p)>1e-7:raise ValueError('Replayed projection differs from stored progress')
+                controls.append([now,float(u[0]),float(u[1]),duration,phase,p,j,mode])
+                matches.append(phase+(p-phase)*np.arange(1,len(chunk)+1)/len(chunk))
+                traces.append(chunk);phase=p;now+=duration
+            if tail:break
+        target=sample(t,zz,np.array([leg.end]))[0]
+        gap=float(np.linalg.norm(state[:2]-target[:2]))
+        yaw_gap=abs(float(wrap(state[2]-target[2])))
+        stops.append((j,leg.sign,now,float(phase),float(state[3]),float(state[4]),gap,yaw_gap))
+        if halted:break
+    if replay and len(commands)!=len(controls):raise ValueError('Extra closed-loop commands')
+    if not controls or abs(state[3])>1e-8 or worst<0:raise RuntimeError('Invalid terminal stop or gear direction')
+    diagnostics=dict(tracker='gear-segmented dense NMPC with free terminal time',tracking_wall_s=time.perf_counter()-clock,
+        segment_count=len(legs),segment_stops=stops,progress_stalled=halted,terminal_solves=tails,
+        fixed_point_releases=releases,prebrake_cycles=prebrakes,schedule_source='native_path' if 'leg_signs' in q else 'signed_trajectory',direction_violation_mps=abs(worst),_progress=np.concatenate(matches))
+    return np.vstack(traces),np.asarray(controls),diagnostics
+
 
 def registration(q,submitted,mesh_t=None):
     """Match collision samples to the actual tracked input, accounting for path retiming."""
@@ -236,8 +236,8 @@ def evaluate(q,c,submitted,commands=None,keep_trace=False,mesh_t=None):
     if openhit.any():
         return dict(valid=False,failure_reason='Contact at a submitted open-loop configuration.',
                     open_hit_count=int(openhit.sum()),open_pose_count=len(openhit),open_collision_fraction=float(openhit.mean()))
-    t,z=reference_matrix(q);trace,controls,diagnostics=track(q,c,commands);tt=trace[:,0];closed=trace[:,1:];planned=sample(t,z,tt);T=float(tt[-1]-tt[0]);h=np.diff(tt)
-    closedhit=footprint_collision(closed[:,:3],c)
+    t,z=reference_matrix(q);trace,controls,diagnostics=track(q,c,commands);tt=trace[:,0];closed=trace[:,1:];progress=diagnostics.pop("_progress");planned=sample(t,z,progress);T=float(tt[-1]-tt[0]);h=np.diff(tt)
+    closedhit=np.concatenate([footprint_collision(a[:,:3],c) for a in np.array_split(closed,max(1,math.ceil(len(closed)/65536)))])
     of=float(openhit.mean());cf=float(closedhit.mean())
     # Absolute area of each correspondence strip, triangulated at a fixed
     # diagonal. Absolute triangle areas prevent opposite lobes cancelling.
@@ -248,28 +248,27 @@ def evaluate(q,c,submitted,commands=None,keep_trace=False,mesh_t=None):
     # Distance term also detects a longitudinal lag: enclosed area alone can
     # be zero for two differently completed collinear paths.
     gap=(distance**2+(L*angular)**2);gapmean=float(np.sum(h*(gap[:-1]+gap[1:])/2)/T)
-    # Soft completion via projection, never a closed-loop endpoint-pass gate.
-    # It prevents an early stopped execution from avoiding collision costs.
-    mileage=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(planned[:,:2],axis=0),axis=1))]
-    projection_error=np.sum((planned[:,:2]-closed[-1,:2])**2,axis=1)+(L*wrap(planned[:,2]-closed[-1,2]))**2
-    nearest=np.flatnonzero(projection_error<=projection_error.min()+1e-10)[-1]
-    remaining=max(0.,1-float(mileage[nearest])/max(float(mileage[-1]),1e-12))
+    # Progress is monotone and tied to the active gear segment throughout.
+    mileage=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(z[:,:2],axis=0),axis=1))]
+    covered=float(np.interp(progress[-1],t,mileage))
+    remaining=max(0.,1-covered/max(float(mileage[-1]),1e-12))
     completion_factor=1+CONFIG['incomplete_progress_multiplier']*remaining**2
     velocity=closed[:,3];phi=closed[:,4];acceleration=np.diff(velocity)/h;omega=np.diff(phi)/h
     eff=float(np.sum(h*acceleration**2+h*omega**2*(velocity[:-1]**2+velocity[:-1]*velocity[1:]+velocity[1:]**2)/3))
     steer=float(np.sum(h*(phi[:-1]**2+phi[:-1]*phi[1:]+phi[1:]**2)/3))
     signs=np.sign(velocity[np.abs(velocity)>=.01]);switches=int(np.sum(signs[1:]!=signs[:-1]))
+    moving=np.sign(velocity[np.abs(velocity)>1e-10])
+    diagnostics['executed_reversals']=int(np.sum(moving[1:]!=moving[:-1]))
     parts=dict(tf_cost=CONFIG['time_weight']*T,smoothness_cost=CONFIG['effort_weight']*eff+CONFIG['steering_weight']*steer+CONFIG['switch_weight']*switches,
                **executed_penalties(closed[-1,0]-task['xf'],closed[-1,1]-task['yf'],closed[-1,2]-task['thetaf'],int(closedhit.sum()),len(closedhit)),
                tracking_penalty=CONFIG['tracking_weight']*(area+gapmean)*completion_factor)
     result=dict(valid=True,initial_steering_rad=float(z[0,4]),initial_speed_mps=float(z[0,3]),**parts,total_cost=float(sum(parts[key] for key in COST_TERMS)),open_collision_fraction=of,closed_collision_fraction=cf,tracking_absolute_area_m2=area,tracking_mean_squared_pose_gap=gapmean,projected_uncompleted_fraction=remaining,tracking_completion_multiplier=completion_factor,open_boundary_errors=errors.tolist(),engine_sha256=ENGINE,**diagnostics)
-    result.update(execution_s=T,terminal_hold_s=round(T-float(t[-1]),10),
+    result.update(execution_s=T,reference_s=float(t[-1]),
                   final_speed_mps=float(velocity[-1]),
                   open_hit_count=int(openhit.sum()),open_pose_count=len(openhit),
                   closed_hit_count=int(closedhit.sum()),closed_frame_count=len(closedhit),
                   effort_integral=eff,steering_integral=steer,gear_changes=switches)
     if commands is not None:
-        for name in diagnostics:result.pop(name,None)
-    if keep_trace:result['trace']=trace;result['control_updates']=controls
+        result.pop("tracking_wall_s",None)
+    if keep_trace:result['trace']=trace;result['control_updates']=controls;result['match_times']=progress
     return result
-

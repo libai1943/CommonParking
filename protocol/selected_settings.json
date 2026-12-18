@@ -7,7 +7,7 @@
     "cg": {
       "validationClearance": 0
     },
-    "referenceMode": "bounded_sampled_curvature"
+    "referenceMode": "cg_curvature"
   },
   "RITP": {
     "search": {
@@ -153,15 +153,16 @@
     "stageSampleLimit": 100000,
     "neighborRadius": 8,
     "kinematicSeconds": 99,
-    "referenceMode": "bounded_steering_stops"
+    "referenceMode": "continuous_gear_runs"
   },
   "LaumondRS": {
     "commonGuide": true,
-    "referenceMode": "bounded_steering_stops"
+    "referenceMode": "continuous_gear_runs"
   },
   "LamirauxSmooth": {
     "commonGuide": true,
-    "curveClearance": 0
+    "curveClearance": 0,
+    "referenceMode": "bounded_sampled_curvature"
   },
   "CPRM": {
     "controlNodes": 1200,
@@ -184,33 +185,42 @@
     "circleAngles": 24,
     "goalRange": 8,
     "clusterFactor": 0.5,
-    "referenceMode": "bounded_steering_stops"
+    "referenceMode": "continuous_gear_runs"
   },
   "NeuralFieldParking": {
     "interpolate": true,
     "maximumTicks": 10000,
     "nHeading": 36,
     "cellDivisor": 20,
-    "cacheTag": "neural_field_1cm"
+    "cacheTag": "neural_field_1cm",
+    "referenceMode": "continuous_gear_runs"
   },
   "RRTStarConnect": {
-    "referenceMode": "bounded_steering_stops"
+    "referenceMode": "continuous_gear_runs"
   },
   "HJBA": {
-    "referenceMode": "bounded_steering_stops"
+    "referenceMode": "continuous_gear_runs"
   },
   "HOPE": {
-    "referenceMode": "bounded_steering_stops",
+    "referenceMode": "continuous_gear_runs",
     "checkpoint": "HOPE_SAC1.pt",
     "padding_m": 10,
     "max_steps": 2000
   },
   "DL_IAPS_PJSO": {},
   "SE2_NMPC": {},
-  "BL_Dijkstra": {},
-  "FeedbackParking": {},
-  "GuidanceRules": {},
-  "Sinusoid_RTR": {},
+  "BL_Dijkstra": {
+    "referenceMode": "continuous_gear_runs"
+  },
+  "FeedbackParking": {
+    "referenceMode": "bounded_sampled_curvature"
+  },
+  "GuidanceRules": {
+    "referenceMode": "continuous_gear_runs"
+  },
+  "Sinusoid_RTR": {
+    "referenceMode": "bounded_sampled_curvature"
+  },
   "AnytimePSRO": {
     "nodes": 400,
     "minimumStep": 0.001,
@@ -225,7 +235,8 @@
     "padding": 5,
     "sampleStep": 0.04,
     "seconds": 98,
-    "epsilon": 3
+    "epsilon": 3,
+    "referenceMode": "continuous_gear_runs"
   },
   "BiRRT_HCR": {
     "firstSolutionSeconds": 95,
@@ -234,13 +245,13 @@
     "inflationRadius": 0.08,
     "sigma": 1.5,
     "collisionStep": 0.04,
-    "referenceMode": "bounded_sampled_curvature",
+    "referenceMode": "bounded_native_curvature",
     "rho": 16
   },
   "BicchiTangents": {
     "maximumSeconds": 98,
     "outputSpacing": 0.02,
-    "referenceMode": "bounded_steering_stops"
+    "referenceMode": "continuous_gear_runs"
   },
   "DPGrid": {
     "maximumSeconds": 90,
@@ -266,7 +277,7 @@
     "headingCount": 48,
     "stepDuration": 0.4,
     "maximumPolicySteps": 2000,
-    "referenceMode": "bounded_steering_stops"
+    "referenceMode": "continuous_gear_runs"
   },
   "HyperplaneOCP": {
     "intervals": 399,
@@ -296,7 +307,7 @@
     "geometricClearance": 0,
     "checkStep": 0.05,
     "outputStep": 0.03,
-    "referenceMode": "bounded_sampled_curvature"
+    "referenceMode": "bounded_native_curvature"
   },
   "SLiFS": {
     "nodes": 400,
@@ -322,7 +333,7 @@
     "corridorStep": 0.03
   },
   "SmoothBiRRT": {
-    "referenceMode": "bounded_steering_stops",
+    "referenceMode": "continuous_gear_runs",
     "seconds": 98,
     "sideMirrorMargin": 0,
     "buffer": 0,

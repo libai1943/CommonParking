@@ -6,7 +6,7 @@ dynamic=[diff(p(:,1))/h-.5*(u(1:end-1,1).*cos(p(1:end-1,3))+u(2:end,1).*cos(p(2:
 rates=diff(u)/h;
 excess=[abs(u(:,1))-v.vmax;abs(u(:,2))-v.phimax;abs(rates(:,1))-v.amax;abs(rates(:,2))-v.wmax;o.minimumDt-h];
 task=c.task;endpoint=p([1 end],:)-[task.x0 task.y0 task.theta0;task.xf task.yf task.thetaf];endpoint(:,3)=atan2(sin(endpoint(:,3)),cos(endpoint(:,3)));
-eq=max([abs(dynamic);abs(endpoint(:));abs(reshape(u([1 end],:),[],1))]);ineq=max([0;excess]);clearance=inf;normExcess=0;dualError=0;
+eq=max([abs(dynamic);abs(endpoint(:));abs(u(1,:))';abs(u(end,1))]);ineq=max([0;excess]);clearance=inf;normExcess=0;dualError=0;
 g=[v.lw+v.lf;v.lr;v.lb/2;v.lb/2];offset=0;
 turn=atan2(sin(diff(p(:,3))),cos(diff(p(:,3))));rotation=hypot(max(v.lw+v.lf,v.lr),v.lb/2)/8*turn.^2;
 for j=1:polygons.count

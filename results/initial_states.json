@@ -9,8 +9,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "BIAGT": {
     "scored": 11,
@@ -22,8 +21,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 11
+    "output": "path"
   },
   "BL_Dijkstra": {
     "scored": 11,
@@ -35,8 +33,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 10
+    "output": "path"
   },
   "BOMP": {
     "scored": 12,
@@ -48,8 +45,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "BiRRT_HC": {
     "scored": 359,
@@ -61,8 +57,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 359
+    "output": "path"
   },
   "BiRRT_HCR": {
     "scored": 340,
@@ -74,8 +69,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 0
+    "output": "path"
   },
   "BicchiTangents": {
     "scored": 10,
@@ -87,8 +81,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 10
+    "output": "path"
   },
   "CC_PRM": {
     "scored": 360,
@@ -100,8 +93,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 0
+    "output": "path"
   },
   "CPRM": {
     "scored": 347,
@@ -113,8 +105,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 2.4492935982947064e-16,
     "max_abs_first_check_component": 2.4492935982947064e-16,
-    "output": "path",
-    "curved_path_departures": 347
+    "output": "path"
   },
   "DFTPAV_Path": {
     "scored": 6,
@@ -126,8 +117,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 5.551115123125783e-17,
     "max_abs_first_check_component": 5.551115123125783e-17,
-    "output": "path",
-    "curved_path_departures": 0
+    "output": "path"
   },
   "DL_IAPS_PJSO": {
     "scored": 12,
@@ -139,8 +129,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 1.2935651438894524e-09,
     "max_abs_first_check_component": 1.2935651438894524e-09,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "DPGrid": {
     "scored": 11,
@@ -152,8 +141,7 @@
     "max_abs_submitted_xy_m": 3.552713678800501e-15,
     "max_abs_submitted_heading_rad": 2.4492935982947064e-16,
     "max_abs_first_check_component": 3.552713678800501e-15,
-    "output": "path",
-    "curved_path_departures": 11
+    "output": "path"
   },
   "Eta3": {
     "scored": 10,
@@ -165,8 +153,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 6.432490598706546e-16,
     "max_abs_first_check_component": 6.432490598706546e-16,
-    "output": "path",
-    "curved_path_departures": 0
+    "output": "path"
   },
   "FeedbackParking": {
     "scored": 4,
@@ -178,8 +165,7 @@
     "max_abs_submitted_xy_m": 8.881784197001252e-16,
     "max_abs_submitted_heading_rad": 1.6653345369377348e-16,
     "max_abs_first_check_component": 8.881784197001252e-16,
-    "output": "path",
-    "curved_path_departures": 0
+    "output": "path"
   },
   "GraphBellman": {
     "scored": 1,
@@ -191,8 +177,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 1
+    "output": "path"
   },
   "GuidanceRules": {
     "scored": 1,
@@ -204,8 +189,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 0
+    "output": "path"
   },
   "HA_CG": {
     "scored": 12,
@@ -217,8 +201,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 12
+    "output": "path"
   },
   "HJBA": {
     "scored": 360,
@@ -230,8 +213,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 354
+    "output": "path"
   },
   "HOPE": {
     "scored": 349,
@@ -243,8 +225,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 349
+    "output": "path"
   },
   "H_OBCA": {
     "scored": 12,
@@ -256,11 +237,10 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "HyperplaneOCP": {
-    "scored": 11,
+    "scored": 10,
     "attempts": 12,
     "max_abs_speed_mps": 0.0,
     "max_abs_steer_rad": 0.0,
@@ -269,8 +249,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "IndirectOCP": {
     "scored": 9,
@@ -282,8 +261,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "KinoDeform": {
     "scored": 332,
@@ -295,11 +273,10 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "LIOM": {
-    "scored": 7,
+    "scored": 11,
     "attempts": 12,
     "max_abs_speed_mps": 0.0,
     "max_abs_steer_rad": 0.0,
@@ -308,8 +285,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "LamirauxSmooth": {
     "scored": 360,
@@ -321,8 +297,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 2.4492935982947064e-16,
     "max_abs_first_check_component": 2.4492935982947064e-16,
-    "output": "path",
-    "curved_path_departures": 0
+    "output": "path"
   },
   "LaumondRS": {
     "scored": 360,
@@ -334,8 +309,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 360
+    "output": "path"
   },
   "NeuralFieldParking": {
     "scored": 12,
@@ -347,8 +321,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 11
+    "output": "path"
   },
   "OSEHS": {
     "scored": 9,
@@ -360,11 +333,10 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 8
+    "output": "path"
   },
   "PointPotentialOCP": {
-    "scored": 8,
+    "scored": 9,
     "attempts": 12,
     "max_abs_speed_mps": 0.0,
     "max_abs_steer_rad": 0.0,
@@ -373,8 +345,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "RITP": {
     "scored": 12,
@@ -386,8 +357,7 @@
     "max_abs_submitted_xy_m": 1.7763568394002505e-15,
     "max_abs_submitted_heading_rad": 3.4416913763379853e-15,
     "max_abs_first_check_component": 3.4416913763379853e-15,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "RRTStarConnect": {
     "scored": 360,
@@ -399,8 +369,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 360
+    "output": "path"
   },
   "RTR_TTS": {
     "scored": 326,
@@ -412,11 +381,10 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 0
+    "output": "path"
   },
   "SE2_NMPC": {
-    "scored": 10,
+    "scored": 9,
     "attempts": 12,
     "max_abs_speed_mps": 0.0,
     "max_abs_steer_rad": 0.0,
@@ -425,8 +393,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "SLiFS": {
     "scored": 12,
@@ -438,11 +405,10 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "STC": {
-    "scored": 8,
+    "scored": 7,
     "attempts": 12,
     "max_abs_speed_mps": 0.0,
     "max_abs_steer_rad": 0.0,
@@ -451,8 +417,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "Sinusoid_RTR": {
     "scored": 199,
@@ -464,8 +429,7 @@
     "max_abs_submitted_xy_m": 8.881784197001252e-16,
     "max_abs_submitted_heading_rad": 1.6653345369377348e-16,
     "max_abs_first_check_component": 8.881784197001252e-16,
-    "output": "path",
-    "curved_path_departures": 0
+    "output": "path"
   },
   "SmoothBiRRT": {
     "scored": 265,
@@ -477,8 +441,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 265
+    "output": "path"
   },
   "TDR_OBCA": {
     "scored": 11,
@@ -490,8 +453,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "TEB": {
     "scored": 360,
@@ -503,11 +465,10 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "TPCKC": {
-    "scored": 7,
+    "scored": 10,
     "attempts": 12,
     "max_abs_speed_mps": 0.0,
     "max_abs_steer_rad": 0.0,
@@ -516,8 +477,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "TriangleArea": {
     "scored": 12,
@@ -529,8 +489,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "VPF": {
     "scored": 12,
@@ -542,8 +501,7 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "trajectory",
-    "curved_path_departures": 0
+    "output": "trajectory"
   },
   "WGRRT": {
     "scored": 354,
@@ -555,7 +513,6 @@
     "max_abs_submitted_xy_m": 0.0,
     "max_abs_submitted_heading_rad": 0.0,
     "max_abs_first_check_component": 0.0,
-    "output": "path",
-    "curved_path_departures": 354
+    "output": "path"
   }
 }

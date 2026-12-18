@@ -13,10 +13,28 @@ The tested host uses 64-bit Windows, MATLAB R2024a and Python 3.12. The external
 | AMPL and IPOPT | AMPL models for constrained trajectory optimization | Provide a licensed AMPL installation supporting the problem sizes and an IPOPT solver with the requested HSL MA57 and MA97 linear solvers. Obtain HSL under the terms applicable to your use. Put `ampl.exe`, `ipopt.exe` and the required runtime libraries in the installation directory. |
 | IPOPT C API | PointPotentialOCP | Use the Windows CasADi package containing the IPOPT headers, import library and DLLs. This method has a separate native build. |
 | HOPE | Inference on CPU | Supply the authors' source and weights, verified as described below. |
+| C compiler | Fresh closed-loop tracking | Install GCC, Clang or Zig with its C compiler driver. The saved NMPC commands can be replayed with NumPy and SciPy alone. |
 
 The [project license](LICENSE) is GPL version 3. Retain the component licenses, notices and third-party attributions in the planner directories. MATLAB, AMPL, HSL, the external HOPE files, compiler installations and compiled binaries must be provided separately.
 
 ## Configure and build
+
+### Feedback controller
+
+From the repository root, install the Python dependencies. Use the first replay to verify saved control commands. Compile the [single-shooting controller](scoring/segment_nmpc.c) before evaluating fresh plans or recomputing the feedback commands.
+
+~~~sh
+python -m pip install -r scoring/requirements.txt
+python verify_release.py --replay
+python scoring/build_nmpc.py
+python scoring/evaluate.py results/examples/HA_CG_01_01.mat --retrack
+~~~
+
+The [Python interface](scoring/fast_mpc.py) loads the shared library from the scoring directory by default. To use a build in another location, set `COMMONPARKING_NMPC_LIB` to its absolute file path. Build from the bundled C source for the target system.
+
+A fresh tracking run uses the [two-stage controller](protocol/README.md#how-a-submitted-motion-is-executed) for each forward or reverse run. The controller groups 2,000 prediction steps into 20 control blocks. It updates every 0.1 s on approach and executes the final stopping sequence in full, using the duration chosen by the terminal solve. The next run starts from the actual stopped state. Rebuild the library after changing the solver source and recompute the commands with `--retrack`.
+
+### MATLAB planners
 
 Set the symbols below in MATLAB using absolute paths on the host. A fresh directory for `COMMONPARKING_WORK` keeps solver scratch files and native logs separate from published data. The work directory must be writable.
 
@@ -43,7 +61,7 @@ $env:COMMONPARKING_POINT_DIR = $point
 $env:COMMONPARKING_IPOPT_LIBDIR = $casadi
 ~~~
 
-The build uses the included C source for the interval derivatives and produces `full_ipopt.exe` and `point_full_mex.mexw64`. The optional derivative generator `build_interval.py` requires Python CasADi. Its output is already included.
+Build both `full_ipopt.exe` and `point_full_mex.mexw64` from the supplied [solver source](planners/PointPotentialOCP/full_ipopt.c). This solver fixes the departure wheel angle and lets the wheels finish at any admissible angle. The optional interval derivative generator `build_interval.py` requires Python CasADi. Its output is already included.
 
 ### HOPE
 

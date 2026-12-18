@@ -29,7 +29,7 @@ for k=1:count
  q=ritp.Join(q,phase.trajectory,c.vehicle.wmax);
  starts(k)=q.t(end)-phase.duration;
 end
-q=ritp.Join(q,[],c.vehicle.wmax);
+
 durations=cellfun(@(phase)phase.duration,phases);
 [mesh,contacts]=cp.JoinedClock('RITP',phases,q,starts,durations,c);
 result.diagnostics.optimization_mesh=mesh;

@@ -7,6 +7,7 @@ f=@(p)[p(:,4).*cos(p(:,3)),p(:,4).*sin(p(:,3)),p(:,4).*tan(p(:,5))/v.lw,u];
 mid=left+.5*h.*f(left);dynamic=diff(z)-h.*f(mid);
 task=c.task;endpoint=z([1 end],:)-[task.x0 task.y0 task.theta0 0 0;task.xf task.yf task.thetaf 0 0];
 endpoint(:,3)=atan2(sin(endpoint(:,3)),cos(endpoint(:,3)));
+endpoint=[endpoint(1,:) endpoint(2,1:4)];
 eq=max([abs(dynamic(:));abs(endpoint(:));abs(h-mean(h))]);
 ineq=max([0;abs(q.v)-v.vmax;abs(q.phi)-v.phimax;abs(u(:,1))-v.amax;abs(u(:,2))-v.wmax; ...
  o.timeScale(1)*referenceTime-q.t(end);q.t(end)-o.timeScale(2)*referenceTime]);

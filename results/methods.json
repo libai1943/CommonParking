@@ -63,7 +63,7 @@
     "citation": "Holger Banzhaf et al., “From G2 to G3 continuity: Continuous curvature rate steering functions for sampling-based nonholonomic motion planning,” IEEE Intelligent Vehicles Symposium, 2018.",
     "doi": "10.1109/IVS.2018.8500653",
     "trials": 30,
-    "adaptation": "Set the rate parameter to 1.5, sample collisions every 0.04 m and use the sampled curvature in speed assignment."
+    "adaptation": "Use a curvature-rate parameter of 1.5 and check collisions every 0.04 m. Evaluate the native curvature law when assigning speed."
   },
   {
     "planner": "BicchiTangents",
@@ -74,7 +74,7 @@
     "citation": "Antonio Bicchi, Giuseppe Casalino, and Corrado Santilli, “Planning shortest bounded-curvature paths for a class of nonholonomic vehicles among obstacles,” IEEE International Conference on Robotics and Automation, 1995.",
     "doi": "10.1109/ROBOT.1995.525466",
     "trials": 1,
-    "adaptation": "Construct arcs for the common turning radius, sample the output at 0.02 m and allow stationary steering between incompatible segments."
+    "adaptation": "Construct arcs for the common turning radius and sample the output at 0.02 m. Time connected arcs in each direction as a single run."
   },
   {
     "planner": "CC_PRM",
@@ -118,7 +118,7 @@
     "citation": "Jinyun Zhou et al., “Autonomous driving trajectory optimization with dual-loop iterative anchoring path smoothing and piecewise-jerk speed optimization,” IEEE Robotics and Automation Letters, 2021.",
     "doi": "10.1109/LRA.2020.3045925",
     "trials": 1,
-    "adaptation": "Place guide samples at 0.05 m spacing, shrink colliding anchor regions by a factor of 0.9 and retain the piecewise-jerk speed solution."
+    "adaptation": "Place guide samples at 0.05 m spacing, shrink colliding anchor regions by a factor of 0.9 and retain the piecewise-jerk speed solution. Finish at rest with the final path steering angle."
   },
   {
     "planner": "DPGrid",
@@ -195,7 +195,7 @@
     "citation": "Xuemin Chi et al., “Fast path planning for autonomous vehicle parking with safety-guarantee using Hamilton-Jacobi reachability,” IEEE Transactions on Vehicular Technology, 2026.",
     "doi": "10.1109/TVT.2026.3677282",
     "trials": 30,
-    "adaptation": "Charge the complete reachable-set and safe-candidate preparation to each attempt. Run the bidirectional search with up to eight workers and allow steering stops in the path clock."
+    "adaptation": "Charge the complete reachable-set and safe-candidate preparation to each attempt. Use up to eight search workers and attach one longitudinal profile per direction run."
   },
   {
     "planner": "HOPE",
@@ -217,7 +217,7 @@
     "citation": "Parking algorithm — Xiaojing Zhang et al., “Autonomous parking using optimization-based collision avoidance,” IEEE Conference on Decision and Control, 2018.\nDual formulation — Xiaojing Zhang, Alexander Liniger, and Francesco Borrelli, “Optimization-based collision avoidance,” IEEE Transactions on Control Systems Technology, 2021.",
     "doi": "10.1109/CDC.2018.8619433\n10.1109/TCST.2019.2949540",
     "trials": 1,
-    "adaptation": "Use the buffered vehicle polygon with zero additional optimizer gap. Initialize the dual collision constraints along the guide."
+    "adaptation": "Use the buffered vehicle polygon with zero additional optimizer gap. Initialize the dual collision constraints along the guide and leave the final steering angle free."
   },
   {
     "planner": "HyperplaneOCP",
@@ -228,7 +228,7 @@
     "citation": "Jiayu Fan, Nikolce Murgovski, and Jun Liang, “Efficient optimization-based trajectory planning for unmanned systems in confined environments,” IEEE Transactions on Intelligent Transportation Systems, 2024.",
     "doi": "10.1109/TITS.2024.3436045",
     "trials": 1,
-    "adaptation": "Initialize the separating planes on a reconstructed, rate-bounded search path with straight wheels at both ends. Use 399 intervals and a 90 s native solver CPU limit."
+    "adaptation": "Initialize the separating planes on a rate-bounded search path starting with straight wheels. Use 399 intervals, a free final steering angle and a 90 s native solver CPU limit."
   },
   {
     "planner": "IndirectOCP",
@@ -283,7 +283,7 @@
     "citation": "Jean-Paul Laumond et al., “A motion planner for nonholonomic mobile robots,” IEEE Transactions on Robotics and Automation, 1994.",
     "doi": "10.1109/70.326564",
     "trials": 30,
-    "adaptation": "Supply the geometric guide at 0.3 m spacing. Recursively fit the connections and include stops for steering changes during time assignment."
+    "adaptation": "Supply the geometric guide at 0.3 m spacing. Fit connections recursively and preserve forward and reverse runs across arc joins."
   },
   {
     "planner": "NeuralFieldParking",
@@ -316,7 +316,7 @@
     "citation": "Konstantin Kondak and Günter Hommel, “Computation of time optimal movements for autonomous parking of non-holonomic mobile platforms,” IEEE International Conference on Robotics and Automation, 2001.",
     "doi": "10.1109/ROBOT.2001.933030",
     "trials": 1,
-    "adaptation": "Initialize the full IPOPT problem with the guide and use signed maximum potentials with a target of 1,200 obstacle samples."
+    "adaptation": "Initialize the full IPOPT problem with the guide and use signed maximum potentials with a target of 1,200 obstacle samples. Enforce a stationary goal with free steering in the native solver."
   },
   {
     "planner": "RITP",
@@ -327,7 +327,7 @@
     "citation": "Zhouheng Li et al., “A rapid iterative trajectory planning method for automated parking through differential flatness,” Robotics and Autonomous Systems, 2024.",
     "doi": "10.1016/j.robot.2024.104816",
     "trials": 1,
-    "adaptation": "Fit separate forward and reverse segments with a maximum polynomial degree of 20. Retain the time law generated after the geometry update."
+    "adaptation": "Fit separate forward and reverse segments with a maximum polynomial degree of 20. Retain the time law generated after the geometry update and the wheel angle at arrival."
   },
   {
     "planner": "RRTStarConnect",
@@ -338,7 +338,7 @@
     "citation": "Sebastian Klemm et al., “RRT*-Connect: Faster, asymptotically optimal motion planning,” IEEE International Conference on Robotics and Biomimetics, 2015.",
     "doi": "10.1109/ROBIO.2015.7419012",
     "trials": 30,
-    "adaptation": "Use the shared vehicle turning radius and body footprint for tree connections. Allow stopped steering when assigning time to the resulting path."
+    "adaptation": "Use the shared vehicle turning radius and body footprint for tree connections. Retain the original arc joins within each direction run."
   },
   {
     "planner": "RTR_TTS",
@@ -360,7 +360,7 @@
     "citation": "Christoph Rösmann, Artemi Makarow, and Torsten Bertram, “Online motion planning based on nonlinear model predictive control with non-Euclidean rotation groups,” European Control Conference, 2021.",
     "doi": "10.23919/ECC54610.2021.9654872",
     "trials": 1,
-    "adaptation": "Initialize the 399 intervals with a finite-rate steering profile ending at zero. Use the rear axle, wrapped heading differences and the prescribed start and goal."
+    "adaptation": "Initialize 399 intervals with a finite-rate steering profile. Use the rear axle, wrapped heading differences, a straight-wheel departure and a stationary goal with free steering."
   },
   {
     "planner": "SLiFS",
@@ -404,7 +404,7 @@
     "citation": "Jyun-Hao Jhang, Feng-Li Lian, and Yu-Hsiang Hao, “Forward and backward motion planning for autonomous parking using smooth-feedback bidirectional rapidly-exploring random trees* with pattern cost penalty,” IEEE International Conference on Automation Science and Engineering, 2020.",
     "doi": "10.1109/CASE48305.2020.9216968",
     "trials": 30,
-    "adaptation": "Use the 4 × 2 cover with no extra mirror allowance. Preserve the third-tree smoothing stage and time its path with steering stops."
+    "adaptation": "Use the 4 × 2 cover with no extra mirror allowance. Preserve third-tree smoothing and assign one speed profile per direction run."
   },
   {
     "planner": "TDR_OBCA",
@@ -470,6 +470,6 @@
     "citation": "Yebin Wang, Devesh K. Jha, and Yukiyasu Akemi, “A two-stage RRT path planner for automated parking,” IEEE International Conference on Automation Science and Engineering, 2017.",
     "doi": "10.1109/COASE.2017.8256153",
     "trials": 30,
-    "adaptation": "Add 100 nodes per stage up to 500, using an 8 m neighborhood for the waypoint graph. Time the resulting path with steering stops."
+    "adaptation": "Add 100 nodes per stage up to 500, using an 8 m neighborhood for the waypoint graph. Time the resulting circular primitives by direction run."
   }
 ]

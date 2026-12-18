@@ -88,7 +88,7 @@ for k=1:numel(items)
      row.success=false;row.failure_reason='Native path does not reach the prescribed start/goal pose.';write(target,row);continue;
     end
    end
-   contract=[char(r.planner),fileread(which('cp.GearRunTiming')),fileread(which('hacg.Profile')),fileread(which('cpe.MakeReference')),fileread(which('parking.StoppedSteeringTiming')),fileread(which('parking.SampledCurvatureTiming')),fileread(which('parking.CurvatureTiming'))];
+   contract=[char(r.planner),fileread(which('cp.GearRunTiming')),fileread(which('hacg.Profile')),fileread(which('cpe.MakeReference')),fileread(which('cpe.CircularPathClock')),fileread(which('parking.StoppedSteeringTiming')),fileread(which('parking.SampledCurvatureTiming')),fileread(which('parking.CurvatureTiming'))];
    raw=r.(r.kind);md=java.security.MessageDigest.getInstance('SHA-256');md.update(getByteStreamFromArray(struct('kind',r.kind,'raw',raw,'caseData',c,'reference_engine',contract)));digest=typecast(md.digest(),'uint8');key=lower(reshape(dec2hex(digest,2)',1,[]));
    refFile=fullfile(cache,[key '.mat']);
    if ~isfile(refFile)

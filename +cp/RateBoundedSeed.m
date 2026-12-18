@@ -4,8 +4,8 @@ function q=RateBoundedSeed(c,raw,N)
 % Re-integrate the curvature and match the endpoints of every gear segment.
 % No conjugate gradient iterations or changes to the task are involved.
 band=hacg.ContinuousPath(c,raw);
-% Both NLPs also constrain final steering to zero. Reserve complete
-% uniform intervals for the final steering motion at zero speed.
+% The warm start reserves uniform intervals for steering at rest.
+% The optimized terminal steering angle remains a free decision variable.
 v=c.vehicle;test=hacg.Profile(band,v,N,false);
 T=test.t(end);phi=test.phi(end);tail=abs(phi)/v.wmax;
 m=ceil((N-1)*tail/(T+tail));

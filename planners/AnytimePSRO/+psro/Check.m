@@ -4,6 +4,7 @@ z=[q.x q.y q.theta q.v q.phi];u=[q.a q.omega];v=c.vehicle;
 flow=[q.v.*cos(q.theta),q.v.*sin(q.theta),q.v.*tan(q.phi)/v.lw,q.a,q.omega];
 residual=z(2:end,:)-z(1:end-1,:)-h.*flow(1:end-1,:);dynamics=max(abs(residual),[],'all');
 t=c.task;boundary=[z(1,:)-[t.x0 t.y0 t.theta0 0 0];z(end,:)-[t.xf t.yf t.thetaf 0 0]];boundary(:,3)=atan2(sin(boundary(:,3)),cos(boundary(:,3)));
+boundary=[boundary(1,:) boundary(2,1:4)];
 endpoint=max(abs([boundary(:);u(1,:)';u(end,:)']));
 violation=max([0;abs(q.v)-v.vmax;abs(q.phi)-v.phimax;abs(q.a)-v.amax;abs(q.omega)-v.wmax;o.minimumStep-h;h-o.maximumStep; ...
  abs(q.x-reference.x)-data.position_radius;abs(q.y-reference.y)-data.position_radius;abs(q.theta-reference.theta)-data.angle_radius]);

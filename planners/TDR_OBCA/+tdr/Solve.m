@@ -13,7 +13,7 @@ fprintf(f,'param A: 1 2 :=\n');fprintf(f,'%d %.17g %.17g\n',[(1:E)',A]');fprintf
 vector(f,'b',b);vector(f,'g',[v.lw+v.lf,v.lr,v.lb/2,v.lb/2]);vector(f,'weights',o.weights);
 vector(f,'boundary',[c.task.x0,c.task.y0,c.task.theta0,0,c.task.xf,c.task.yf,initial.theta(end),0]);clear closer;
 f=fopen(fullfile(folder,'initial.run'),'w');closer=onCleanup(@()fclose(f));
-initial.phi([1 end])=0;initial.omega=[diff(initial.phi)./diff(initial.t);0];
+initial.phi(1)=0;initial.omega=[diff(initial.phi)./diff(initial.t);0];
 for key={'x','y','theta','v','phi','a','omega'}
  name=key{1};n=N-ismember(name,{'omega','a'});fprintf(f,['let ',name,'[%d]:=%.17g;\n'],[(1:n)',initial.(name)(1:n)]');
 end

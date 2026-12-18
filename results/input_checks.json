@@ -1,6 +1,6 @@
 {
-  "engine_sha256": "cce2effd7ca817cd424bcb94d42325065a6f19d3fa7d79114e2b6de9e9a51d6b",
-  "checked": 5296,
+  "engine_sha256": "03fea0519bdab429e32766353190e45808056073079d56486c13efb8b83bb058",
+  "checked": 5301,
   "by_planner": {
     "AnytimePSRO": {
       "checked": 12,
@@ -11,21 +11,21 @@
     },
     "BIAGT": {
       "checked": 11,
-      "max_registration_m": 1.7820846620300082e-05,
-      "max_registration_rad": 5.360818583710625e-06,
+      "max_registration_m": 1.782999916121568e-05,
+      "max_registration_rad": 0.0003464376010648973,
       "min_poses": 137,
       "max_poses": 295
     },
     "BL_Dijkstra": {
       "checked": 11,
-      "max_registration_m": 3.144567829881926e-05,
-      "max_registration_rad": 9.459402134814887e-06,
+      "max_registration_m": 3.275045040135037e-05,
+      "max_registration_rad": 6.575754178506088e-05,
       "min_poses": 170,
       "max_poses": 1118
     },
     "BOMP": {
       "checked": 12,
-      "max_registration_m": 4.511459568295306e-05,
+      "max_registration_m": 4.511459568392021e-05,
       "max_registration_rad": 1.5965449215116223e-05,
       "min_poses": 400,
       "max_poses": 400
@@ -46,8 +46,8 @@
     },
     "BicchiTangents": {
       "checked": 10,
-      "max_registration_m": 4.966101054798904e-06,
-      "max_registration_rad": 1.4938890040561148e-06,
+      "max_registration_m": 4.96784867564731e-06,
+      "max_registration_rad": 4.498051882007026e-05,
       "min_poses": 444,
       "max_poses": 1047
     },
@@ -74,8 +74,8 @@
     },
     "DL_IAPS_PJSO": {
       "checked": 12,
-      "max_registration_m": 4.722182809387622e-05,
-      "max_registration_rad": 3.284953585525052e-05,
+      "max_registration_m": 4.1319308762763006e-05,
+      "max_registration_rad": 3.090996548138491e-05,
       "min_poses": 400,
       "max_poses": 400
     },
@@ -102,15 +102,15 @@
     },
     "GraphBellman": {
       "checked": 1,
-      "max_registration_m": 2.8386964039474628e-05,
-      "max_registration_rad": 8.539289268139072e-06,
+      "max_registration_m": 2.8408388700816793e-05,
+      "max_registration_rad": 2.0405628385344873e-05,
       "min_poses": 290,
       "max_poses": 290
     },
     "GuidanceRules": {
       "checked": 1,
-      "max_registration_m": 2.4537171619817186e-05,
-      "max_registration_rad": 6.136111619536866e-06,
+      "max_registration_m": 2.4538917628652637e-05,
+      "max_registration_rad": 6.136548251156615e-06,
       "min_poses": 306,
       "max_poses": 306
     },
@@ -123,15 +123,15 @@
     },
     "HJBA": {
       "checked": 360,
-      "max_registration_m": 3.4069375437596114e-05,
-      "max_registration_rad": 1.02486568096527e-05,
+      "max_registration_m": 3.4074609248436226e-05,
+      "max_registration_rad": 0.00048498562188425964,
       "min_poses": 191,
       "max_poses": 609
     },
     "HOPE": {
       "checked": 349,
-      "max_registration_m": 0.010782214817328342,
-      "max_registration_rad": 0.0032250251704386557,
+      "max_registration_m": 0.0007892376241730788,
+      "max_registration_rad": 0.00561202834005492,
       "min_poses": 166,
       "max_poses": 49810
     },
@@ -143,7 +143,7 @@
       "max_poses": 400
     },
     "HyperplaneOCP": {
-      "checked": 11,
+      "checked": 10,
       "max_registration_m": 0.0,
       "max_registration_rad": 0.0,
       "min_poses": 400,
@@ -164,7 +164,7 @@
       "max_poses": 400
     },
     "LIOM": {
-      "checked": 7,
+      "checked": 11,
       "max_registration_m": 0.0,
       "max_registration_rad": 0.0,
       "min_poses": 400,
@@ -179,43 +179,43 @@
     },
     "LaumondRS": {
       "checked": 360,
-      "max_registration_m": 2.5096244216242906e-05,
-      "max_registration_rad": 7.484988350459076e-06,
+      "max_registration_m": 2.5111123608469516e-05,
+      "max_registration_rad": 1.2189106357377022e-05,
       "min_poses": 133,
       "max_poses": 329
     },
     "NeuralFieldParking": {
       "checked": 12,
-      "max_registration_m": 2.4598287409003203e-05,
-      "max_registration_rad": 7.399589879941715e-06,
+      "max_registration_m": 2.4622683920789385e-05,
+      "max_registration_rad": 1.3165835333506237e-05,
       "min_poses": 148,
       "max_poses": 317
     },
     "OSEHS": {
       "checked": 9,
-      "max_registration_m": 1.6926994335874475e-05,
-      "max_registration_rad": 5.091932373302299e-06,
+      "max_registration_m": 1.692808420975995e-05,
+      "max_registration_rad": 5.092246424198699e-06,
       "min_poses": 141,
       "max_poses": 287
     },
     "PointPotentialOCP": {
-      "checked": 8,
-      "max_registration_m": 1.2560739669470201e-15,
+      "checked": 9,
+      "max_registration_m": 2.5121479338940403e-15,
       "max_registration_rad": 0.0,
       "min_poses": 400,
       "max_poses": 400
     },
     "RITP": {
       "checked": 12,
-      "max_registration_m": 2.517040688017814e-05,
-      "max_registration_rad": 1.2061554938602725e-05,
+      "max_registration_m": 2.2865357546381586e-05,
+      "max_registration_rad": 1.1559530544547059e-05,
       "min_poses": 400,
       "max_poses": 400
     },
     "RRTStarConnect": {
       "checked": 360,
-      "max_registration_m": 7.823880576598408e-05,
-      "max_registration_rad": 2.353558462253602e-05,
+      "max_registration_m": 7.840447532673692e-05,
+      "max_registration_rad": 0.0004687518977466443,
       "min_poses": 185,
       "max_poses": 945
     },
@@ -227,7 +227,7 @@
       "max_poses": 37312
     },
     "SE2_NMPC": {
-      "checked": 10,
+      "checked": 9,
       "max_registration_m": 0.0,
       "max_registration_rad": 0.0,
       "min_poses": 400,
@@ -241,7 +241,7 @@
       "max_poses": 400
     },
     "STC": {
-      "checked": 8,
+      "checked": 7,
       "max_registration_m": 0.0,
       "max_registration_rad": 0.0,
       "min_poses": 400,
@@ -256,8 +256,8 @@
     },
     "SmoothBiRRT": {
       "checked": 265,
-      "max_registration_m": 6.4065569481279e-05,
-      "max_registration_rad": 1.927203030227531e-05,
+      "max_registration_m": 6.417242512793934e-05,
+      "max_registration_rad": 0.0007689165338738979,
       "min_poses": 184,
       "max_poses": 1323
     },
@@ -276,7 +276,7 @@
       "max_poses": 400
     },
     "TPCKC": {
-      "checked": 7,
+      "checked": 10,
       "max_registration_m": 0.0,
       "max_registration_rad": 0.0,
       "min_poses": 400,
@@ -298,8 +298,8 @@
     },
     "WGRRT": {
       "checked": 354,
-      "max_registration_m": 3.59075413675049e-05,
-      "max_registration_rad": 1.0801608879784652e-05,
+      "max_registration_m": 3.5930805053399246e-05,
+      "max_registration_rad": 0.001195256956316726,
       "min_poses": 121,
       "max_poses": 804
     }

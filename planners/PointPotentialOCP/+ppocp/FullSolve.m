@@ -21,7 +21,7 @@ fid=fopen(fullfile(folder,'answer.txt'),'r');a=fscanf(fid,'%f');fclose(fid);if n
 status=a(1);info.ipopt_native_return=status;info.full_grid_evaluations=a(2);z=a(3:end);q=reshape(z(1:end-1),5,N);
 ctx=struct('grid',linspace(0,1,N),'points',points,'vehicle',v,'constraintForm','signed_max');
 [ineq,eq]=ppocp.Constraints(z,ctx);
-violation=max([0;ineq;abs(eq);abs(q(:,1));abs(q(:,end)-[t.xf;t.yf;t.thetaf;0;0]);abs(q(4,:))'-v.vmax;abs(q(5,:))'-v.phimax;.05-z(end);z(end)-600]);
+violation=max([0;ineq;abs(eq);abs(q(:,1));abs(q(1:4,end)-[t.xf;t.yf;t.thetaf;0]);abs(q(4,:))'-v.vmax;abs(q(5,:))'-v.phimax;.05-z(end);z(end)-600]);
 info.success=ismember(status,[0,1])&&violation<=o.constraintTolerance;
 info.flag=double(info.success);info.infeasibility=violation;info.cost=z(end);
 fprintf('case %d IPOPT native %d, %.6f s, violation %.3g, %d full grids, %.2f sec\n',c.id,status,z(end),violation,a(2),toc(clock));

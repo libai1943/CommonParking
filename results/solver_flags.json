@@ -8,17 +8,83 @@
     "wrapper_code": "ocp_or_mesh_check_failed",
     "dense_check": {
       "passed": 0,
-      "max_ode_defect": 9.91066366223814e-07,
-      "max_point_potential": 0.01075827969284926,
+      "max_ode_defect": 6.696372713554943e-07,
+      "max_point_potential": 0.004993871896352697,
       "max_bound_violation": 0,
       "samples": 3193,
-      "step_s": 0.005202937162561602
+      "step_s": 0.0037515147930572705
     },
     "mesh_tolerance": 0.0001,
     "constraint_tolerance": 1e-07,
     "submitted_count": 400,
     "submitted_contact_count": 0,
-    "closed_contact_frames": 28,
+    "closed_contact_frames": 4,
+    "open_eligible": true
+  },
+  {
+    "planner": "PointPotentialOCP",
+    "case_id": 4,
+    "trial": 1,
+    "solver_success": true,
+    "solver_flag": 1,
+    "wrapper_code": "ocp_or_mesh_check_failed",
+    "dense_check": {
+      "passed": 0,
+      "max_ode_defect": 4.918686553612162e-07,
+      "max_point_potential": 0.000263860573311292,
+      "max_bound_violation": 0,
+      "samples": 3193,
+      "step_s": 0.0031308677525873005
+    },
+    "mesh_tolerance": 0.0001,
+    "constraint_tolerance": 1e-07,
+    "submitted_count": 400,
+    "submitted_contact_count": 0,
+    "closed_contact_frames": 91,
+    "open_eligible": true
+  },
+  {
+    "planner": "PointPotentialOCP",
+    "case_id": 5,
+    "trial": 1,
+    "solver_success": true,
+    "solver_flag": 1,
+    "wrapper_code": "ocp_or_mesh_check_failed",
+    "dense_check": {
+      "passed": 0,
+      "max_ode_defect": 3.0213229712527934e-07,
+      "max_point_potential": 1.4756668257343009e-05,
+      "max_bound_violation": 0,
+      "samples": 3193,
+      "step_s": 0.002846593254400958
+    },
+    "mesh_tolerance": 0.0001,
+    "constraint_tolerance": 1e-07,
+    "submitted_count": 400,
+    "submitted_contact_count": 0,
+    "closed_contact_frames": 0,
+    "open_eligible": true
+  },
+  {
+    "planner": "PointPotentialOCP",
+    "case_id": 8,
+    "trial": 1,
+    "solver_success": true,
+    "solver_flag": 1,
+    "wrapper_code": "ocp_or_mesh_check_failed",
+    "dense_check": {
+      "passed": 0,
+      "max_ode_defect": 1.4165293595880257e-06,
+      "max_point_potential": 0.019781904842899545,
+      "max_bound_violation": 0,
+      "samples": 3193,
+      "step_s": 0.004276629356613061
+    },
+    "mesh_tolerance": 0.0001,
+    "constraint_tolerance": 1e-07,
+    "submitted_count": 400,
+    "submitted_contact_count": 0,
+    "closed_contact_frames": 22,
     "open_eligible": true
   },
   {
@@ -30,11 +96,11 @@
     "wrapper_code": "ocp_or_mesh_check_failed",
     "dense_check": {
       "passed": 0,
-      "max_ode_defect": 1.7315787883553924e-06,
-      "max_point_potential": 0.013259603382888785,
+      "max_ode_defect": 1.6549860801795546e-06,
+      "max_point_potential": 0.013318775119442128,
       "max_bound_violation": 0,
       "samples": 3193,
-      "step_s": 0.004375430855588647
+      "step_s": 0.004365961793419079
     },
     "mesh_tolerance": 0.0001,
     "constraint_tolerance": 1e-07,
@@ -52,17 +118,17 @@
     "wrapper_code": "ocp_or_mesh_check_failed",
     "dense_check": {
       "passed": 0,
-      "max_ode_defect": 4.7145500436940324e-07,
-      "max_point_potential": 0.0009536089344801546,
+      "max_ode_defect": 4.218188048854543e-06,
+      "max_point_potential": 0.024192408020377365,
       "max_bound_violation": 0,
       "samples": 3193,
-      "step_s": 0.0029195227373595128
+      "step_s": 0.008663065732441775
     },
     "mesh_tolerance": 0.0001,
     "constraint_tolerance": 1e-07,
     "submitted_count": 400,
     "submitted_contact_count": 0,
-    "closed_contact_frames": 0,
+    "closed_contact_frames": 44,
     "open_eligible": true
   },
   {
@@ -74,17 +140,17 @@
     "wrapper_code": "ocp_or_mesh_check_failed",
     "dense_check": {
       "passed": 0,
-      "max_ode_defect": 7.54905403188566e-07,
-      "max_point_potential": 0.009648948522337664,
+      "max_ode_defect": 7.425834587238e-07,
+      "max_point_potential": 0.007942043266593424,
       "max_bound_violation": 0,
       "samples": 3193,
-      "step_s": 0.0036843619192196467
+      "step_s": 0.0036749931038946877
     },
     "mesh_tolerance": 0.0001,
     "constraint_tolerance": 1e-07,
     "submitted_count": 400,
     "submitted_contact_count": 0,
-    "closed_contact_frames": 15,
+    "closed_contact_frames": 8,
     "open_eligible": true
   }
 ]

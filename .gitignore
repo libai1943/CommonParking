@@ -8,3 +8,8 @@ runs/
 *.pt
 *.log
 ~$*
+
+/scoring/segment_nmpc.so
+/scoring/segment_nmpc.dylib
+/scoring/segment_nmpc.lib
+/scoring/segment_nmpc.pdb

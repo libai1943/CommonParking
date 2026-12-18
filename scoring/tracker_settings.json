@@ -1,7 +1,7 @@
 {
   "settings": {
     "control_dt_s": 0.1,
-    "prediction_nodes": 20,
+    "prediction_nodes": 2000,
     "tracking_weights": [
       1000.0,
       1000.0,

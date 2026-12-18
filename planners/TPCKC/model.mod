@@ -25,7 +25,7 @@ minimize cost:weights[1]*T+T/N*sum{k in U}(weights[2]*(a[k]^2+v[k]^2*omega[k]^2)
 subject to xInitial:x[0]=boundary[1];subject to yInitial:y[0]=boundary[2];subject to thetaInitial:theta[0]=boundary[3];
 subject to vInitial:v[0]=0;subject to phiInitial:phi[0]=0;
 subject to xFinal:x[N]=boundary[4];subject to yFinal:y[N]=boundary[5];subject to thetaFinal:theta[N]=boundary[6];
-subject to vFinal:v[N]=0;subject to phiFinal:phi[N]=0;
+subject to vFinal:v[N]=0;
 subject to xDynamics{k in U}:x[k+1]-x[k]=T/N*v[k+1]*cos(theta[k+1]);
 subject to yDynamics{k in U}:y[k+1]-y[k]=T/N*v[k+1]*sin(theta[k+1]);
 subject to thetaDynamics{k in U}:theta[k+1]-theta[k]=T/N*v[k+1]*tan(phi[k+1])/lw;

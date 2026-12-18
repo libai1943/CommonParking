@@ -78,8 +78,6 @@ s.t. EQ_end_theta :
 theta[nfe] = thetaf;
 s.t. EQ_end_v :
 v[nfe] = 0;
-s.t. EQ_end_phi :
-phi[nfe] = 0;
 s.t. EQ_end_w :
 w[nfe] = 0;
 s.t. EQ_end_a :

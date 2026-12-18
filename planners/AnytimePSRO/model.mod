@@ -17,7 +17,7 @@ subject to st:atan2(sin(theta[1]-boundary[3]),cos(theta[1]-boundary[3]))=0;
 subject to sv:v[1]=0;subject to sp:phi[1]=0;subject to sa:a[1]=0;subject to sw:omega[1]=0;
 subject to gx:x[N]=boundary[4];subject to gy:y[N]=boundary[5];
 subject to gt:atan2(sin(theta[N]-boundary[6]),cos(theta[N]-boundary[6]))=0;
-subject to gv:v[N]=0;subject to gp:phi[N]=0;subject to ga:a[N]=0;subject to gw:omega[N]=0;
+subject to gv:v[N]=0;subject to ga:a[N]=0;subject to gw:omega[N]=0;
 subject to trust_x{i in 1..N}:rx[i]-dr[i]<=x[i]<=rx[i]+dr[i];
 subject to trust_y{i in 1..N}:ry[i]-dr[i]<=y[i]<=ry[i]+dr[i];
 subject to trust_theta{i in 1..N}:rt[i]-da[i]<=theta[i]<=rt[i]+da[i];

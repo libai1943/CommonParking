@@ -13,7 +13,7 @@ def compare(rows,verify=False):
     execution=defaultdict(list)
     for r in rows:
         i=r['case_id'];p=r['planner'];times[p].append(r['planning_s'])
-        if r['success'] and not r['closed_hit_count'] and (i not in best or r['total_cost']<best[i]['cost']):
+        if r['success'] and not r['closed_hit_count'] and not r.get('progress_stalled',False) and (i not in best or r['total_cost']<best[i]['cost']):
             best[i]=dict(cost=r['total_cost'],planner=p,trial=r['trial'])
     for r in rows:
         if not r['success']:continue

@@ -5,11 +5,11 @@ lower=-inf(D,1);upper=inf(D,1);v=c.vehicle;
 lower(3*N+(1:N))=-v.vmax;upper(3*N+(1:N))=v.vmax;
 lower(4*N+(1:N))=-v.phimax;upper(4*N+(1:N))=v.phimax;
 lower(end)=.1;upper(end)=options.maxTime;
-for state=1:5
+for state=1:3
  index=(state-1)*N+[1 N];lower(index)=z(index);upper(index)=z(index);
 end
-% Rest-to-rest endpoint states, including zero steering.
-for state=4:5,index=(state-1)*N+[1 N];lower(index)=0;upper(index)=0;end
+% Both endpoints are at rest. Only the initial wheels are fixed straight.
+index=[3*N+1,4*N,4*N+1];lower(index)=0;upper(index)=0;
 i=(1:K)';difference=sparse([i;i],[i;i+1],[-ones(K,1);ones(K,1)],K,N);
 A=sparse(4*K,D);A(1:K,3*N+(1:N))=difference;A(K+(1:K),3*N+(1:N))=-difference;
 A(2*K+(1:K),4*N+(1:N))=difference;A(3*K+(1:K),4*N+(1:N))=-difference;

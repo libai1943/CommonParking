@@ -46,7 +46,7 @@ for run=1:numel(path.cusp_indices)-1
  starts(run)=trajectory.t(end)-durations(run);
 
 end
-trajectory=dliaps.Join(trajectory,[],c.vehicle.wmax);
+
 [mesh,contacts]=cp.JoinedClock('DL_IAPS_PJSO',result.diagnostics.maneuvers,trajectory,starts,durations,c);
 result.diagnostics.optimization_mesh=mesh;
 result.diagnostics.mesh_passes{pass}=struct('contact_indices',mesh.contacts,'duration',mesh.t(end));

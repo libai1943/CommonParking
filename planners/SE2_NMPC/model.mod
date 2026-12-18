@@ -18,7 +18,7 @@ subject to steer_rate{i in 0..N-1}:-wmax<=(phi[i+1]-phi[i])/h<=wmax;
 subject to initial_rest:v[0]=0;
 subject to final_rest:v[N]=0;
 subject to initial_steering:phi[0]=0;
-subject to final_steering:phi[N]=0;
+
 subject to start_x:x[0]=boundary[1];subject to start_y:y[0]=boundary[2];
 subject to start_theta:atan2(sin(theta[0]-boundary[3]),cos(theta[0]-boundary[3]))=0;
 subject to goal_x:x[N]=boundary[4];subject to goal_y:y[N]=boundary[5];

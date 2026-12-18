@@ -23,7 +23,7 @@ subject to start_theta:theta[0]=boundary[3];
 subject to start_v:v[0]=0;subject to start_phi:phi[0]=0;
 subject to goal_x:x[N]=boundary[4];subject to goal_y:y[N]=boundary[5];
 subject to goal_theta:theta[N]=boundary[6];
-subject to goal_v:v[N]=0;subject to goal_phi:phi[N]=0;
+subject to goal_v:v[N]=0;
 var px{i in 0..N,j in 1..4}=x[i]+cos(theta[i])*bx[j]-sin(theta[i])*body_y[j];
 var py{i in 0..N,j in 1..4}=y[i]+sin(theta[i])*bx[j]+cos(theta[i])*body_y[j];
 var nx{0..N-1,1..M};var ny{0..N-1,1..M};var mu{0..N-1,1..M};

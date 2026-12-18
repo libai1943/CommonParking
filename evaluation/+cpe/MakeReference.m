@@ -13,7 +13,7 @@ if strcmp(result.kind,'path')
   if any(strcmp(result.planner,{'LIOM_initial_path','VPF_seed','TPCKC_seed','SLiFS_initial_path','SE2_NMPC_seed','DFTPAV_seed','H_OBCA_initial_path','PSRO_seed'}))
    q=cp.GearRunTiming(local,arcs,30001,false);
   else
-   q=parking.StoppedSteeringTiming(local,arcs,30001);
+   q=cpe.CircularPathClock(local,arcs,30001);
   end
  else
   q=parking.SampledCurvatureTiming(c,p,30001);

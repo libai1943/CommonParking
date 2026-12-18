@@ -2,6 +2,7 @@ function report=Check(c,z,u,h,planes,o)
 cp.Budget('check');
 prediction=hpocp.Step(z(1:end-1,:),u,h,c.vehicle.lw);dynamic=max(abs(prediction-z(2:end,:)),[],'all');
 t=c.task;boundary=[z(1,:)-[t.x0 t.y0 t.theta0 0 0];z(end,:)-[t.xf t.yf t.thetaf 0 0]];boundary(:,3)=atan2(sin(boundary(:,3)),cos(boundary(:,3)));
+boundary=[boundary(1,:) boundary(2,1:4)];
 v=c.vehicle;excess=[abs(z(:,4))-v.vmax;abs(z(:,5))-v.phimax;abs(u(:,1))-v.amax;abs(u(:,2))-v.wmax;o.minimumTime-h*size(u,1);h*size(u,1)-o.maximumTime];
 frames=hpocp.Frames(z(:,1:3),v);polygons=parking.PolygonData(c);minimumNormal=inf;minimumSupport=inf;
 for j=1:polygons.count

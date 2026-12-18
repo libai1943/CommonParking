@@ -21,11 +21,11 @@ subject to dy{i in 1..N-1}: y[i+1]=y[i]+h*v[i]*sin(theta[i]);
 subject to dh{i in 1..N-1}: theta[i+1]=theta[i]+h*v[i]*tan(phi[i])/lw;
 subject to dv{i in 1..N-1}: v[i+1]=v[i]+h*a[i];
 subject to steering_flow{i in 1..N-1}:phi[i+1]=phi[i]+h*omega[i];
-subject to start_phi:phi[1]=0;subject to goal_phi:phi[N]=0;
+subject to start_phi:phi[1]=0;
 subject to goal_x:x[N]=boundary[5];subject to goal_y:y[N]=boundary[6];subject to goal_heading:theta[N]=boundary[7];
 subject to start_x:x[1]=boundary[1];subject to start_y:y[1]=boundary[2];
 subject to start_v:v[1]=boundary[4];subject to start_heading:theta[1]=boundary[3];
-# Whole-task benchmark boundary: exact pose and zero speed/steering at both ends.
+# Whole-task benchmark boundary: fixed pose and zero speed at both ends, initial wheels straight.
 subject to terminal_rest:v[N]=0;
 subject to dual_x{i in 2..N,j in 1..M}:
  mu[i,j,1]-mu[i,j,2]+cos(theta[i])*sum{k in first[j]..last[j]}A[k,1]*lambda[i,k]

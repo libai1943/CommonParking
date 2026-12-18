@@ -20,7 +20,6 @@ subject to dt{i in 1..N-1}:theta[i+1]=theta[i]+h*(v[i]+h*a[i]/2)*tan(phi[i]+h*om
 subject to dv{i in 1..N-1}:v[i+1]=v[i]+h*a[i];
 subject to steering_flow{i in 1..N-1}:phi[i+1]=phi[i]+h*omega[i];
 subject to initial_steering:phi[1]=0;
-subject to terminal_steering:phi[N]=0;
 subject to start_x:x[1]=boundary[1];subject to start_y:y[1]=boundary[2];
 subject to start_theta:theta[1]=boundary[3];subject to start_v:v[1]=boundary[4];
 subject to goal_x:x[N]=boundary[5];subject to goal_y:y[N]=boundary[6];

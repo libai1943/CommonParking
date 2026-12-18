@@ -9,7 +9,9 @@ elseif strcmp(g.type,'hcr'),bhcr.EnsureNative();sample=@(s)hcr_steer_mex('sample
 else,ccp.EnsureNative();sample=@(s)cc_steer_mex('sample',g.start,u,s);end
 rho=zeros(size(u,1),1);if size(u,2)==4,rho=u(:,4);end
 len=abs(u(:,1));ends=[0;cumsum(len)];direction=sign(u(:,1));
-kEnd=u(:,2)+len.*u(:,3)+.5*len.^2.*rho;cuts=[1;find(diff(direction)~=0|abs(kEnd(1:end-1)-u(2:end,2))>1e-8)+1;size(u,1)+1];
+kEnd=u(:,2)+len.*u(:,3)+.5*len.^2.*rho;
+steeringJump=any(diff(direction)==0 & abs(kEnd(1:end-1)-u(2:end,2))>1e-8);
+cuts=[1;find(diff(direction)~=0)+1;size(u,1)+1];
 phases={};clock=0;phi=0;
 for run=1:numel(cuts)-1
  left=cuts(run);right=cuts(run+1)-1;next=atan(v.lw*u(left,2));duration=abs(next-phi)/v.wmax;
@@ -75,6 +77,7 @@ assert(all(diff(S)>=-128*eps(max(1,ends(end)))),'Nonmonotone path-clock mileage 
 S=cummax(S);poses=sample(S);
 speed([1 end])=0;steering(1)=0;
 q=struct('t',t,'x',poses(:,1),'y',poses(:,2),'theta',unwrap(poses(:,3)),'v',speed,'phi',steering,'a',accel,'omega',omega);
+if steeringJump,q.geometric_steering=true;end
 peak=[max(abs(q.v)),max(abs(q.phi)),max(abs(q.omega)),max(abs(q.a))];
 assert(all(peak<=[v.vmax,v.phimax,v.wmax,v.amax]+1e-7), ...
  sprintf('Path clock peaks [v, phi, omega, a] = [%.17g %.17g %.17g %.17g].',peak));

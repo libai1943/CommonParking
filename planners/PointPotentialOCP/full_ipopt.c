@@ -65,7 +65,7 @@ int main(int argc,char**argv){
  for(int k=0;k<NX;k++)if(fscanf(input,"%lf",q+k)!=1)return 13;
  fclose(input);
  for(int j=0;j<N;j++)for(int k=0;k<5;k++){int i=5*j+k;xu[i]=(k<3?1e20:k==3?vl:pl);xl[i]=-xu[i];}
- for(int k=0;k<5;k++){xl[k]=xu[k]=0;xl[NX-6+k]=xu[NX-6+k]=k<3?goal[k]:0;}
+ for(int k=0;k<5;k++){xl[k]=xu[k]=0;if(k<4)xl[NX-6+k]=xu[NX-6+k]=k<3?goal[k]:0;}
  xl[NX-1]=.05;xu[NX-1]=600;
  for(int k=0;k<M;k++)gl[k]=(k<7*D&&k%7<3)?0:-1e20;
  IpoptProblem p=CreateIpoptProblem(NX,xl,xu,M,gl,gu,ZJ,ZH,0,f,g,df,jac,H); if(!p)return 14;
