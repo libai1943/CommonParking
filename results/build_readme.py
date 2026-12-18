@@ -129,7 +129,7 @@ Only the submitted configurations enter the open-loop check. The execution check
 
 A geometric path can start on a curved arc. The vehicle starts with straight wheels and takes time to steer before moving. A reversal requires rest. For the shared [hybrid A* search seed](+cp/GearRunTiming.m), the signed circular primitives determine position, heading and curvature on the same arc. Steering equals atan(2.8 × curvature) during motion and can jump at arc joins. The 400 equally spaced warm-start samples include the reversals. These inputs are internal guesses.
 
-HA&#42;+CG refines the path by conjugate gradients. The [curvature reconstruction](planners/HA_CG/+hacg/ContinuousPath.m) filters curvature within each direction of travel, matches each segment's end pose and integrates the new geometry. The [speed profile](planners/HA_CG/+hacg/Profile.m) respects acceleration, braking and steering rates. Time is reserved for steering at departure and at reversals when needed. [Independent integration](scoring/check_cg.py) checks the released controls at two resolutions. TEB and LIOM use the same finite-rate conversion internally on search arcs without running the CG solver. HyperplaneOCP and SE2_NMPC also [reserve time to straighten the front wheels](+cp/RateBoundedSeed.m) at rest, as required by their own terminal constraints. Each conversion runs inside the corresponding solver clock.
+HA&#42;+CG refines the path by conjugate gradients. The [curvature reconstruction](planners/HA_CG/+hacg/ContinuousPath.m) filters curvature within each direction of travel, matches each segment's end pose and integrates the new geometry. The [speed profile](planners/HA_CG/+hacg/Profile.m) respects acceleration, braking and steering rates. Time is reserved for steering at departure and at reversals when needed. TEB and LIOM use the same finite-rate conversion internally on search arcs without running the CG solver. HyperplaneOCP and SE2_NMPC also [reserve time to straighten the front wheels](+cp/RateBoundedSeed.m) at rest, as required by their own terminal constraints. Each conversion runs inside the corresponding solver clock.
 
 ### Cost of an accepted plan
 
@@ -189,11 +189,10 @@ python scoring/aggregate.py
 python survey/audit.py
 python survey/contrasts.py
 python protocol/build_guide.py --check
-python scoring/check_cg.py
 python results/build_readme.py --check
 ~~~
 
-The first check verifies file hashes, the planner registry, trial identifiers, cost components, case minima, losses and the tables on this page. The replay check integrates stored control signals for [43 individual examples](results/examples) at steps of at most 1 ms and checks scores and final pose errors. To inspect one example, run the following command. Append `--retrack` to solve the tracking problem again.
+The first check verifies file hashes, the planner registry, trial identifiers, cost components, case minima, losses and the tables on this page. The replay check drives the simulated vehicle with the recorded closed-loop NMPC commands for [43 individual examples](results/examples) at steps of at most 1 ms and checks scores and final pose errors. To inspect one example, run the following command. Append `--retrack` to solve the tracking problem again.
 
 ~~~sh
 python scoring/evaluate.py results/examples/HA_CG_01_01.mat

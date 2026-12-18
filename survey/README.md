@@ -28,4 +28,4 @@ python survey/contrasts.py
 
 A table entry for planning averages all calls. Execution, effort and loss first average valid repetitions within a task and then assign equal weight to solved tasks. No terminal pass band is applied to tracked outcomes. The final pose contributes its full error to the score. Counts and timings apply to these tasks and implementations.
 
-For independent integration of the HA*+CG speed and steering profiles, run `python scoring/check_cg.py`. For the release-wide checks and one command replay per planner, run `python verify_release.py --replay`. [The installation guide](../SETUP.md) covers fresh planning and tracking.
+For the release-wide checks and one command replay per planner, run `python verify_release.py --replay`. [The installation guide](../SETUP.md) covers fresh planning and tracking.

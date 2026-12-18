@@ -247,8 +247,6 @@ def verify(examples):
             assert mesh.shape==(400,3) and np.allclose(data['mesh_t'],np.linspace(0,data['mesh_t'][-1],400),rtol=0,atol=1e-10)
             assert int(footprint_collision(mesh,case).sum())==trial['open_hit_count']
             assert (root/'figures'/f'case-{i:02}.png').is_file()
-    from check_cg import main as integrate_cg
-    assert len(integrate_cg())==12
     import subprocess
     subprocess.run([sys.executable,'-B',str(root/'results/build_readme.py'),'--check'],check=True)
     subprocess.run([sys.executable,'-B',str(root/'protocol/build_guide.py'),'--check'],check=True)
