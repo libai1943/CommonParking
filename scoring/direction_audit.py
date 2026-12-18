@@ -22,12 +22,13 @@ def summarize(rows):
             largest_abs_stop_speed_mps=max(abs(s[4]) for s in stops),
             largest_opposite_speed_mps=max(r['direction_violation_mps'] for r in group),
             executed_reversals=sum(r['executed_reversals'] for r in group),
-            charged_reversals=sum(r['gear_changes'] for r in group),
+            scored=sum(r['scored'] for r in group),
+            charged_reversals=sum(r['gear_changes'] for r in group if r['scored']),
             trials_with_clock_release=sum(bool(r['fixed_point_releases']) for r in group),
             clock_releases=sum(len(r['fixed_point_releases']) for r in group),
             reference_types=sorted({r['schedule_source'] for r in group}))
     ok=[r for r in rows if r['success']]
-    return dict(engine_sha256=ok[0]['engine_sha256'],all_scored=audit(ok),
+    return dict(engine_sha256=ok[0]['engine_sha256'],all_simulated=audit(ok),
                 by_source={k:audit([r for r in ok if r['schedule_source']==k])
                            for k in sorted({r['schedule_source'] for r in ok})},
                 by_planner={k:audit(v) for k,v in sorted(groups.items())})

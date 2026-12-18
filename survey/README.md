@@ -1,39 +1,73 @@
 # Reproducing the survey comparison
 
-[CommonParking](../README.md) · [Method settings](../protocol/README.md) · [Scoring](../scoring/README.md) · [Trial records](../results/trials400.json)
+[CommonParking](../README.md) · [Method settings](../protocol/README.md) · [Evaluation](../scoring/README.md) · [Trial records](../results/trials400.json)
 
-The manuscript compares 30 planners from the 167 studies reviewed in detail. [The roster](roster.json) gives each study key, primary family and repetition count. The other 13 planners enter the public benchmark and can set a task's reference cost. The survey statistics use 4,188 of the 5,736 calls.
+The [survey roster](roster.json) identifies 30 planners from the 167 studies reviewed in detail. It gives the study key, primary family and repetition count for each planner. The survey uses 4,188 of the 5,736 benchmark calls. All 43 planners can set a task's reference cost.
 
-## Reading Table II with the public results
+## Reproduce the tables
 
-The paper groups its 30 implementations by planning mechanism. The [overall leaderboard](../README.md#overall-results) includes the same rows marked ○ and 13 additional rows marked ×. Both use the same [evaluator](../README.md#evaluator) and the same case references. The public tables order the entries by mean loss.
-
-A call contributes to planning time and success whether it passes or fails admission. The execution columns summarize accepted plans, including any that make contact in simulation. The separate comparison of contact-free executions in Section IX-D uses the subsets reported by [contrasts.py](contrasts.py). On the leaderboard, Cases gives the number of tasks represented in each mean execution cost and loss.
-
-## Run the calculations
-
-From the repository root, run these commands with Python 3.12. Both scripts use the standard library.
+Run the following commands from the repository root with Python 3.12. Both scripts use the standard library.
 
 ~~~sh
 python survey/audit.py
 python survey/contrasts.py
+python survey/contrasts.py --json
 ~~~
 
-[The audit](audit.py) checks every trial key against [the 43 planner entries](../results/methods.json). It recomputes planning time, all six execution cost terms, the reference cost for each task and every reported loss. It then selects the survey planners and checks the unrounded [table and coverage results](results.json). To write an independent copy, run `python survey/audit.py my-results.json`.
+[The audit](audit.py) checks every trial key, repetition seed, planning clock and scoring decision. It recomputes the five cost terms, the reference for each task and every reported loss. It then compares the survey table, task means and coverage counts against [the unrounded results](results.json). To write a separate copy, run `python survey/audit.py my-results.json`.
 
-## Reading the results
+[The comparisons](contrasts.py) report coverage for six families and task-level contrasts for the three represented by at least five implementations. The JSON output includes the contributing planners, unrounded medians, pairwise counts and the result of omitting each planner in turn.
 
-| Entry | Interpretation |
+## Read Table II
+
+Each deterministic planner receives one call per task. Each randomized planner receives 30. The open-loop checks determine `success`. The table averages planning time over **all calls**, including unsuccessful attempts. Planning time includes measured task-specific preparation as specified in the [timing inventory](../protocol/timing.json).
+
+An admitted call receives a score when the executed vehicle has no contact. The `scored` flag records that decision. An execution with contact retains its open-loop outcome and diagnostic counts. Its execution time, cost components, total cost and loss are absent from the quality statistics. Residual position and heading errors at the final stop enter the [cost](../scoring/README.md#executed-score-and-aggregation) continuously.
+
+For task *i*, the reference *Rᵢ* is the smallest cost *J* of any single scored call across all 43 planners. The loss of a scored call is 100 × (*J* − *Rᵢ*) / *Rᵢ* percent. For each planner, the table averages scored repetitions within a task and then gives each task with a score equal weight. A task without a score contributes no quality observation.
+
+| Entry in results.json | Interpretation |
 |---|---|
-| `table_II` | `valid` counts admitted plans. `open_runs` counts submissions with contact and `closed_runs` counts admitted plans with contact during execution. `seconds` averages planning time over every call, including failures. |
-| `case_means` | `solved` counts admitted plans. `clear` counts these executions without contact. `stalled` counts early stops, which can occur with or without contact. `completed_clear` requires all segments to finish without contact. |
-| `case_minima` | Each reference is the lowest cost of a completed, contact-free execution on that task across all 43 planners. |
-| `coverage` | For each family, `complete` lists the planners admitted on every call. `all_clear` lists those that also completed every execution without contact. `all_clear_medians_s` gives their median execution time by task. An empty set has no median. |
+| `table_II` | `valid` counts admitted calls and `scored` counts scored calls. `tasks` and `scored_tasks` count tasks with at least one such call. `seconds` is mean planning time. |
+| `case_means` | `solved` counts admissions. `closed_runs` and `stalled` count executions with contact and progress stalls. `contact_and_stall` records their overlap. `clear` counts contact-free runs. A contact-free early stop is scored at its actual stopping pose. `completed_clear` counts scored runs that finished without a watchdog stop. Quality fields appear only for tasks with scores. |
+| `case_minima` | The twelve reference costs *Rᵢ*. |
+| `coverage` | `complete` lists planners admitted on every call. `all_cases` lists those with a score on each task. `all_clear` lists those scoring on every call. |
 
-A successful submission can still encounter contact or stop early during tracking. Both outcomes enter the table's execution time, effort and loss averages. We average admitted repetitions within a task and assign equal weight to solved tasks. The score charges the full final position and heading errors at rest. At a reversal, the vehicle stops and begins the next run from its actual pose and steering angle. If the vehicle remains at rest and the match barely advances, the controller can move the matched reference time forward by up to one tick, stopping at the next pause or reversal. The trial field `fixed_point_releases` records these adjustments, which leave the vehicle state unchanged. A watchdog stops a run if its elapsed time exceeds max(12 s, 4 × its reference duration + 5 s) before the terminal solve. See the [tracking protocol](../protocol/README.md#how-a-submitted-motion-is-executed) for the variable-duration stopping problem.
+Of the 4,188 survey calls, 3,954 passed admission. Of those, 807 made contact during execution and none stalled, leaving **3,147 scored calls**. A planner–task pair contributes to coverage if at least one repetition meets the stated condition.
 
-The survey uses the scored reversal count N (`gear_changes`) for effort. N counts changes in the signs of simulated speeds of magnitude at least 0.01 m/s. The trial records also report `executed_reversals`, which uses a numerical zero of 10⁻¹⁰ m/s. A short executed reversal can fall below the charge threshold. The [reference schedule](../scoring/README.md#gear-by-gear-feedback) preserves a path's native gear changes and uses the signed reference speed for a supplied trajectory.
+| Primary family | Planners | Pairs admitted | Pairs scored | Planners scoring per task |
+|---|---:|---:|---:|---:|
+| Geometry and analytical construction | 5 | 60/60 | 56/60 | 4–5 |
+| State-space sampling and search | 8 | 92/96 | 77/96 | 5–8 |
+| Numerical optimization | 13 | 137/156 | 115/156 | 5–13 |
+| Knowledge-based inference | 1 | 1/12 | 1/12 | 0–1 |
+| Simulation | 2 | 16/24 | 13/24 | 0–2 |
+| Learning | 1 | 12/12 | 12/12 | 1 |
 
-[The contrast script](contrasts.py) reports two comparisons for each family and task. The fixed group contains planners that completed every call without contact. The available group includes any planner with at least one completed, contact-free execution on that task. Each planner contributes the mean of its completed, contact-free repetitions. The script prints the median across those planner means alongside the number of available planners. Family labels describe the primary planning mechanism of each study.
+## Compare the same task across families
 
-For release checks and replay, run `python verify_release.py --replay`. [The installation guide](../SETUP.md) covers fresh planning and tracking.
+For each task, the script takes a median across planner means within a family. Every planner has one vote, regardless of its repetition count. The planning comparison includes all calls. The execution comparison uses three groups.
+
+| Group | Inclusion rule | Geometry | Search | Optimization |
+|---|---|---:|---:|---:|
+| `available` | At least one score on the current task | 4–5 | 5–8 | 5–13 |
+| `all_cases` | At least one score on each of the 12 tasks | 4 | 4 | 3 |
+| `all_clear` | A score on every call | 2 | 2 | 3 |
+
+**Planning and coverage.** The geometric group had the shortest median planning time on all 12 tasks and scored on 56 of 60 planner–task pairs. Under `available`, it also had the longest median execution time and the most median reversals on all 12 tasks. Short planning time and short maneuver duration therefore lead to different choices in this comparison.
+
+**Execution time.** Under `available`, the optimization group had the shortest median maneuver on every task. Search had the shortest median maneuver on every task under either fixed group. Across the 12 tasks, the mean of the per-task medians changed from 17.86 to 37.71 seconds for optimization when moving from `available` to `all_cases`. Only three of the thirteen optimization implementations produced a score on every task.
+
+**Loss and task coverage.** Under `available`, optimization had the lowest median loss on all 12 tasks. Under `all_cases`, optimization led on seven tasks and search on five. Under `all_clear`, search led on all 12. The reference for each task stays fixed across these comparisons. The set of planners contributing to each median changes. Read a low mean loss together with how often the planner returned a plan and how many tasks supplied a score.
+
+**Control effort.** The optimization group had the lowest median *E* on all 12 tasks in all three groups. The same ordering held after removing the reversal term and after omitting any one planner. The comparison keeps the original task references fixed when omitting a planner. The script counts a strict minimum only when one family has a lower median than both others. Pairwise counts give lower, equal and higher in that order.
+
+The recorded effort has three parts.
+
+| Quantity | Field or calculation |
+|---|---|
+| ∫(a² + v²ω²) dt | `effort_integral` |
+| ∫δ² dt | `steering_integral` |
+| 5N | Five times `gear_changes`, using the signs of executed speeds with magnitude at least 0.01 m/s |
+
+Here *a* is longitudinal acceleration, *v* is signed speed, *δ* is front-wheel angle and *ω* is its rate. `smoothness_cost` is their combined effort *E*. `effort_without_reversals` adds the two integral fields within each planner and task before taking the family median. In `all_clear`, search and optimization had equal median *N* on every task. Optimization had the smaller median of the first integral and search the smaller median of the second on all 12 tasks. The first integral combines acceleration and speed-weighted steering rate, so it cannot identify either contribution separately.

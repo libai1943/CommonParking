@@ -6,7 +6,7 @@
 
 1. **Admit the submitted motion.** The open-loop checks return a Boolean decision. Every call contributes to the success denominator and mean planning time. Rejected calls end here, with no execution trace, cost or loss.
 2. **Simulate the admitted motion.** Nonlinear model predictive control (NMPC) computes bounded controls. A bicycle model applies them in simulation, carrying the actual pose and front-wheel angle from one direction to the next. The result is a time-stamped execution trace.
-3. **Score the trace.** Evaluate time to rest, control effort, contact, final pose and reference tracking. Executed contact increases the cost and leaves the original admission decision in place.
+3. **Screen the execution.** Check all simulated frames. If the vehicle touches an obstacle even once, keep the open-loop success and planning time and withhold the execution score. A contact-free drive is scored for duration, control effort, final pose and tracking.
 
 [Admission](#admission-and-clocks) · [Direction and progress](#gear-by-gear-feedback) · [NMPC and braking](#prediction-and-physical-execution) · [Cost](#executed-score-and-aggregation) · [Ranking](#ranking-and-coverage) · [Reproduction](#reproduce-an-execution)
 
@@ -46,7 +46,7 @@ During the committed terminal sequence, h for matching equals one twentieth of t
 
 **Numerical solution.** The [C implementation](segment_nmpc.c) uses nonlinear single shooting and box-constrained iterative LQR. A shifted control sequence initializes the next window. A fresh leg or trial duration uses differences of sampled reference speed and steering. The backward pass uses an RK4 block Jacobian and projects the fine-grid residuals onto the two endpoint variations. The line search evaluates the nonlinear bicycle model at every fine step using midpoint integration. Rolling windows use up to six sweeps. The terminal solver tests five equally spaced durations and the clipped remaining reference time, then brackets the best candidate with its neighbors. Golden-section refinement uses up to 15 iterations or a 0.001 s bracket width. Each trial duration receives up to twelve sweeps. The solver returns the lowest objective observed. These finite iterations provide a numerical approximation.
 
-**Trace fields.** `schedule_source` records `native_path` or `signed_trajectory`. `segment_count` counts scheduled runs. Each `terminal_solves` row stores the run index, elapsed time at entry, matched time, remaining reference time, minimum physical braking time and chosen duration. Each `segment_stops` row gives the run index, direction, stop time, final matched time, actual speed, steering, position gap and absolute heading gap. If elapsed time on a run exceeds max(12 s, four times its reference duration plus 5 s) before the terminal solve, the watchdog initiates bounded braking and records `progress_stalled`. Elapsed time and actual errors still enter the score.
+**Trace fields.** `schedule_source` records `native_path` or `signed_trajectory`. `segment_count` counts scheduled runs. Each `terminal_solves` row stores the run index, elapsed time at entry, matched time, remaining reference time, minimum physical braking time and chosen duration. Each `segment_stops` row gives the run index, direction, stop time, final matched time, actual speed, steering, position gap and absolute heading gap. If elapsed time on a run exceeds max(12 s, four times its reference duration plus 5 s) before the terminal solve, the watchdog initiates bounded braking and records `progress_stalled`. An early stop retains its actual pose. If contact-free, it is scored using the final errors and remaining distance.
 
 ## Which clock measures what
 
@@ -61,25 +61,36 @@ The planning clock includes time spent waiting for CPU or memory resources insid
 
 ## Executed score and aggregation
 
+After simulation, the footprint test includes the first and last frames and every intermediate chassis step. Touching an obstacle in even one frame excludes the whole execution. The evaluator retains commands and contact counts for diagnosis. It assigns no partial score up to contact and no score to later motion.
+
+| Open-loop decision | Execution | `success` | `scored` | Quality fields |
+|---|---|---|---|---|
+| Reject | No simulation | false | false | Absent |
+| Admit | Contact | true | false | Absent |
+| Admit | Contact-free | true | true | T, five cost terms, J, and loss after comparison |
+
+Every attempt contributes its planning time. For a scored run the endpoint errors enter continuously, including errors inside the open-loop pose tolerance.
+
 * **Elapsed time** contributes 100 T with T in seconds from the first simulated state through the physical stop.
 * **Smoothness** contributes the time integral of a² + v²(dφ/dt)² + φ² plus 5N. The cost counter N (`gear_changes`) counts changes in the signs of executed speeds after retaining samples with |v| ≥ 0.01 m/s. The separate diagnostic `executed_reversals` counts changes at |v| > 10⁻¹⁰ m/s. A short reversal can therefore appear in the executed trace and contribute no switch charge. The native direction schedule controls which runs are tracked. The terminal solve enforces a stop and treats the target pose as a soft objective. A directed run can end with zero travel if the controls keep the vehicle at rest. The pose error remains in the tracking and terminal costs.
-* **Contact** contributes 10,000 if any executed footprint touches an obstacle plus 1,000 times the fraction of executed frames in contact. Each frame uses the physical vehicle rectangle.
 * **Final position** contributes 10,000 (|Δx| + |Δy|) in metres at the last simulated state.
 * **Final heading** contributes 10,000 |wrap(Δθ)| in radians at that state.
 * **Tracking** contributes 10,000 (A + G) (1 + 10,000 r²). A sums unsigned triangle areas between corresponding reference and executed segments. G is the time mean of Δx² + Δy² + (2.8 wrap(Δθ))². Here r is the untraveled fraction of reference mileage at the last match.
 
-The total J is the sum of these six contributions. The controller's prediction objective guides the simulated drive. The six terms above quantify the resulting execution after the drive ends.
+The total J is the sum of these five contributions. The controller's prediction objective guides the simulated drive. The evaluator computes J only after screening the full drive.
+
+**Reading a large tracking cost.** In Case 01, WGRRT trial 14 recorded zero contact frames and ended with 3.805% of the reference distance left. Its strip area A was 3.8670 m² and its mean squared gap G was 0.5931 m². The factor 1 + 10,000 r² was about 15.48. Using unrounded values, tracking contributed 690,264.74 of 709,240.60 points. The run qualifies for comparison because it passed admission and had no contact. A large loss can therefore reflect poor tracking or incomplete progress. The [trial ledger](../results/trials400.json) records the inputs to each term.
 
 ## Ranking and coverage
 
-For each case, R is the minimum J over individual admitted executions across all 43 planners with zero contact and no early stop. With the full contact charge C retained, each admitted trial receives
+For each case, R is the minimum J over individual scored executions across all 43 planners. The [aggregator](aggregate.py) computes the percentage loss for each scored repetition before taking any averages.
 
-**Loss (%) = 100 × [max(0, J − C − R) + C] / R.**
+**Loss (%) = 100 × (J − R) / R.**
 
-The equivalent expression in [aggregate.py](aggregate.py) is 100 × max(J − R, C) / R. A contact-free execution at the case reference has zero loss. A contact charge stays in the numerator even when the remaining cost falls below R.
+A zero indicates an execution at the case reference. If a method has no scored execution for a task, its quality cells show dashes. If no planner scores on a task, that task has no reference.
 
-* **Each case.** Average T, J and the individual losses over the planner's admitted trials. The best individual reference can come from a planner whose other trials have higher costs. A planner with no admitted trial receives a dash for execution metrics.
-* **Overall.** Each case with at least one admitted trial contributes one equally weighted mean for T, J and loss. A method with losses of 4% and 10% on two solved tasks averages 7%, even if it has 30 admitted calls on one and only one on the other. The Cases column shows the breadth of that average. Success and planning time always use the full set of calls.
+* **Each case.** Average T, J and the individual losses over the planner's scored trials. The best individual reference can come from a planner whose other trials have higher costs.
+* **Overall.** Each case with at least one scored trial contributes one equally weighted mean for T, J and loss. A method with losses of 4% and 10% on two scored tasks averages 7%, even if it has 30 scored calls on one and only one on the other. The Cases column shows the breadth of that average. Success and planning time always use the full set of calls.
 * **Order.** All thirteen tables sort by unrounded mean loss, lowest first. Ties use higher success, then shorter mean planning time, then the planner identifier in ascending order. Entries without an execution score follow scored entries. The lowest mean loss in each table is bold.
 
 [Overall table](../README.md#overall-results) · [Case tables](../README.md#results-by-case) · [Workbook](../results/CommonParking.xlsx) · [Trial records](../results/trials400.json)

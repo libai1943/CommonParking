@@ -23,7 +23,7 @@ def run(folder):
         print(m['planner'],len(rows),flush=True)
     summary,best=compare(rows)
     for r in rows:
-        if r['success']:r['loss_percent']=loss_percent(r,best[r['case_id']]['cost'])
+        if r['scored']:r['loss_percent']=loss_percent(r,best[r['case_id']]['cost'])
     (folder/'trials400.json').write_text(json.dumps(rows,allow_nan=False),encoding='utf-8')
     (folder/'summary.json').write_text(json.dumps(dict(summary=summary,best=best),indent=2,allow_nan=False),encoding='utf-8')
 

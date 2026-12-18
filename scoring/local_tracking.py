@@ -1,8 +1,8 @@
 """Common receding-horizon nonlinear MPC; submitted configurations are checked before tracking.
 
 An identical obstacle-blind tracker and perfect bicycle chassis are used for
-all methods. A submitted footprint in contact fails the open-loop check. Executed-frame
-contact and the discrepancy between the reference and execution add cost.
+all methods. A submitted footprint in contact fails the open-loop check. Only contact-free
+executions receive a duration, component costs and a total score.
 """
 from pathlib import Path
 import os
@@ -14,7 +14,7 @@ from scene_geometry import footprint_collision
 from fast_mpc import ShootingMPC
 from gear_segments import split_legs, stationary_intervals, next_phase
 
-CONFIG = dict(version='gear-tracking-v10', mpc_backend='shooting_ilqr', initial_steering_tolerance_rad=1e-6, starting_state_tolerance=1e-6, control_dt_s=.1, prediction_nodes=2000, control_blocks=20,
+CONFIG = dict(version='gear-tracking-v11', mpc_backend='shooting_ilqr', initial_steering_tolerance_rad=1e-6, starting_state_tolerance=1e-6, control_dt_s=.1, prediction_nodes=2000, control_blocks=20,
               rest_speed_mps=1e-8, projection_yaw_weight=3.,
               integration_dt_s=.001,
               tracking_weights=[100.,100.,50.,5.,1.], terminal_factor=10.,
@@ -22,8 +22,7 @@ CONFIG = dict(version='gear-tracking-v10', mpc_backend='shooting_ilqr', initial_
               native_xy_validity_m=.05, native_heading_validity_rad=math.pi/180,
               numeric_bound_tolerance=.001, terminal_pose_weight=10000.,
               time_weight=100., effort_weight=1., steering_weight=1.,
-              switch_weight=5., closed_collision_step=10000.,
-              closed_collision_weight=1000., tracking_weight=1e4,
+              switch_weight=5., tracking_weight=1e4,
               tracking_heading_length_m=2.8, incomplete_progress_multiplier=1e4)
 TRACKER_SETTINGS=Path(__file__).with_name('tracker_settings.json')
 if not TRACKER_SETTINGS.is_file():raise FileNotFoundError(TRACKER_SETTINGS)
@@ -74,17 +73,16 @@ def validity(q,c):
         reason.append('A moving trajectory requires nonzero speed samples.')
     return not reason,' '.join(reason),e
 
-def executed_penalties(dx,dy,yaw,hits,frames):
+def terminal_terms(dx,dy,yaw):
     """Metres and shortest angular difference in radians. All are terminal frame values."""
-    if not (0<=hits<=frames and frames>0 and np.isfinite([dx,dy,yaw]).all()):
-        raise ValueError('Invalid terminal pose or contact counts')
+    if not (np.isfinite([dx,dy,yaw]).all()):
+        raise ValueError('Invalid terminal pose')
     heading=abs(float(wrap(yaw)))
     return dict(terminal_dx_m=float(dx),terminal_dy_m=float(dy),terminal_heading_error_rad=heading,
                 terminal_position_penalty=CONFIG['terminal_pose_weight']*(abs(float(dx))+abs(float(dy))),
-                terminal_heading_penalty=CONFIG['terminal_pose_weight']*heading,
-                closed_collision_penalty=CONFIG['closed_collision_step']*int(hits>0)+CONFIG['closed_collision_weight']*(hits/frames))
+                terminal_heading_penalty=CONFIG['terminal_pose_weight']*heading)
 
-COST_TERMS=('tf_cost','smoothness_cost','tracking_penalty','closed_collision_penalty','terminal_position_penalty','terminal_heading_penalty')
+COST_TERMS=('tf_cost','smoothness_cost','tracking_penalty','terminal_position_penalty','terminal_heading_penalty')
 
 def chassis_step(state,u,duration,v,clock,origin,sign):
     """Only physically applied feedback commands drive the virtual vehicle."""
@@ -210,7 +208,7 @@ def registration(q,submitted,mesh_t=None):
 
 def evaluate(q,c,submitted,commands=None,keep_trace=False,mesh_t=None):
     valid,reason,errors=validity(q,c)
-    if not valid:return dict(valid=False,failure_reason=reason)
+    if not valid:return dict(valid=False,scored=False,failure_reason=reason)
     submitted=np.asarray(submitted,dtype=float)
     if submitted.ndim!=2 or submitted.shape[1]!=3 or len(submitted)<2 or not np.isfinite(submitted).all():
         raise ValueError('Expected finite submitted x, y, heading columns')
@@ -218,27 +216,43 @@ def evaluate(q,c,submitted,commands=None,keep_trace=False,mesh_t=None):
     delta=submitted[0]-np.array([task['x0'],task['y0'],task['theta0']])
     delta[2]=wrap(delta[2])
     if np.max(abs(delta))>CONFIG['starting_state_tolerance']:
-        return dict(valid=False,failure_reason='First submitted configuration differs from the task start.')
+        return dict(valid=False,scored=False,failure_reason='First submitted configuration differs from the task start.')
     enderr=submitted[-1]-np.array([task['xf'],task['yf'],task['thetaf']])
     enderr[2]=wrap(enderr[2])
     if max(abs(enderr[:2]))>CONFIG['native_xy_validity_m']+1e-8 or abs(enderr[2])>CONFIG['native_heading_validity_rad']+1e-8:
-        return dict(valid=False,failure_reason='Last submitted configuration does not reach the prescribed goal pose.')
+        return dict(valid=False,scored=False,failure_reason='Last submitted configuration does not reach the prescribed goal pose.')
     # Check for breaks in the submitted poses as well as in the timed reference.
     # The envelope matches a segment on the submitted clock or a sampled path.
     seg=np.linalg.norm(np.diff(submitted[:,:2],axis=0),axis=1)
     turn=abs(wrap(np.diff(submitted[:,2])))
     if len(seg)<2 or max(seg)>1. or max(turn)>.4:
-        return dict(valid=False,failure_reason='Disconnected or insufficiently resolved submission.')
+        return dict(valid=False,scored=False,failure_reason='Disconnected or insufficiently resolved submission.')
     mismatch,turn_error=registration(q,submitted,mesh_t)
     if mismatch>CONFIG['native_xy_validity_m']+1e-8 or turn_error>CONFIG['native_heading_validity_rad']+1e-8:
-        return dict(valid=False,failure_reason='Submitted collision poses disagree with the timed reference.')
+        return dict(valid=False,scored=False,failure_reason='Submitted collision poses disagree with the timed reference.')
     openhit=footprint_collision(submitted,c)
     if openhit.any():
-        return dict(valid=False,failure_reason='Contact at a submitted open-loop configuration.',
+        return dict(valid=False,scored=False,failure_reason='Contact at a submitted open-loop configuration.',
                     open_hit_count=int(openhit.sum()),open_pose_count=len(openhit),open_collision_fraction=float(openhit.mean()))
-    t,z=reference_matrix(q);trace,controls,diagnostics=track(q,c,commands);tt=trace[:,0];closed=trace[:,1:];progress=diagnostics.pop("_progress");planned=sample(t,z,progress);T=float(tt[-1]-tt[0]);h=np.diff(tt)
+    t,z=reference_matrix(q);trace,controls,diagnostics=track(q,c,commands);tt=trace[:,0];closed=trace[:,1:];progress=diagnostics.pop("_progress")
     closedhit=np.concatenate([footprint_collision(a[:,:3],c) for a in np.array_split(closed,max(1,math.ceil(len(closed)/65536)))])
-    of=float(openhit.mean());cf=float(closedhit.mean())
+    moving=np.sign(closed[np.abs(closed[:,3])>1e-10,3])
+    diagnostics['executed_reversals']=int(np.sum(moving[1:]!=moving[:-1]))
+    scored=not closedhit.any()
+    result=dict(valid=True,scored=bool(scored),initial_steering_rad=float(z[0,4]),
+                initial_speed_mps=float(z[0,3]),reference_s=float(t[-1]),final_speed_mps=float(closed[-1,3]),
+                open_collision_fraction=float(openhit.mean()),closed_collision_fraction=float(closedhit.mean()),
+                open_hit_count=int(openhit.sum()),open_pose_count=len(openhit),
+                closed_hit_count=int(closedhit.sum()),closed_frame_count=len(closedhit),
+                open_boundary_errors=errors.tolist(),engine_sha256=ENGINE,**diagnostics)
+    if commands is not None:
+        result.pop("tracking_wall_s",None)
+    if keep_trace:result['trace']=trace;result['control_updates']=controls;result['match_times']=progress
+    # Keep the simulation available for audit. Never score a prefix or the
+    # rest of a run after first contact, even if it later reaches the goal.
+    if not scored:
+        return result
+    planned=sample(t,z,progress);T=float(tt[-1]-tt[0]);h=np.diff(tt)
     # Absolute area of each correspondence strip, triangulated at a fixed
     # diagonal. Absolute triangle areas prevent opposite lobes cancelling.
     a=planned[:-1,:2];b=planned[1:,:2];d=closed[:-1,:2];e=closed[1:,:2]
@@ -257,18 +271,11 @@ def evaluate(q,c,submitted,commands=None,keep_trace=False,mesh_t=None):
     eff=float(np.sum(h*acceleration**2+h*omega**2*(velocity[:-1]**2+velocity[:-1]*velocity[1:]+velocity[1:]**2)/3))
     steer=float(np.sum(h*(phi[:-1]**2+phi[:-1]*phi[1:]+phi[1:]**2)/3))
     signs=np.sign(velocity[np.abs(velocity)>=.01]);switches=int(np.sum(signs[1:]!=signs[:-1]))
-    moving=np.sign(velocity[np.abs(velocity)>1e-10])
-    diagnostics['executed_reversals']=int(np.sum(moving[1:]!=moving[:-1]))
     parts=dict(tf_cost=CONFIG['time_weight']*T,smoothness_cost=CONFIG['effort_weight']*eff+CONFIG['steering_weight']*steer+CONFIG['switch_weight']*switches,
-               **executed_penalties(closed[-1,0]-task['xf'],closed[-1,1]-task['yf'],closed[-1,2]-task['thetaf'],int(closedhit.sum()),len(closedhit)),
+               **terminal_terms(closed[-1,0]-task['xf'],closed[-1,1]-task['yf'],closed[-1,2]-task['thetaf']),
                tracking_penalty=CONFIG['tracking_weight']*(area+gapmean)*completion_factor)
-    result=dict(valid=True,initial_steering_rad=float(z[0,4]),initial_speed_mps=float(z[0,3]),**parts,total_cost=float(sum(parts[key] for key in COST_TERMS)),open_collision_fraction=of,closed_collision_fraction=cf,tracking_absolute_area_m2=area,tracking_mean_squared_pose_gap=gapmean,projected_uncompleted_fraction=remaining,tracking_completion_multiplier=completion_factor,open_boundary_errors=errors.tolist(),engine_sha256=ENGINE,**diagnostics)
-    result.update(execution_s=T,reference_s=float(t[-1]),
-                  final_speed_mps=float(velocity[-1]),
-                  open_hit_count=int(openhit.sum()),open_pose_count=len(openhit),
-                  closed_hit_count=int(closedhit.sum()),closed_frame_count=len(closedhit),
-                  effort_integral=eff,steering_integral=steer,gear_changes=switches)
-    if commands is not None:
-        result.pop("tracking_wall_s",None)
-    if keep_trace:result['trace']=trace;result['control_updates']=controls;result['match_times']=progress
+    result.update(**parts,total_cost=float(sum(parts[key] for key in COST_TERMS)),
+                  execution_s=T,effort_integral=eff,steering_integral=steer,gear_changes=switches,
+                  tracking_absolute_area_m2=area,tracking_mean_squared_pose_gap=gapmean,
+                  projected_uncompleted_fraction=remaining,tracking_completion_multiplier=completion_factor)
     return result

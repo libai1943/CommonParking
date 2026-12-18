@@ -4,13 +4,13 @@
 
 ## Read one trial
 
-Identify an attempt by planner, case and repetition. Each case uses the same [physical vehicle](../BenchmarkConfig.m). The [planning envelope](../+cp/PlanningCase.m) adds 0.01 m on each side. Both collision checks use the physical rectangle. A contact at a submitted configuration disqualifies that plan. A contact during execution contributes to the score.
+Identify an attempt by planner, case and repetition. Each case uses the same [physical vehicle](../BenchmarkConfig.m). The [planning envelope](../+cp/PlanningCase.m) adds 0.01 m on each side. Both collision checks use the physical rectangle. A contact at a submitted configuration disqualifies that plan. Any contact during execution preserves planning success and excludes that execution from scoring.
 
 1. Look up the trial in [the recorded calls](../results/trials400.json). A repeat uses seed 261210000 + 100 × case number + repetition. Each deterministic method has one attempt per task. The others have 30. The same seed can produce the same path on successive runs of a given trial. Distinct seeds can also yield identical outputs.
 2. Check `solver_stage_s`, `seed_search_s` and `guidance_s`. Their sum is `planning_s`. The stage deadline is 100 s. For a cached input, each consuming attempt pays its full case preparation cost. Identical reads within one call incur a single charge. A fresh calculation inside the solver is already on its clock. [Task costs](shared_search.json) list the measured values.
 3. Read `native_code` and `native_success` with the [solver tests](../scoring/ExportSceneReferences.m). The adapter checks the termination status of the returned candidate. A wrapper can also apply a denser diagnostic, such as the [point-potential test](../planners/PointPotentialOCP/+ppocp/MeshCheck.m). The common collision test uses the submitted vehicle footprints. Consult [solver flags](../results/solver_flags.json) for the distinction. The final open-loop decision is `success`. A rejection includes a `failure_reason` and has no execution score.
-4. For admitted runs, inspect `progress_stalled`, `closed_hit_count`, `closed_frame_count`, `terminal_dx_m`, `terminal_dy_m`, `terminal_heading_error_rad` and `final_speed_mps`. An early stop remains a scored execution. A trial can supply the case reference only if execution has no contact and `progress_stalled` is false.
-5. [Aggregation](../scoring/aggregate.py) includes every attempt in planning time. Execution time, effort and loss first average admitted trials within a case and then weight solved cases equally. Always interpret loss with case coverage.
+4. Check `scored`. An admitted run qualifies for quality comparison if `closed_hit_count` is zero. Every other run retains its planning time and admission status. Only a scored run has an execution duration, final pose errors, component costs, total cost and loss.
+5. [Aggregation](../scoring/aggregate.py) includes every attempt in planning time. Execution metrics first average scored trials within a case and then weight cases with at least one score equally. Interpret loss with the number of cases contributing.
 
 ## How a submitted motion is executed
 
@@ -47,7 +47,6 @@ Identify an attempt by planner, case and repetition. Each case uses the same [ph
 |---|---|---|
 | Time through rest | `tf_cost` | 100 × elapsed simulated seconds through the last physical stop |
 | Control effort and switches | `smoothness_cost` | Integral of squared acceleration, squared steering rate weighted by speed squared, and squared steering angle, plus 5N |
-| Executed contact | `closed_collision_penalty` | Zero for no contact, otherwise 10,000 + 1,000 × fraction of frames in contact |
 | Final position | `terminal_position_penalty` | 10,000 × sum of absolute coordinate errors in metres |
 | Final heading | `terminal_heading_penalty` | 10,000 × absolute wrapped error in radians |
 | Tracking and progress | `tracking_penalty` | 10,000 × (absolute strip area + time-mean squared pose gap) × (1 + 10,000 × squared remaining fraction) |
@@ -56,7 +55,7 @@ Identify an attempt by planner, case and repetition. Each case uses the same [ph
 
 The [evaluator](../scoring/local_tracking.py) uses the matched reference progress for the strip area and pose gap. The squared gap is the squared position error plus (2.8 × wrapped heading error in radians)². The remaining fraction uses the reference distance beyond the last matched point. The time column measures physical execution, including steering at rest and braking. Solver time stays on the planning clock.
 
-For each case, R is the minimum observed cost of an admitted, contact-free execution with `progress_stalled` false. Let J denote the sum of the six terms and C the executed contact charge. Loss in percent is 100 × max(J − R, C) / R. Every admitted trial contributes to this comparison, including early stops. The flag is reported separately so readers can distinguish a stop short of the task from a low-cost complete maneuver.
+For each case, R is the lowest individual cost across all 43 planners among contact-free executions. J is the sum of the five terms. Each scored trial receives Loss (%) = 100 × (J − R) / R. A single contact at any time excludes the entire execution from the reference and the averages. A dash marks an unavailable score.
 
 ## How to reproduce a method
 

@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root/'scoring'))
 from evaluate import replay, OPT
 from local_tracking import CONFIG as cfg, ENGINE
-from aggregate import compare,loss_percent
+from aggregate import compare,eligible,QUALITY_FIELDS
 from direction_audit import summarize
 
 def read(name):return json.loads((root/name).read_text(encoding='utf-8-sig'))
@@ -15,6 +15,8 @@ def near(a,b):
     if not math.isclose(a,b,abs_tol=1e-8,rel_tol=1e-10):raise ValueError((a,b))
 
 def check(r):
+    assert r['scored'] is eligible(r)
+    if not r['scored']:assert not QUALITY_FIELDS.intersection(r)
     assert math.isfinite(r['planning_s']) and r['planning_s']>=0
     assert r['seed']==261210000+100*r['case_id']+r['trial']
     if not r['success']:
@@ -22,7 +24,7 @@ def check(r):
         assert 'total_cost' not in r and 'loss_percent' not in r
         assert 'control_count' not in r and 'execution_s' not in r
         return
-    assert r['solver_stage_s']<=100 and r['execution_s']>0 and r['reference_s']>0
+    assert r['solver_stage_s']<=100 and r['reference_s']>0
     assert r['engine_sha256']==ENGINE
     assert 0<r['minimum_command_s']<=.10000001 and r['control_count']>0
     assert 0<=r['match_end_s']<=r['reference_s']+1e-8
@@ -36,7 +38,7 @@ def check(r):
         if j:assert sign==-stops[j-1][1] and clock>stops[j-1][2] and phase>=stops[j-1][3]-1e-8
     near(r['direction_violation_mps'],0)
     assert r['schedule_source']==('native_path' if r['kind']=='path' else 'signed_trajectory')
-    assert 0<=r['gear_changes']<=r['executed_reversals']<r['segment_count']
+    assert 0<=r['executed_reversals']<r['segment_count']
     earlier=0.
     for begin,end,v in r['fixed_point_releases']:
         assert earlier<=begin and 0<end-begin<=cfg['control_dt_s']+1e-9
@@ -47,9 +49,8 @@ def check(r):
         assert idx==j and 0<=left<=2.+1e-9 and tf>=max(.001,brake)-1e-9 and tf<=2.+1e-9
         near(clock+tf,stops[j][2])
         assert phase<=stops[j][3]+1e-9
-    near(stops[-1][2],r['execution_s'])
     near(stops[-1][5],r['final_steering_rad'])
-    assert r['closed_frame_count']>=r['execution_s']/.001-1e-6
+    assert r['closed_frame_count']>=stops[-1][2]/.001-1e-6
     assert r['open_hit_count']==0 and abs(r['initial_steering_rad'])<=1e-6
     assert abs(r['initial_speed_mps'])<=1e-6
     assert max(map(abs,r['open_boundary_errors'][0]))<=1e-6
@@ -59,19 +60,21 @@ def check(r):
         n=r[field+'_hit_count'];d=r['open_pose_count' if field=='open' else 'closed_frame_count']
         assert isinstance(n,int) and 0<=n<=d and d>1
         near(n/d,r[field+'_collision_fraction'])
-    near(10000*int(r['closed_hit_count']>0)+1000*r['closed_hit_count']/r['closed_frame_count'],r['closed_collision_penalty'])
+    for x,y,angle in r['open_boundary_errors']:
+        assert max(abs(x),abs(y))<=.05+1e-8 and abs(angle)<=math.pi/180+1e-8
+    if not r['scored']:return
+    assert QUALITY_FIELDS.issubset(r) and 0<=r['gear_changes']<=r['executed_reversals']
+    near(stops[-1][2],r['execution_s'])
     assert 0<=r['terminal_heading_error_rad']<=math.pi
     near(10000*(abs(r['terminal_dx_m'])+abs(r['terminal_dy_m'])),r['terminal_position_penalty'])
     near(10000*r['terminal_heading_error_rad'],r['terminal_heading_penalty'])
     assert not any(k in r for k in ('open_goal_penalty','open_start_penalty','open_collision_penalty','goal_visit'))
     near(cfg['time_weight']*r['execution_s'],r['tf_cost'])
     near(cfg['effort_weight']*r['effort_integral']+cfg['steering_weight']*r['steering_integral']+cfg['switch_weight']*r['gear_changes'],r['smoothness_cost'])
-    for x,y,angle in r['open_boundary_errors']:
-        assert max(abs(x),abs(y))<=.05+1e-8 and abs(angle)<=math.pi/180+1e-8
     factor=1+cfg['incomplete_progress_multiplier']*r['projected_uncompleted_fraction']**2
     near(factor,r['tracking_completion_multiplier'])
     near(cfg['tracking_weight']*(r['tracking_absolute_area_m2']+r['tracking_mean_squared_pose_gap'])*factor,r['tracking_penalty'])
-    parts=('tf_cost','smoothness_cost','closed_collision_penalty','terminal_position_penalty','terminal_heading_penalty','tracking_penalty')
+    parts=('tf_cost','smoothness_cost','terminal_position_penalty','terminal_heading_penalty','tracking_penalty')
     assert all(r[k]>=0 for k in parts)
     near(sum(r[k] for k in parts),r['total_cost'])
 
@@ -79,7 +82,7 @@ def challenge_gates(path):
     """Make sure a changed start or a colliding submission cannot earn a score."""
     import numpy as np
     from scipy.io import loadmat
-    from local_tracking import evaluate, validity, executed_penalties
+    from local_tracking import evaluate, validity, terminal_terms
     a=loadmat(path,simplify_cells=True)
     ref=a['reference']
     c=a['caseData']
@@ -121,14 +124,9 @@ def challenge_gates(path):
     bad=copy.deepcopy(ref)
     for k in ('v','a','omega','phi'):bad[k]=np.zeros_like(bad[k])
     assert not validity(bad,c)[0]
-    z=executed_penalties(-.001,.002,2*math.pi-.001,1,100)
+    z=terminal_terms(-.001,.002,2*math.pi-.001)
     near(z['terminal_position_penalty'],30)
     near(z['terminal_heading_penalty'],10)
-    near(z['closed_collision_penalty'],10010)
-    near(executed_penalties(0,0,0,0,5)['closed_collision_penalty'],0)
-    near(executed_penalties(0,0,0,1,100000)['closed_collision_penalty'],10000.01)
-    near(loss_percent({'total_cost':10100.,'closed_collision_penalty':10010.},1000.),1001.)
-    near(loss_percent({'total_cost':11200.,'closed_collision_penalty':10010.},1000.),1020.)
 
 def verify_arcs(seed):
     import numpy as np
@@ -219,29 +217,26 @@ def verify(examples):
         assert [f for f in ('seed_search_s','guidance_s')if r[f]>0]==inventory[r['planner']]['charged_inputs']
         near(r['planning_s'],r['seed_search_s']+r['solver_stage_s']+r['guidance_s'])
     totals,best=compare(rows,verify=True)
-    for i,rec in best.items():
-        contacts=[r for r in rows if r['case_id']==i and r['success'] and r['closed_hit_count']]
-        assert all(r['total_cost']>rec['cost'] and r['loss_percent']>=100*10000/rec['cost']-1e-8 for r in contacts),i
     assert len(totals)==43 and len(best)==12
+    assert sum(r['scored'] for r in rows)==status['quality_rows']
+    assert {q['planner']:q['scored'] for q in totals}==status['scored_by_method']
     for r in rows:
-        if not r['success']:continue
+        if not r['scored']:continue
         ref=best[r['case_id']]['cost']
-        charge=10000*int(r['closed_hit_count']>0)+1000*r['closed_collision_fraction']
-        near(r['loss_percent'],100*(max(0,r['total_cost']-charge-ref)+charge)/ref)
-        assert not r['closed_hit_count'] or r['loss_percent']>0
+        near(r['loss_percent'],100*(r['total_cost']-ref)/ref)
     audit=read('results/initial_states.json')
     assert set(audit)==set(expected)
     for name in expected:
         subset=[r for r in rows if r['planner']==name and r['success']]
-        assert audit[name]['scored']==len(subset)
+        assert audit[name]['admitted']==len(subset)
         if subset:
             near(audit[name]['max_abs_steer_rad'],max(abs(r['initial_steering_rad'])for r in subset))
             near(audit[name]['max_abs_speed_mps'],max(abs(r['initial_speed_mps'])for r in subset))
             assert max(audit[name][k]for k in ['max_abs_speed_mps','max_abs_steer_rad','max_abs_xy_m','max_abs_heading_rad','max_abs_submitted_xy_m','max_abs_submitted_heading_rad','max_abs_first_check_component'])<=1e-6
     for i,b in best.items():
         win=keys[b['planner'],i,b['trial']]
-        assert not win['closed_hit_count'] and win['success'] and not win['progress_stalled']
-        near(b['cost'],min(r['total_cost']for r in rows if r['case_id']==i and r['success'] and not r['closed_hit_count'] and not r['progress_stalled']))
+        assert not win['closed_hit_count'] and win['success']
+        near(b['cost'],min(r['total_cost']for r in rows if r['case_id']==i and r['success'] and not r['closed_hit_count']))
     import numpy as np
     from scipy.io import loadmat
     from scene_geometry import footprint_collision
@@ -289,7 +284,7 @@ def verify(examples):
         for line in (root/'SHA256SUMS').read_text(encoding='utf8').splitlines():
             sha,name=line.split('  ',1)
             assert hashlib.sha256((root/name).read_bytes()).hexdigest()==sha,name
-    print(len(rows),'trials,',sum(r['success'] for r in rows),'valid,',len(totals),'planners,',len(best),'case minima verified.')
+    print(len(rows),'trials,',sum(r['success'] for r in rows),'admitted,',status['quality_rows'],'scored,',len(totals),'planners,',len(best),'case minima verified.')
     if examples:
         covered=set()
         for p in sorted((root/'results/examples').glob('*.mat')):
@@ -303,7 +298,7 @@ def verify(examples):
                 np.testing.assert_allclose(r[field],orig[field],rtol=1e-9,atol=1e-8)
             covered.add(r['planner'])
         assert covered==set(expected)
-        print(len(covered),'independent command replays matched the published scores.')
+        print(len(covered),'command replays matched the admission, scoring status and applicable costs.')
 
 if __name__=='__main__':
     if not __debug__:raise SystemExit('Run without -O')

@@ -4,7 +4,7 @@ import math, unittest
 import numpy as np
 from scipy.io import loadmat
 from gear_segments import attach_path_schedule,split_legs,project,stationary_intervals,next_phase
-from local_tracking import track,CONFIG,validity,executed_penalties,reference_matrix
+from local_tracking import track,CONFIG,validity,terminal_terms,reference_matrix
 ROOT=Path(__file__).resolve().parents[1]
 def fixture():
     # Time-reversed straight return, overlapping the entire outbound leg.
@@ -188,10 +188,45 @@ class GearChecks(unittest.TestCase):
         q,c=fixture()
         q['v']=q['v']*0.
         self.assertFalse(validity(q,c)[0])
-    def test_no_terminal_deadband_or_contact_discount(self):
-        p=executed_penalties(.001,-.002,2*math.pi-.001,1,100000)
+    def test_no_terminal_deadband(self):
+        p=terminal_terms(.001,-.002,2*math.pi-.001)
         self.assertAlmostEqual(p['terminal_position_penalty'],30)
         self.assertAlmostEqual(p['terminal_heading_penalty'],10)
-        self.assertAlmostEqual(p['closed_collision_penalty'],10000.01)
-        self.assertEqual(executed_penalties(0,0,0,0,1)['closed_collision_penalty'],0.)
+    def test_one_contact_withholds_every_quality_field(self):
+        from unittest.mock import patch
+        from local_tracking import evaluate
+        from aggregate import QUALITY_FIELDS
+        q,c=fixture()
+        poses=np.column_stack([q[k] for k in ('x','y','theta')])
+        def check(points,case):
+            contact=np.zeros(len(points),dtype=bool)
+            if len(points)>len(poses):contact[-1]=True
+            return contact
+        with patch('local_tracking.footprint_collision',side_effect=check):
+            row=evaluate(q,c,poses,mesh_t=q['t'])
+        self.assertTrue(row['valid'])
+        self.assertEqual(row['closed_hit_count'],1)
+        self.assertFalse(row['scored'])
+        self.assertFalse(QUALITY_FIELDS.intersection(row))
+
+    def test_conditional_loss_and_coverage(self):
+        from aggregate import compare,loss_percent
+        def make(i,n,ok,hits,seconds,cost=None):
+            r=dict(planner='X',case_id=i,trial=n,success=ok,planning_s=seconds,
+                   closed_hit_count=hits,progress_stalled=False,scored=ok and not hits)
+            if cost is not None:r.update(total_cost=cost,execution_s=cost/100)
+            return r
+        rows=[make(1,1,True,0,1,100),make(1,2,True,0,2,120),make(1,3,True,1,3),
+              make(2,1,True,0,4,50),make(2,2,False,0,5),make(3,1,True,2,6)]
+        (q,),refs=compare(rows)
+        self.assertEqual(set(refs),{1,2})
+        self.assertEqual((q['valid'],q['scored'],q['cases_with_loss']),(5,3,2))
+        self.assertAlmostEqual(q['success_fraction'],5/6)
+        self.assertEqual((q['mean_loss_percent'],q['mean_cost'],q['mean_planning_s']),(5,80,3.5))
+        stopped=dict(rows[0],progress_stalled=True)
+        self.assertEqual(compare([stopped])[0][0]['scored'],1)
+        self.assertIsNone(compare(rows[-1:])[0][0]['mean_loss_percent'])
+        with self.assertRaises(ValueError):loss_percent(rows[-1],1)
+        with self.assertRaises(ValueError):compare([dict(rows[-1],total_cost=0)])
+        with self.assertRaises(ValueError):compare([dict(rows[-1],scored=True)])
 if __name__=='__main__':unittest.main()

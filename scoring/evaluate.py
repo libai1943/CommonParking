@@ -45,6 +45,7 @@ def score(receipt,archive):
     row['native_code']=source['native_status']['code']
     row['native_success']=source['native_status']['success']
     if not row['success']:
+        row['scored']=False
         row['failure_reason']=source.get('failure_reason') or row['native_code']
         return row
     if row['solver_stage_s']>100:
