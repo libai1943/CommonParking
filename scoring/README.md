@@ -2,20 +2,13 @@
 
 [Evaluation code](local_tracking.py) · [Gear segmentation and projection](gear_segments.py) · [Nonlinear controller](segment_nmpc.c) · [Vehicle footprint test](scene_geometry.py) · [Aggregation](aggregate.py)
 
-## Reproduce an execution
+## From a call to a score
 
-Run these commands at the repository root with Python 3.10 or later, NumPy and SciPy. Recorded commands suffice for replay. To solve the feedback problems again, build the shared library once with clang, GCC or Zig. The build script accepts an explicit compiler path through --cc. A Python installation of ziglang also works.
+1. **Admit the submitted motion.** The open-loop checks return a Boolean decision. Every call contributes to the success denominator and mean planning time. Rejected calls end here, with no execution trace, cost or loss.
+2. **Simulate the admitted motion.** Nonlinear model predictive control (NMPC) computes bounded controls. A bicycle model applies them in simulation, carrying the actual pose and front-wheel angle from one direction to the next. The result is a time-stamped execution trace.
+3. **Score the trace.** Evaluate time to rest, control effort, contact, final pose and reference tracking. Executed contact increases the cost and leaves the original admission decision in place.
 
-~~~sh
-python verify_release.py --replay
-python scoring/build_nmpc.py
-python scoring/test_segmented.py
-python scoring/evaluate.py results/examples/H_OBCA_01_01.mat --retrack
-~~~
-
-For a fresh MATLAB receipt, run `python scoring/evaluate.py receipt.json --archive replay.mat`. Keep the native planner output and timed reference together. The native output identifies each path's direction changes and supplies the collision poses. The archive contains the timed reference, its path schedule when applicable, the submitted poses, the case and the applied commands. A custom build can be selected with `COMMONPARKING_NMPC_LIB`.
-
-Each command row stores the elapsed time before application, acceleration, steering rate, applied duration, matched reference times before and after the command, zero-based run index and mode. Mode 0 denotes rolling control, 1 the terminal sequence, 2 braking to enter the feasible stopping interval and 3 a watchdog stop. Replay checks these clocks, the active run, the pose match and the actuator bounds while simulating the chassis.
+[Admission](#admission-and-clocks) · [Direction and progress](#gear-by-gear-feedback) · [NMPC and braking](#prediction-and-physical-execution) · [Cost](#executed-score-and-aggregation) · [Ranking](#ranking-and-coverage) · [Reproduction](#reproduce-an-execution)
 
 ## Admission and clocks
 
@@ -55,6 +48,17 @@ During the committed terminal sequence, h for matching equals one twentieth of t
 
 **Trace fields.** `schedule_source` records `native_path` or `signed_trajectory`. `segment_count` counts scheduled runs. Each `terminal_solves` row stores the run index, elapsed time at entry, matched time, remaining reference time, minimum physical braking time and chosen duration. Each `segment_stops` row gives the run index, direction, stop time, final matched time, actual speed, steering, position gap and absolute heading gap. If elapsed time on a run exceeds max(12 s, four times its reference duration plus 5 s) before the terminal solve, the watchdog initiates bounded braking and records `progress_stalled`. Elapsed time and actual errors still enter the score.
 
+## Which clock measures what
+
+| Quantity | Clock and aggregation |
+|---|---|
+| Planning time | Elapsed host time for the solver plus the applicable case-specific preparation, charged exactly once per call. The mean includes failed calls and their measured overruns. The solver stage alone has a 100 s limit. |
+| Reference time | Time on the submitted trajectory or the speed profile assigned to a path. This clock supplies the next tracking targets. |
+| Execution time T | Time accumulated by the simulated chassis, including steering at rest, through the last physical stop. This duration enters J. |
+| Evaluator runtime | Wall time spent computing the feedback commands and evaluating the trace. This is diagnostic information. It contributes to neither planning time nor J. |
+
+The planning clock includes time spent waiting for CPU or memory resources inside the timed interval. A deterministic planner has a single observation per case. Its observed time can vary across invocations even if it returns the same plan. Workload, CPU frequency, processor scheduling and memory contention can change elapsed time. The 30 calls for a randomized planner use distinct seeds and may also follow different search paths. [Timing protocol and run conditions](../README.md#timing-and-repeatability)
+
 ## Executed score and aggregation
 
 * **Elapsed time** contributes 100 T with T in seconds from the first simulated state through the physical stop.
@@ -64,4 +68,33 @@ During the committed terminal sequence, h for matching equals one twentieth of t
 * **Final heading** contributes 10,000 |wrap(Δθ)| in radians at that state.
 * **Tracking** contributes 10,000 (A + G) (1 + 10,000 r²). A sums unsigned triangle areas between corresponding reference and executed segments. G is the time mean of Δx² + Δy² + (2.8 wrap(Δθ))². Here r is the untraveled fraction of reference mileage at the last match.
 
-The total J is the sum of these six contributions. For each task R is the minimum J among admitted executions across all 43 planners with zero contact and no interruption. For contact charge C the reported loss in percent is 100 [max(0, J − C − R) + C] / R. Each method averages admitted trials within a task, then weights the available tasks equally. Planning success and mean planning time use every invocation. The [workbook](../results/CommonParking.xlsx) and [trial records](../results/trials400.json) retain the separate outcomes.
+The total J is the sum of these six contributions. The controller's prediction objective guides the simulated drive. The six terms above quantify the resulting execution after the drive ends.
+
+## Ranking and coverage
+
+For each case, R is the minimum J over individual admitted executions across all 43 planners with zero contact and no early stop. With the full contact charge C retained, each admitted trial receives
+
+**Loss (%) = 100 × [max(0, J − C − R) + C] / R.**
+
+The equivalent expression in [aggregate.py](aggregate.py) is 100 × max(J − R, C) / R. A contact-free execution at the case reference has zero loss. A contact charge stays in the numerator even when the remaining cost falls below R.
+
+* **Each case.** Average T, J and the individual losses over the planner's admitted trials. The best individual reference can come from a planner whose other trials have higher costs. A planner with no admitted trial receives a dash for execution metrics.
+* **Overall.** Each case with at least one admitted trial contributes one equally weighted mean for T, J and loss. A method with losses of 4% and 10% on two solved tasks averages 7%, even if it has 30 admitted calls on one and only one on the other. The Cases column shows the breadth of that average. Success and planning time always use the full set of calls.
+* **Order.** All thirteen tables sort by unrounded mean loss, lowest first. Ties use higher success, then shorter mean planning time, then the planner identifier in ascending order. Entries without an execution score follow scored entries. The lowest mean loss in each table is bold.
+
+[Overall table](../README.md#overall-results) · [Case tables](../README.md#results-by-case) · [Workbook](../results/CommonParking.xlsx) · [Trial records](../results/trials400.json)
+
+## Reproduce an execution
+
+Run these commands at the repository root with Python 3.10 or later, NumPy and SciPy. Recorded commands suffice for replay. To solve the feedback problems again, build the shared library once with clang, GCC or Zig. The build script accepts an explicit compiler path through --cc. A Python installation of ziglang also works.
+
+~~~sh
+python verify_release.py --replay
+python scoring/build_nmpc.py
+python scoring/test_segmented.py
+python scoring/evaluate.py results/examples/H_OBCA_01_01.mat --retrack
+~~~
+
+For a fresh MATLAB receipt, run `python scoring/evaluate.py receipt.json --archive replay.mat`. Keep the native planner output and timed reference together. The native output identifies each path's direction changes and supplies the collision poses. The archive contains the timed reference, its path schedule when applicable, the submitted poses, the case and the applied commands. A custom build can be selected with `COMMONPARKING_NMPC_LIB`.
+
+Each command row stores the elapsed time before application, acceleration, steering rate, applied duration, matched reference times before and after the command, zero-based run index and mode. Mode 0 denotes rolling control, 1 the terminal sequence, 2 braking to enter the feasible stopping interval and 3 a watchdog stop. Replay checks these clocks, the active run, the pose match and the actuator bounds while simulating the chassis.

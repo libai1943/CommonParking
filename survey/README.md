@@ -4,6 +4,12 @@
 
 The manuscript compares 30 planners from the 167 studies reviewed in detail. [The roster](roster.json) gives each study key, primary family and repetition count. The other 13 planners enter the public benchmark and can set a task's reference cost. The survey statistics use 4,188 of the 5,736 calls.
 
+## Reading Table II with the public results
+
+The paper groups its 30 implementations by planning mechanism. The [overall leaderboard](../README.md#overall-results) includes the same rows marked ○ and 13 additional rows marked ×. Both use the same [evaluator](../README.md#evaluator) and the same case references. The public tables order the entries by mean loss.
+
+A call contributes to planning time and success whether it passes or fails admission. The execution columns summarize accepted plans, including any that make contact in simulation. The separate comparison of contact-free executions in Section IX-D uses the subsets reported by [contrasts.py](contrasts.py). On the leaderboard, Cases gives the number of tasks represented in each mean execution cost and loss.
+
 ## Run the calculations
 
 From the repository root, run these commands with Python 3.12. Both scripts use the standard library.
