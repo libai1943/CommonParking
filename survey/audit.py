@@ -82,14 +82,14 @@ def check_run(r, key):
 
 def compute(rows, methods, roster):
     published = {m["planner"]: m for m in methods}
-    check(len(published) == len(methods) == 43 and len(roster) == 30, "method count")
+    check(len(published) == len(methods) == 73 and len(roster) == 47, "method count")
     check(set(roster) == {p for p, m in published.items() if m["in_narrative"]}, "roster")
     for p, entry in roster.items():
         check(entry["family"] == published[p]["category"] and
               entry["repetitions"] == published[p]["trials"], (p, "metadata"))
     expected = {(p, i, t) for p, m in published.items() for i in CASES
                 for t in range(1, m["trials"] + 1)}
-    check(len(expected) == len(rows) == 5736, "trial count")
+    check(len(expected) == len(rows) == 6096, "trial count")
     groups = defaultdict(list)
     minima = {}
     for r in rows:
@@ -153,7 +153,7 @@ def compute(rows, methods, roster):
             all_clear_medians_s=[median(cases[p][str(i)]["execution_s"] for p in clear)
                                  for i in CASES] if clear else [])
     tally = lambda field: sum(a[field] for a in table.values())
-    check(tally("calls") == 4188, "survey trial count")
+    check(tally("calls") == 4392, "survey trial count")
     return dict(valid=tally("valid"), attempts=tally("calls"),
                 with_contact=tally("closed_runs"), stalled=tally("stalled"),
                 contact_and_stall=tally("contact_and_stall"), scored=tally("scored"),

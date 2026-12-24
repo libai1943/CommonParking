@@ -164,12 +164,12 @@ def verify(examples):
     registry=read('protocol/evaluated_methods.json')
     expected={m['planner']:m['trials'] for m in registry}
     assert status['engine_sha256']==ENGINE, 'Check out scoring sources with original line endings'
-    assert len(methods)==len(registry)==len(expected)==43 and len(OPT)==21 and OPT<=set(expected)
-    assert Counter(expected.values())=={1:28,30:15}
+    assert len(methods)==len(registry)==len(expected)==73 and len(OPT)==40 and OPT<=set(expected)
+    assert Counter(expected.values())=={1:58,30:15}
     assert {d.name for d in (root/'planners').iterdir() if d.is_dir()}==set(expected)
     assert {m['planner']:m['trials'] for m in methods}==expected
     assert all(m['in_corpus'] and m['citation'] and m['description'] for m in methods)
-    assert sum(m['in_narrative'] for m in methods)==30
+    assert sum(m['in_narrative'] for m in methods)==47
     rows=read('results/trials400.json')
     assert summarize(rows)==read('results/direction_audit.json')
     coverage=read('results/input_checks.json')
@@ -181,7 +181,7 @@ def verify(examples):
         assert item['min_poses']>=3
         if name in OPT:assert item['min_poses']==item['max_poses']==400
     keys={(r['planner'],r['case_id'],r['trial']):r for r in rows}
-    assert len(rows)==len(keys)==status['trial_rows']==5736
+    assert len(rows)==len(keys)==status['trial_rows']==6096
     exceptions=read('results/solver_flags.json')
     overrides={(r['planner'],r['case_id'],r['trial']) for r in rows if r['success'] and not r['native_success']}
     assert len(exceptions)==len(overrides)
@@ -203,10 +203,10 @@ def verify(examples):
     assert Counter(r['planner'] for r in rows if r['success'])==status['valid_by_method']
     inventory=read('protocol/timing.json')
     assert set(inventory)==set(expected)
-    assert sum(1 for r in rows if any(m['planner']==r['planner'] and m['in_narrative'] for m in methods))==4188
+    assert sum(1 for r in rows if any(m['planner']==r['planner'] and m['in_narrative'] for m in methods))==4392
     shared=read('protocol/shared_search.json')
-    assert len(set(shared['planners']))==22
-    assert sum(m['in_narrative'] and m['planner'] in shared['planners'] for m in methods)==17
+    assert len(set(shared['planners']))==40
+    assert sum(m['in_narrative'] and m['planner'] in shared['planners'] for m in methods)==28
     assert all(m['adaptation'].strip() for m in methods)
     assert (root/'figures/survey-fig9.pdf').is_file()
     for r in rows:
@@ -217,7 +217,7 @@ def verify(examples):
         assert [f for f in ('seed_search_s','guidance_s')if r[f]>0]==inventory[r['planner']]['charged_inputs']
         near(r['planning_s'],r['seed_search_s']+r['solver_stage_s']+r['guidance_s'])
     totals,best=compare(rows,verify=True)
-    assert len(totals)==43 and len(best)==12
+    assert len(totals)==73 and len(best)==12
     assert sum(r['scored'] for r in rows)==status['quality_rows']
     assert {q['planner']:q['scored'] for q in totals}==status['scored_by_method']
     for r in rows:

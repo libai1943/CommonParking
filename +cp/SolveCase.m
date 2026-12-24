@@ -87,6 +87,66 @@ switch name
         canonical = 'BIAGT'; planner = @biagt.Plan;kind='path';
     case "KINODEFORM"
         canonical='KinoDeform';planner=@kdf.Plan;kind='trajectory';
+    case "PRAC"
+        canonical = 'PrAC'; planner = @Plan_PrAC;kind='path';
+    case "CAONEIGHBOR"
+        canonical = 'CaoNeighbor'; planner = @Plan_CaoNeighbor;kind='trajectory';
+    case "FANMSDF"
+        canonical = 'FanMSDF'; planner = @Plan_FanMSDF;kind='trajectory';
+    case "POINTGAP"
+        canonical = 'PointGap'; planner = @Plan_PointGap;kind='trajectory';
+    case "REDUCEDSEED"
+        canonical = 'ReducedSeed'; planner = @Plan_ReducedSeed;kind='trajectory';
+    case "GUOSTRATEGY"
+        canonical = 'GuoStrategy'; planner = @Plan_GuoStrategy;kind='path';
+    case "BETAPARK"
+        canonical = 'BetaPark'; planner = @Plan_BetaPark;kind='trajectory';
+    case "HUATUNNEL"
+        canonical = 'HuaTunnel'; planner = @Plan_HuaTunnel;kind='trajectory';
+    case "REGIONINIT"
+        canonical = 'RegionInit'; planner = @Plan_RegionInit;kind='trajectory';
+    case "CUBICSDO"
+        canonical = 'CubicSDO'; planner = @Plan_CubicSDO;kind='trajectory';
+    case "GHATARGET"
+        canonical = 'GHATarget'; planner = @Plan_GHATarget;kind='trajectory';
+    case "GEARQP"
+        canonical = 'GearQP'; planner = @Plan_GearQP;kind='trajectory';
+    case "LIANEHA"
+        canonical = 'LianEHA'; planner = @Plan_LianEHA;kind='trajectory';
+    case "DIRECTMAP"
+        canonical = 'DirectMap'; planner = @Plan_DirectMap;kind='path';
+    case "SIGPARK"
+        canonical = 'SigPark'; planner = @Plan_SigPark;kind='trajectory';
+    case "SCPSM"
+        canonical = 'SCPSM'; planner = @Plan_SCPSM;kind='path';
+    case "TOPOAVP"
+        canonical = 'TopoAVP'; planner = @Plan_TopoAVP;kind='trajectory';
+    case "JUNIORCG"
+        canonical = 'JuniorCG'; planner = @Plan_JuniorCG;kind='trajectory';
+    case "BACKCC"
+        canonical = 'BackCC'; planner = @Plan_BackCC;kind='path';
+    case "SUGLOBAL"
+        canonical = 'SuGlobal'; planner = @Plan_SuGlobal;kind='trajectory';
+    case "STATEROADMAP"
+        canonical = 'StateRoadmap'; planner = @Plan_StateRoadmap;kind='path';
+    case "WADAPPR"
+        canonical = 'WadaPPR'; planner = @Plan_WadaPPR;kind='trajectory';
+    case "SOBOLJOINT"
+        canonical = 'SobolJoint'; planner = @Plan_SobolJoint;kind='trajectory';
+    case "ARTREF"
+        canonical = 'ArtRef'; planner = @Plan_ArtRef;kind='trajectory';
+    case "FUZZYGOAL"
+        canonical = 'FuzzyGoal'; planner = @Plan_FuzzyGoal;kind='trajectory';
+    case "SLOTLOOP"
+        canonical = 'SlotLoop'; planner = @Plan_SlotLoop;kind='path';
+    case "IPDDP"
+        canonical = 'IPDDP'; planner = @Plan_IPDDP;kind='trajectory';
+    case "IMPLANNER"
+        canonical = 'IMPlanner'; planner = @Plan_IMPlanner;kind='path';
+    case "HULLLOCAL"
+        canonical = 'HullLocal'; planner = @Plan_HullLocal;kind='trajectory';
+    case "ANTIY"
+        canonical = 'AntiY'; planner = @Plan_AntiY;kind='path';
     otherwise
         error('CommonParking:UnknownPlanner','Unknown released planner: %s',name);
 end

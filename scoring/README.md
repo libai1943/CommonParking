@@ -83,7 +83,7 @@ The total J is the sum of these five contributions. The controller's prediction 
 
 ## Ranking and coverage
 
-For each case, R is the minimum J over individual scored executions across all 43 planners. The [aggregator](aggregate.py) computes the percentage loss for each scored repetition before taking any averages.
+For each case, R is the minimum J over individual scored executions across all 73 planners. The [aggregator](aggregate.py) computes the percentage loss for each scored repetition before taking any averages.
 
 **Loss (%) = 100 × (J − R) / R.**
 

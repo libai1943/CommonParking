@@ -5,7 +5,7 @@ records=jsondecode(fileread(fullfile(root,'protocol','evaluated_methods.json')))
 settings=jsondecode(fileread(fullfile(root,'protocol','selected_settings.json')));
 ids=string({records.planner})';
 dirs=dir(fullfile(root,'planners'));dirs=dirs([dirs.isdir]&~startsWith({dirs.name},'.'));
-assert(numel(ids)==43&&numel(unique(ids))==43&&isequal(sort(ids),sort(string({dirs.name})')) ...
+assert(numel(ids)==73&&numel(unique(ids))==73&&isequal(sort(ids),sort(string({dirs.name})')) ...
  &&isequal(sort(ids),sort(string(fieldnames(settings)))),'Planner folders and registry must agree.');
 assert(all(ismember([records.trials],[1,30])),'Unexpected trial count.');
 for k=1:numel(ids)
@@ -36,6 +36,12 @@ for k=1:size(native,1)
  base=envOr(['COMMONPARKING_' native{k,1} '_DIR'],fullfile(tempdir,'CommonParking',native{k,2},computer('arch')));
  row(native{k,3},isfile(fullfile(base,[native{k,3} '.' mexext])));
 end
+for ext={'guostrategy_mex','gha_mex','directmap_mex','wadappr_mex','sobolrs_mex'}
+ row(ext{1},exist(ext{1},'file')==3);
+end
+row('PrAC lattice',isfile(fullfile(root,'planners','PrAC','PrAC_library.mat')));
+art=envOr('COMMONPARKING_ARTREF_PYTHON','python');
+row('ArtRef Python with CasADi and SciPy',system(['"' art '" -c "import casadi, scipy, numpy"'])==0);
 try
  cp.AmplRuntime();ampl=true;
 catch

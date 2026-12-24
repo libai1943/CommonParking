@@ -77,7 +77,7 @@ Identify an attempt by planner, case and repetition. Each case uses the same [ph
 
 The [evaluator](../scoring/local_tracking.py) uses the matched reference progress for the strip area and pose gap. The squared gap is the squared position error plus (2.8 × wrapped heading error in radians)². The remaining fraction uses the reference distance beyond the last matched point. The time column measures physical execution, including steering at rest and braking. Solver time stays on the planning clock.
 
-For each case, R is the lowest individual cost across all 43 planners among contact-free executions. J is the sum of the five terms. Each scored trial receives Loss (%) = 100 × (J − R) / R. A single contact at any time excludes the entire execution from the reference and the averages. A dash marks an unavailable score.
+For each case, R is the lowest individual cost across all 73 planners among contact-free executions. J is the sum of the five terms. Each scored trial receives Loss (%) = 100 × (J − R) / R. A single contact at any time excludes the entire execution from the reference and the averages. A dash marks an unavailable score.
 
 ## How to reproduce a method
 
@@ -97,7 +97,7 @@ A MATLAB solver call can end with an incumbent. The retained candidate needs its
 
 ## Settings and adaptations by planner
 
-The planner key is also its directory name. For HA*+CG the key is `HA_CG`. Each row identifies the input charged in addition to the timed stage, the open-loop collision samples and the settings used across the twelve maps. The 805-study collection is the source of all methods. [The main table](../README.md#overall-results) identifies the survey subset.
+The planner key is also its directory name. The source link gives the executable entry point. Empty overrides in the settings file leave all parameters at the values defined in the linked source. The additional static bay annotations used by SCPSM, TopoAVP and SlotLoop specify the same slot corners and entrance. StateRoadmap uses a fixed layout of road guides in local coordinates. PrAC loads a vehicle-specific lattice that contains no query data. ArtRef requires the Python environment described in [Setup](../SETUP.md). For HA*+CG the key is `HA_CG`. Each row identifies the input charged in addition to the timed stage, the open-loop collision samples and the settings used across the twelve maps. The 805-study collection is the source of all methods. [The main table](../README.md#overall-results) identifies the survey subset.
 
 | Planner | Source and defaults | Calls per task | Reused input | Checks | Adaptation and settings |
 |---|---|---:|---|---|---|"""
@@ -105,16 +105,20 @@ The planner key is also its directory name. For HA*+CG the key is `HA_CG`. Each 
     for m in methods:
         p = m['planner']
         folder = root/'planners'/p
-        plan, = folder.rglob("Plan.m")
+        plan = folder / f"Plan_{p}.m"
+        if not plan.is_file():
+            plan, = folder.rglob("Plan.m")
         defaults = list(folder.rglob("Config.m"))
         assert len(defaults) <= 1
-        src = link(plan, "Plan") + " · " + link(defaults[0] if defaults else plan, "Defaults" if defaults else "Inline")
+        src = link(plan, "Plan") + " · " + (link(defaults[0], "Defaults") if defaults else link(folder, "Source settings"))
         used = timing[p]['charged_inputs']
         charge = "HA&#42; search + check" if 'seed_search_s' in used else "Reachable set and safe poses" if 'guidance_s' in used else "None"
         label = "HA&#42;+CG" if p == 'HA_CG' else p
         grid = "400 poses" if p in mesh else "Native poses"
         note = m['adaptation'].replace("|","&#124;")
-        rows.append(f"| {label} | {src} | {registry[p]} | {charge} | {grid} | {note}<br>`{settings(specific[p])}` |")
+        if specific[p]:
+            note += f"<br>`{settings(specific[p])}`"
+        rows.append(f"| {label} | {src} | {registry[p]} | {charge} | {grid} | {note} |")
     return text + "\n" + "\n".join(rows) + "\n"
 
 if __name__ == "__main__":

@@ -69,11 +69,13 @@ def papers(m):
 
 HEADER="""# CommonParking
 
-**43 planners · 12 parking tasks · 5,736 timed attempts**
+**73 planners · 12 parking tasks · 6,096 timed attempts**
 
 [Scenes](#parking-scenes) · [Evaluator](#evaluator) · [Cost](#cost-of-a-contact-free-execution) · [Timing](#timing-and-repeatability) · [12 case tables](#results-by-case) · [Overall results](#overall-results) · [Methods and publications](#methods-and-publications) · [Adaptations](#implementation-adaptations) · [Run and verify](#run-and-verify) · [Download Excel](results/CommonParking.xlsx?raw=true)
 
-CommonParking tests 43 planners on the same twelve static parking tasks. **Success** measures whether the planner returned an admissible open-loop solution. **Cost and loss** compare contact-free executions under a common controller. **Planning time** is reported separately for every attempt.
+CommonParking tests 73 planners on the same twelve static parking tasks. **Success** measures whether the planner returned an admissible open-loop solution. **Cost and loss** compare contact-free executions under a common controller. **Planning time** is reported separately for every attempt.
+
+The [survey subset](survey/README.md) contains **47 planners** linked to the 167 studies reviewed in detail. A further **26** draw on the wider collection of 805. The [workbook](results/CommonParking.xlsx?raw=true) contains all 73 planners, with individual attempts below each case table.
 
 ## Parking scenes
 
@@ -83,27 +85,29 @@ CommonParking tests 43 planners on the same twelve static parking tasks. **Succe
 
 The [survey figure (PDF)](figures/survey-fig9.pdf) and the [case tables](#results-by-case) use the same HA&#42;+CG trial on each map. Each case plot pairs its footprints with the reference and tracked speeds.
 
-Choose a task to see its map, maneuver and all 43 results. The [case catalog](cases/CaseCatalog.csv) lists the exact poses and scenario sources.
+Choose a task to see its map, maneuver and all 73 results. The [case catalog](cases/CaseCatalog.csv) lists the exact poses and scenario sources.
 """
 SUMMARY="""## Overall results
 
-**TOTAL_VALID of 5,736 calls passed the open-loop checks.** Among those accepted plans, **TOTAL_CLEAR** ran without contact. STOP_SENTENCE [Starting states](results/initial_states.json) · [Submitted poses](results/input_checks.json) · [Gear changes and stops](results/direction_audit.json)
+**TOTAL_VALID of 6,096 calls passed the open-loop checks.** Among those accepted plans, **TOTAL_CLEAR** ran without contact. STOP_SENTENCE [Starting states](results/initial_states.json) · [Submitted poses](results/input_checks.json) · [Gear changes and stops](results/direction_audit.json)
 
 Read **[Loss %](scoring/README.md#ranking-and-coverage)** alongside **Success**, **Cases** and **Clear**. Each case contributes the mean over its contact-free executions. These case means receive equal weight. Each loss uses the reference for that case. A low loss based on a few tasks can rank ahead of a result covering all twelve.
 
 | Column | Meaning |
 |---|---|
-| Solved · Success | Accepted plans over all calls and the corresponding percentage. The 28 deterministic planners have 12 calls each. The 15 randomized planners have 360 each. |
+| Solved · Success | Accepted plans over all calls and the corresponding percentage. The 58 deterministic planners have 12 calls each. The 15 randomized planners have 360 each. |
 | Cases | Number of tasks with at least one scored execution, out of 12. |
 | Clear · Stalled | Contact-free executions over accepted plans, and the number stopped early by the watchdog. A stalled execution can be contact-free. |
-| Plan s · Execution s | Mean planning wall time over every call, and mean simulated time to rest over solved cases, both in seconds. |
+| Plan s · Execution s | Mean planning wall time over every call, and mean simulated time to rest over cases with a score, both in seconds. |
 | Mean cost · Loss % | Mean execution cost J and mean percentage loss relative to each case reference. Lower is better for both. The table is sorted by loss. |
 
-**Survey** · ○ marks the 30 implementations whose sources include a study in the survey's 167. × marks the 13 with sources only in the wider collection of 805. Planner names link to the code.
+**Survey** · ○ marks the 47 implementations whose sources include a study in the survey's 167. × marks the 26 with sources only in the wider collection of 805. Planner names link to the code.
 """
 METHODS="""## Methods and publications
 
-Each row identifies the motion-generation mechanism and links to the source by DOI. The family follows the main contribution of the paper. A method can use a numerical refinement step while belonging to another family. For example, HA&#42;+CG uses search to find a route and optimization to refine it. The [mesh list](scoring/mesh_methods.json) separately identifies all 21 implementations evaluated at 400 optimization configurations.
+**Scope of the implementations.** The 30 additions are deterministic adaptations evaluated with one fixed configuration per method across all twelve tasks. Their parameters were tuned on these maps. Inclusion in this extension required at least ten admitted plans and ten contact-free executions in twelve attempts. All twelve results are reported, including rejections and contacts. These figures describe performance on the development tasks. Some implementations isolate a planning stage from a larger system. The [adaptations](#implementation-adaptations) identify the stage and any substituted inputs.
+
+Each row identifies the motion-generation mechanism and links to the source by DOI. The family follows the main contribution of the paper. A method can use a numerical refinement step while belonging to another family. For example, HA&#42;+CG uses search to find a route and optimization to refine it. The [mesh list](scoring/mesh_methods.json) separately identifies all 40 implementations evaluated at 400 optimization configurations.
 
 [Geometric](#geometric) · [Sampling and search](#sampling-and-search) · [Numerical optimization](#numerical-optimization) · [Knowledge-based](#knowledge-based) · [Simulation-based](#simulation-based) · [Learning-based](#learning-based)
 """
@@ -179,13 +183,13 @@ The [segment manager](scoring/gear_segments.py) follows one forward or reverse r
 
 **Endpoint error.** On a scored run, a final offset of 1 mm in one coordinate adds 10 points. A heading error of 0.001 rad adds 10 points. The executed final pose has no tolerance band or pass/fail test.
 
-**Reference and loss.** For each task, R is the lowest individual score across all 43 planners on that task. **Loss (%) = 100 × (J − R) / R**. A run attaining R has zero loss. A dash means no score and carries no numerical weight.
+**Reference and loss.** For each task, R is the lowest individual score across all 73 planners on that task. **Loss (%) = 100 × (J − R) / R**. A run attaining R has zero loss. A dash means no score and carries no numerical weight.
 
 ### Timing and repeatability
 
 **Planning.** Each attempt records **planning_s = seed_search_s + guidance_s + solver_stage_s**. The 100 s limit applies to the solver stage. An anytime solver targets the earlier of 100 s or twice the first-solution time. A solver overrun counts as unsuccessful and its measured time remains in the mean. Generic training, compilation, worker startup, policy loading, simulation and scoring are outside this clock. HJBA uses up to eight workers. HOPE runs inference on the CPU.
 
-The [timing inventory](protocol/timing.json) covers all 43 planners. The 22 search-dependent methods pay for a complete search and its swept-body certificate. HJBA pays for the reachable set and safe candidates computed from each map and its start and goal. A measured input is charged once on each use, including repeated trials and unsuccessful calls. No cost is divided by the number of trials. Task-specific work done inside the timed solver is already included. The [case records](protocol/shared_search.json) give the input costs in seconds.
+The [timing inventory](protocol/timing.json) covers all 73 planners. The 40 search-dependent methods pay for a complete search and its swept-body certificate. HJBA pays for the reachable set and safe candidates computed from each map and its start and goal. A measured input is charged once on each use, including repeated trials and unsuccessful calls. No cost is divided by the number of trials. Task-specific work done inside the timed solver is already included. The [case records](protocol/shared_search.json) give the input costs in seconds.
 
 SEARCH_TIMES_HERE
 
@@ -226,7 +230,7 @@ python protocol/build_guide.py --check
 python results/build_readme.py --check
 ~~~
 
-The first check verifies file hashes, the planner registry, trial identifiers, cost components, case minima, losses and the tables on this page. The replay check drives the simulated vehicle with the recorded closed-loop NMPC commands for [43 individual examples](results/examples) at steps of at most 1 ms and checks scores and final pose errors. To inspect one example, replay its recorded commands. To recompute the controls, build the tracking library and use `--retrack`.
+The first check verifies file hashes, the planner registry, trial identifiers, cost components, case minima, losses and the tables on this page. The replay check drives the simulated vehicle with the recorded closed-loop NMPC commands for [73 individual examples](results/examples) at steps of at most 1 ms and checks scores and final pose errors. To inspect one example, replay its recorded commands. To recompute the controls, build the tracking library and use `--retrack`.
 
 ~~~sh
 python scoring/evaluate.py results/examples/HA_CG_01_01.mat
@@ -276,7 +280,7 @@ def outline():
 def main():
     dataset=load('results/trials400.json')
     methods=sorted(load('results/methods.json'),key=lambda m:(list(FAMILIES).index(m['category']),m['planner'].casefold()))
-    assert len(methods)==43
+    assert len(methods)==73
     totals,refs=compare(dataset,verify=True)
     grouped=defaultdict(list)
     for r in dataset:grouped[r['case_id'],r['planner']].append(r)
@@ -317,7 +321,7 @@ def main():
     mesh=load('scoring/mesh_methods.json')
     details.append("""## Implementation adaptations
 
-The [configuration guide](protocol/README.md#settings-and-adaptations-by-planner) links each implementation to its defaults, numerical overrides, repeat count, charged input and collision samples. The [survey calculations](survey/README.md) reproduce Table II from these same trial records.
+The [configuration guide](protocol/README.md#settings-and-adaptations-by-planner) links each implementation to its defaults, numerical overrides, repeat count, charged input and collision samples. The [survey calculations](survey/README.md) report the 47 implementations linked to the 167 studies from these same trial records.
 
 The [source papers](#methods-and-publications) describe the planning mechanisms. The table below records how each implementation handles these tasks. Each row links to the executable planner. The same vehicle limits, physical footprint and 1 cm planning allowance apply on every map. Settings were chosen on these twelve tasks to help the methods return usable motions and then held fixed across the maps. These results measure the implementations under those settings.
 

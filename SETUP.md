@@ -1,6 +1,6 @@
 # CommonParking planner setup
 
-This directory contains 43 planner entry points and 12 static scenes. Run these commands from the directory containing `SetupCommonParking.m`. Start a fresh MATLAB session to avoid name collisions with other installations. For one planner, install only its dependencies. The full setup below covers the complete registry.
+This directory contains 73 planner entry points and 12 static scenes. Run these commands from the directory containing `SetupCommonParking.m`. Start a fresh MATLAB session to avoid name collisions with other installations. For one planner, install only its dependencies. The full setup below covers the complete registry.
 
 ## Runtime and licenses
 
@@ -48,7 +48,13 @@ setenv('MKL_NUM_THREADS','1');
 BuildNativeModules();       % or BuildNativeModules(zigExecutable)
 ~~~
 
-The builder compiles nine modules used by BIAGT, BicchiTangents, BL_Dijkstra, CC_PRM, DPGrid, GraphBellman, BiRRT_HC, BiRRT_HCR and HJBA. Other planners can call these kernels through shared functions. The default destination is under `tempdir/CommonParking/<module>/<architecture>`. Rebuild after a MATLAB or platform change. Individual `Build*.m` files document environment overrides for custom cache locations.
+The builder compiles fourteen modules used by BIAGT, BicchiTangents, BL_Dijkstra, CC_PRM, DPGrid, GraphBellman, BiRRT_HC, BiRRT_HCR, HJBA, GuoStrategy, GHATarget, DirectMap, WadaPPR and SobolJoint. Other planners can call these kernels through shared functions. The five modules from GuoStrategy through SobolJoint are built in their planner directories. SobolJoint uses the steering sources shipped with BIAGT and the HC connector. PrAC ships with its task-independent lattice. Run `BuildPrAC()` to regenerate the lattice with the published defaults. For the other nine modules, the default destination is under `tempdir/CommonParking/<module>/<architecture>`. Rebuild after a MATLAB or platform change. Individual `Build*.m` files document environment overrides for custom cache locations.
+
+Every reference export runs the HC and HCR clock checks. Build both steering modules with `BuildHCSteer` and `BuildHCRSteer` even for a single planner if you need a scoring receipt. GuoStrategy also uses the CC connector. The full build above includes all three.
+
+### ArtRef and solver scratch space
+
+Use a Python interpreter with NumPy, SciPy and CasADi from [the scoring requirements](scoring/requirements.txt). Set `COMMONPARKING_ARTREF_PYTHON` to its absolute executable path before calling ArtRef. Set `COMMONPARKING_WORK` to a new writable directory for each batch, including reruns of the same tasks. Solver files and the Python interface use that directory. The interchange files include the case number.
 
 ### PointPotentialOCP
 

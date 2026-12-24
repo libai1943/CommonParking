@@ -1,4 +1,9 @@
 {
+  "ArtRef": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0325"
+  },
   "BL_Dijkstra": {
     "family": "State-Space Sampling and Search",
     "repetitions": 1,
@@ -8,6 +13,16 @@
     "family": "Numerical Optimization-Based Motion Planning",
     "repetitions": 1,
     "source_key": "A0263"
+  },
+  "BackCC": {
+    "family": "State-Space Sampling and Search",
+    "repetitions": 1,
+    "source_key": "A0223"
+  },
+  "BetaPark": {
+    "family": "Geometric and Analytical Construction Methods",
+    "repetitions": 1,
+    "source_key": "A0080"
   },
   "BiRRT_HC": {
     "family": "Geometric and Analytical Construction Methods",
@@ -24,6 +39,16 @@
     "repetitions": 30,
     "source_key": "A0267"
   },
+  "CaoNeighbor": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0021"
+  },
+  "CubicSDO": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0163"
+  },
   "DFTPAV_Path": {
     "family": "Numerical Optimization-Based Motion Planning",
     "repetitions": 1,
@@ -34,15 +59,35 @@
     "repetitions": 1,
     "source_key": "A0355"
   },
+  "DirectMap": {
+    "family": "State-Space Sampling and Search",
+    "repetitions": 1,
+    "source_key": "A0188"
+  },
+  "FanMSDF": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0057"
+  },
   "FeedbackParking": {
     "family": "Simulation-Based Methods",
     "repetitions": 1,
     "source_key": "A0185"
   },
+  "GearQP": {
+    "family": "State-Space Sampling and Search",
+    "repetitions": 1,
+    "source_key": "A0180"
+  },
   "GuidanceRules": {
     "family": "Knowledge-Based Inference Methods",
     "repetitions": 1,
     "source_key": "A0276"
+  },
+  "GuoStrategy": {
+    "family": "State-Space Sampling and Search",
+    "repetitions": 1,
+    "source_key": "A0073"
   },
   "HA_CG": {
     "family": "State-Space Sampling and Search",
@@ -63,6 +108,21 @@
     "family": "Numerical Optimization-Based Motion Planning",
     "repetitions": 1,
     "source_key": "A0339"
+  },
+  "HullLocal": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0737"
+  },
+  "IMPlanner": {
+    "family": "State-Space Sampling and Search",
+    "repetitions": 1,
+    "source_key": "A0722"
+  },
+  "IPDDP": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0475"
   },
   "IndirectOCP": {
     "family": "Numerical Optimization-Based Motion Planning",
@@ -94,10 +154,20 @@
     "repetitions": 1,
     "source_key": "A0028"
   },
+  "PointGap": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0058"
+  },
   "PointPotentialOCP": {
     "family": "Numerical Optimization-Based Motion Planning",
     "repetitions": 1,
     "source_key": "A0132"
+  },
+  "PrAC": {
+    "family": "State-Space Sampling and Search",
+    "repetitions": 1,
+    "source_key": "A0016"
   },
   "RITP": {
     "family": "Numerical Optimization-Based Motion Planning",
@@ -118,6 +188,16 @@
     "family": "Geometric and Analytical Construction Methods",
     "repetitions": 30,
     "source_key": "A0222"
+  },
+  "StateRoadmap": {
+    "family": "State-Space Sampling and Search",
+    "repetitions": 1,
+    "source_key": "A0279"
+  },
+  "SuGlobal": {
+    "family": "Numerical Optimization-Based Motion Planning",
+    "repetitions": 1,
+    "source_key": "A0274"
   },
   "TDR_OBCA": {
     "family": "Numerical Optimization-Based Motion Planning",
@@ -148,5 +228,10 @@
     "family": "State-Space Sampling and Search",
     "repetitions": 30,
     "source_key": "A0298"
+  },
+  "WadaPPR": {
+    "family": "Geometric and Analytical Construction Methods",
+    "repetitions": 1,
+    "source_key": "A0293"
   }
 }

@@ -1,6 +1,14 @@
 [
   {
+    "planner": "AntiY",
+    "trials": 1
+  },
+  {
     "planner": "AnytimePSRO",
+    "trials": 1
+  },
+  {
+    "planner": "ArtRef",
     "trials": 1
   },
   {
@@ -13,6 +21,14 @@
   },
   {
     "planner": "BOMP",
+    "trials": 1
+  },
+  {
+    "planner": "BackCC",
+    "trials": 1
+  },
+  {
+    "planner": "BetaPark",
     "trials": 1
   },
   {
@@ -36,6 +52,14 @@
     "trials": 30
   },
   {
+    "planner": "CaoNeighbor",
+    "trials": 1
+  },
+  {
+    "planner": "CubicSDO",
+    "trials": 1
+  },
+  {
     "planner": "DFTPAV_Path",
     "trials": 1
   },
@@ -48,11 +72,31 @@
     "trials": 1
   },
   {
+    "planner": "DirectMap",
+    "trials": 1
+  },
+  {
     "planner": "Eta3",
     "trials": 1
   },
   {
+    "planner": "FanMSDF",
+    "trials": 1
+  },
+  {
     "planner": "FeedbackParking",
+    "trials": 1
+  },
+  {
+    "planner": "FuzzyGoal",
+    "trials": 1
+  },
+  {
+    "planner": "GHATarget",
+    "trials": 1
+  },
+  {
+    "planner": "GearQP",
     "trials": 1
   },
   {
@@ -61,6 +105,10 @@
   },
   {
     "planner": "GuidanceRules",
+    "trials": 1
+  },
+  {
+    "planner": "GuoStrategy",
     "trials": 1
   },
   {
@@ -80,11 +128,31 @@
     "trials": 1
   },
   {
+    "planner": "HuaTunnel",
+    "trials": 1
+  },
+  {
+    "planner": "HullLocal",
+    "trials": 1
+  },
+  {
     "planner": "HyperplaneOCP",
     "trials": 1
   },
   {
+    "planner": "IMPlanner",
+    "trials": 1
+  },
+  {
+    "planner": "IPDDP",
+    "trials": 1
+  },
+  {
     "planner": "IndirectOCP",
+    "trials": 1
+  },
+  {
+    "planner": "JuniorCG",
     "trials": 1
   },
   {
@@ -104,6 +172,10 @@
     "trials": 30
   },
   {
+    "planner": "LianEHA",
+    "trials": 1
+  },
+  {
     "planner": "NeuralFieldParking",
     "trials": 1
   },
@@ -112,7 +184,15 @@
     "trials": 1
   },
   {
+    "planner": "PointGap",
+    "trials": 1
+  },
+  {
     "planner": "PointPotentialOCP",
+    "trials": 1
+  },
+  {
+    "planner": "PrAC",
     "trials": 1
   },
   {
@@ -128,6 +208,18 @@
     "trials": 30
   },
   {
+    "planner": "ReducedSeed",
+    "trials": 1
+  },
+  {
+    "planner": "RegionInit",
+    "trials": 1
+  },
+  {
+    "planner": "SCPSM",
+    "trials": 1
+  },
+  {
     "planner": "SE2_NMPC",
     "trials": 1
   },
@@ -140,12 +232,32 @@
     "trials": 1
   },
   {
+    "planner": "SigPark",
+    "trials": 1
+  },
+  {
     "planner": "Sinusoid_RTR",
     "trials": 30
   },
   {
+    "planner": "SlotLoop",
+    "trials": 1
+  },
+  {
     "planner": "SmoothBiRRT",
     "trials": 30
+  },
+  {
+    "planner": "SobolJoint",
+    "trials": 1
+  },
+  {
+    "planner": "StateRoadmap",
+    "trials": 1
+  },
+  {
+    "planner": "SuGlobal",
+    "trials": 1
   },
   {
     "planner": "TDR_OBCA",
@@ -160,6 +272,10 @@
     "trials": 1
   },
   {
+    "planner": "TopoAVP",
+    "trials": 1
+  },
+  {
     "planner": "TriangleArea",
     "trials": 1
   },
@@ -170,5 +286,9 @@
   {
     "planner": "WGRRT",
     "trials": 30
+  },
+  {
+    "planner": "WadaPPR",
+    "trials": 1
   }
 ]

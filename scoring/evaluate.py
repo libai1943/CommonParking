@@ -1,11 +1,11 @@
 """Evaluate MATLAB receipts or replay a saved trial using the recorded NMPC commands."""
-import argparse, json, os
+import argparse, hashlib, json, os
 from pathlib import Path
 for name in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS'):
     os.environ[name]='1'
 import numpy as np
 from scipy.io import loadmat, savemat
-from local_tracking import evaluate, FIELDS
+from local_tracking import evaluate, FIELDS, registration, wrap
 from submission import submitted, OPT
 from gear_segments import attach_path_schedule, saved_reference
 
@@ -13,8 +13,20 @@ from gear_segments import attach_path_schedule, saved_reference
 def assess(q,case,poses,commands=None,retain=False,mesh_t=None):
     info=evaluate(q,case,poses,commands,keep_trace=True,mesh_t=mesh_t)
     if info['valid']:
-        info.pop('trace')
-        info.pop('match_times')
+        trace = info.pop('trace')
+        progress = info.pop('match_times')
+        controls = info['control_updates']
+        task = case['task']
+        delta = poses[0] - np.array([task[k] for k in ('x0', 'y0', 'theta0')])
+        ds, dh = registration(q, poses, mesh_t)
+        info.update(registration_xy_m=ds, registration_yaw_rad=dh,
+                    submitted_start_max_xy_m=float(np.max(abs(delta[:2]))),
+                    submitted_start_yaw_rad=abs(float(wrap(delta[2]))),
+                    control_count=len(controls), minimum_command_s=float(min(controls[:, 3])),
+                    final_steering_rad=float(trace[-1, 5]),
+                    nominal_end_steering_rad=float(q['phi'][-1]),
+                    match_end_s=float(progress[-1]),
+                    command_hash=hashlib.sha256(controls.tobytes()).hexdigest())
         if not retain:
             info.pop('control_updates')
     return info

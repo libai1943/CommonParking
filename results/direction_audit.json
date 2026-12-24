@@ -1,16 +1,16 @@
 {
   "engine_sha256": "995560d86e98a13b00d80ff9f5cc23378491fe83fc59d8b73330e55f9a449f92",
   "all_simulated": {
-    "references": 5301,
-    "reference_runs": 74362,
-    "terminal_solutions": 74362,
-    "recorded_stops": 74362,
-    "completed_all_runs": 5301,
+    "references": 5649,
+    "reference_runs": 75616,
+    "terminal_solutions": 75616,
+    "recorded_stops": 75616,
+    "completed_all_runs": 5649,
     "largest_abs_stop_speed_mps": 0.0,
     "largest_opposite_speed_mps": 0.0,
-    "executed_reversals": 67985,
-    "scored": 4402,
-    "charged_reversals": 57673,
+    "executed_reversals": 68868,
+    "scored": 4742,
+    "charged_reversals": 58508,
     "trials_with_clock_release": 10,
     "clock_releases": 21,
     "reference_types": [
@@ -20,16 +20,16 @@
   },
   "by_source": {
     "native_path": {
-      "references": 4437,
-      "reference_runs": 67983,
-      "terminal_solutions": 67983,
-      "recorded_stops": 67983,
-      "completed_all_runs": 4437,
+      "references": 4539,
+      "reference_runs": 68388,
+      "terminal_solutions": 68388,
+      "recorded_stops": 68388,
+      "completed_all_runs": 4539,
       "largest_abs_stop_speed_mps": 0.0,
       "largest_opposite_speed_mps": 0.0,
-      "executed_reversals": 63526,
-      "scored": 3561,
-      "charged_reversals": 54335,
+      "executed_reversals": 63829,
+      "scored": 3661,
+      "charged_reversals": 54628,
       "trials_with_clock_release": 9,
       "clock_releases": 20,
       "reference_types": [
@@ -37,16 +37,16 @@
       ]
     },
     "signed_trajectory": {
-      "references": 864,
-      "reference_runs": 6379,
-      "terminal_solutions": 6379,
-      "recorded_stops": 6379,
-      "completed_all_runs": 864,
+      "references": 1110,
+      "reference_runs": 7228,
+      "terminal_solutions": 7228,
+      "recorded_stops": 7228,
+      "completed_all_runs": 1110,
       "largest_abs_stop_speed_mps": 0.0,
       "largest_opposite_speed_mps": 0.0,
-      "executed_reversals": 4459,
-      "scored": 841,
-      "charged_reversals": 3338,
+      "executed_reversals": 5039,
+      "scored": 1081,
+      "charged_reversals": 3880,
       "trials_with_clock_release": 1,
       "clock_releases": 1,
       "reference_types": [
@@ -55,6 +55,23 @@
     }
   },
   "by_planner": {
+    "AntiY": {
+      "references": 11,
+      "reference_runs": 34,
+      "terminal_solutions": 34,
+      "recorded_stops": 34,
+      "completed_all_runs": 11,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 23,
+      "scored": 11,
+      "charged_reversals": 23,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "native_path"
+      ]
+    },
     "AnytimePSRO": {
       "references": 12,
       "reference_runs": 32,
@@ -66,6 +83,23 @@
       "executed_reversals": 20,
       "scored": 11,
       "charged_reversals": 17,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
+    "ArtRef": {
+      "references": 12,
+      "reference_runs": 63,
+      "terminal_solutions": 63,
+      "recorded_stops": 63,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 32,
+      "scored": 12,
+      "charged_reversals": 26,
       "trials_with_clock_release": 0,
       "clock_releases": 0,
       "reference_types": [
@@ -117,6 +151,40 @@
       "executed_reversals": 19,
       "scored": 8,
       "charged_reversals": 11,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
+    "BackCC": {
+      "references": 12,
+      "reference_runs": 55,
+      "terminal_solutions": 55,
+      "recorded_stops": 55,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 43,
+      "scored": 12,
+      "charged_reversals": 43,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "native_path"
+      ]
+    },
+    "BetaPark": {
+      "references": 12,
+      "reference_runs": 40,
+      "terminal_solutions": 40,
+      "recorded_stops": 40,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 28,
+      "scored": 12,
+      "charged_reversals": 26,
       "trials_with_clock_release": 0,
       "clock_releases": 0,
       "reference_types": [
@@ -208,6 +276,40 @@
         "native_path"
       ]
     },
+    "CaoNeighbor": {
+      "references": 12,
+      "reference_runs": 38,
+      "terminal_solutions": 38,
+      "recorded_stops": 38,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 26,
+      "scored": 12,
+      "charged_reversals": 26,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
+    "CubicSDO": {
+      "references": 12,
+      "reference_runs": 34,
+      "terminal_solutions": 34,
+      "recorded_stops": 34,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 22,
+      "scored": 12,
+      "charged_reversals": 22,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
     "DFTPAV_Path": {
       "references": 6,
       "reference_runs": 18,
@@ -259,6 +361,23 @@
         "native_path"
       ]
     },
+    "DirectMap": {
+      "references": 10,
+      "reference_runs": 31,
+      "terminal_solutions": 31,
+      "recorded_stops": 31,
+      "completed_all_runs": 10,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 21,
+      "scored": 10,
+      "charged_reversals": 21,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "native_path"
+      ]
+    },
     "Eta3": {
       "references": 10,
       "reference_runs": 28,
@@ -276,6 +395,23 @@
         "native_path"
       ]
     },
+    "FanMSDF": {
+      "references": 12,
+      "reference_runs": 38,
+      "terminal_solutions": 38,
+      "recorded_stops": 38,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 26,
+      "scored": 12,
+      "charged_reversals": 25,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
     "FeedbackParking": {
       "references": 4,
       "reference_runs": 30,
@@ -291,6 +427,57 @@
       "clock_releases": 0,
       "reference_types": [
         "native_path"
+      ]
+    },
+    "FuzzyGoal": {
+      "references": 12,
+      "reference_runs": 32,
+      "terminal_solutions": 32,
+      "recorded_stops": 32,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 20,
+      "scored": 11,
+      "charged_reversals": 17,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
+    "GHATarget": {
+      "references": 12,
+      "reference_runs": 31,
+      "terminal_solutions": 31,
+      "recorded_stops": 31,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 17,
+      "scored": 12,
+      "charged_reversals": 17,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
+    "GearQP": {
+      "references": 12,
+      "reference_runs": 40,
+      "terminal_solutions": 40,
+      "recorded_stops": 40,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 28,
+      "scored": 12,
+      "charged_reversals": 28,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
       ]
     },
     "GraphBellman": {
@@ -321,6 +508,23 @@
       "executed_reversals": 1,
       "scored": 1,
       "charged_reversals": 1,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "native_path"
+      ]
+    },
+    "GuoStrategy": {
+      "references": 11,
+      "reference_runs": 33,
+      "terminal_solutions": 33,
+      "recorded_stops": 33,
+      "completed_all_runs": 11,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 22,
+      "scored": 11,
+      "charged_reversals": 22,
       "trials_with_clock_release": 0,
       "clock_releases": 0,
       "reference_types": [
@@ -395,6 +599,40 @@
         "signed_trajectory"
       ]
     },
+    "HuaTunnel": {
+      "references": 10,
+      "reference_runs": 48,
+      "terminal_solutions": 48,
+      "recorded_stops": 48,
+      "completed_all_runs": 10,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 38,
+      "scored": 10,
+      "charged_reversals": 35,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
+    "HullLocal": {
+      "references": 12,
+      "reference_runs": 29,
+      "terminal_solutions": 29,
+      "recorded_stops": 29,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 17,
+      "scored": 12,
+      "charged_reversals": 17,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
     "HyperplaneOCP": {
       "references": 10,
       "reference_runs": 26,
@@ -412,6 +650,40 @@
         "signed_trajectory"
       ]
     },
+    "IMPlanner": {
+      "references": 12,
+      "reference_runs": 55,
+      "terminal_solutions": 55,
+      "recorded_stops": 55,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 43,
+      "scored": 12,
+      "charged_reversals": 43,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "native_path"
+      ]
+    },
+    "IPDDP": {
+      "references": 11,
+      "reference_runs": 38,
+      "terminal_solutions": 38,
+      "recorded_stops": 38,
+      "completed_all_runs": 11,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 27,
+      "scored": 11,
+      "charged_reversals": 26,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
     "IndirectOCP": {
       "references": 9,
       "reference_runs": 22,
@@ -423,6 +695,23 @@
       "executed_reversals": 13,
       "scored": 9,
       "charged_reversals": 13,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
+    "JuniorCG": {
+      "references": 11,
+      "reference_runs": 37,
+      "terminal_solutions": 37,
+      "recorded_stops": 37,
+      "completed_all_runs": 11,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 26,
+      "scored": 11,
+      "charged_reversals": 24,
       "trials_with_clock_release": 0,
       "clock_releases": 0,
       "reference_types": [
@@ -497,6 +786,23 @@
         "native_path"
       ]
     },
+    "LianEHA": {
+      "references": 12,
+      "reference_runs": 98,
+      "terminal_solutions": 98,
+      "recorded_stops": 98,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 86,
+      "scored": 12,
+      "charged_reversals": 83,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
     "NeuralFieldParking": {
       "references": 12,
       "reference_runs": 59,
@@ -531,6 +837,23 @@
         "native_path"
       ]
     },
+    "PointGap": {
+      "references": 12,
+      "reference_runs": 32,
+      "terminal_solutions": 32,
+      "recorded_stops": 32,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 20,
+      "scored": 11,
+      "charged_reversals": 18,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
     "PointPotentialOCP": {
       "references": 9,
       "reference_runs": 63,
@@ -546,6 +869,23 @@
       "clock_releases": 0,
       "reference_types": [
         "signed_trajectory"
+      ]
+    },
+    "PrAC": {
+      "references": 11,
+      "reference_runs": 52,
+      "terminal_solutions": 52,
+      "recorded_stops": 52,
+      "completed_all_runs": 11,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 41,
+      "scored": 11,
+      "charged_reversals": 41,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "native_path"
       ]
     },
     "RITP": {
@@ -593,6 +933,57 @@
       "executed_reversals": 7663,
       "scored": 326,
       "charged_reversals": 5055,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "native_path"
+      ]
+    },
+    "ReducedSeed": {
+      "references": 12,
+      "reference_runs": 38,
+      "terminal_solutions": 38,
+      "recorded_stops": 38,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 24,
+      "scored": 11,
+      "charged_reversals": 21,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
+    "RegionInit": {
+      "references": 12,
+      "reference_runs": 49,
+      "terminal_solutions": 49,
+      "recorded_stops": 49,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 37,
+      "scored": 11,
+      "charged_reversals": 32,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
+    "SCPSM": {
+      "references": 12,
+      "reference_runs": 70,
+      "terminal_solutions": 70,
+      "recorded_stops": 70,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 58,
+      "scored": 10,
+      "charged_reversals": 48,
       "trials_with_clock_release": 0,
       "clock_releases": 0,
       "reference_types": [
@@ -650,6 +1041,23 @@
         "signed_trajectory"
       ]
     },
+    "SigPark": {
+      "references": 12,
+      "reference_runs": 34,
+      "terminal_solutions": 34,
+      "recorded_stops": 34,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 22,
+      "scored": 12,
+      "charged_reversals": 22,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
     "Sinusoid_RTR": {
       "references": 199,
       "reference_runs": 3903,
@@ -661,6 +1069,23 @@
       "executed_reversals": 3704,
       "scored": 199,
       "charged_reversals": 3704,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "native_path"
+      ]
+    },
+    "SlotLoop": {
+      "references": 12,
+      "reference_runs": 44,
+      "terminal_solutions": 44,
+      "recorded_stops": 44,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 32,
+      "scored": 12,
+      "charged_reversals": 32,
       "trials_with_clock_release": 0,
       "clock_releases": 0,
       "reference_types": [
@@ -682,6 +1107,57 @@
       "clock_releases": 0,
       "reference_types": [
         "native_path"
+      ]
+    },
+    "SobolJoint": {
+      "references": 11,
+      "reference_runs": 30,
+      "terminal_solutions": 30,
+      "recorded_stops": 30,
+      "completed_all_runs": 11,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 19,
+      "scored": 11,
+      "charged_reversals": 18,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
+    "StateRoadmap": {
+      "references": 11,
+      "reference_runs": 31,
+      "terminal_solutions": 31,
+      "recorded_stops": 31,
+      "completed_all_runs": 11,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 20,
+      "scored": 11,
+      "charged_reversals": 20,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "native_path"
+      ]
+    },
+    "SuGlobal": {
+      "references": 12,
+      "reference_runs": 38,
+      "terminal_solutions": 38,
+      "recorded_stops": 38,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 26,
+      "scored": 11,
+      "charged_reversals": 23,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
       ]
     },
     "TDR_OBCA": {
@@ -729,6 +1205,23 @@
       "executed_reversals": 14,
       "scored": 7,
       "charged_reversals": 10,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
+      ]
+    },
+    "TopoAVP": {
+      "references": 12,
+      "reference_runs": 33,
+      "terminal_solutions": 33,
+      "recorded_stops": 33,
+      "completed_all_runs": 12,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 21,
+      "scored": 11,
+      "charged_reversals": 18,
       "trials_with_clock_release": 0,
       "clock_releases": 0,
       "reference_types": [
@@ -784,6 +1277,23 @@
       "clock_releases": 12,
       "reference_types": [
         "native_path"
+      ]
+    },
+    "WadaPPR": {
+      "references": 11,
+      "reference_runs": 29,
+      "terminal_solutions": 29,
+      "recorded_stops": 29,
+      "completed_all_runs": 11,
+      "largest_abs_stop_speed_mps": 0.0,
+      "largest_opposite_speed_mps": 0.0,
+      "executed_reversals": 18,
+      "scored": 11,
+      "charged_reversals": 18,
+      "trials_with_clock_release": 0,
+      "clock_releases": 0,
+      "reference_types": [
+        "signed_trajectory"
       ]
     }
   }

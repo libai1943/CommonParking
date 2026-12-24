@@ -216,5 +216,161 @@
   "WGRRT": {
     "charged_inputs": [],
     "notes": "All task computations run inside the solver clock."
+  },
+  "PrAC": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "CaoNeighbor": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "FanMSDF": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "PointGap": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "ReducedSeed": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "GuoStrategy": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "BetaPark": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "HuaTunnel": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "RegionInit": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "CubicSDO": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "GHATarget": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "GearQP": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "LianEHA": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "DirectMap": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "SigPark": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "SCPSM": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "TopoAVP": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "JuniorCG": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "BackCC": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "SuGlobal": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "StateRoadmap": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "WadaPPR": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "SobolJoint": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "ArtRef": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "FuzzyGoal": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "SlotLoop": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "IPDDP": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "IMPlanner": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "HullLocal": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+  },
+  "AntiY": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
   }
 }
