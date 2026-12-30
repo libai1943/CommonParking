@@ -4,18 +4,28 @@ import json
 import numpy as np
 from scipy.interpolate import BarycentricInterpolator
 from spatial import extract_timed
-OPT=set(json.loads(Path(__file__).with_name('mesh_methods.json').read_text()))
+
+OPT = set(json.loads(Path(__file__).with_name('mesh_methods.json').read_text(encoding='utf-8-sig')))
+
+
 def mesh(r):
-    m=r['planner'];d=r['diagnostics'];n=d.get('native',{})
-    if m in {'RITP','DL_IAPS_PJSO','DFTPAV_Path','Eta3','HA_CG'}:return extract_timed(r)
-    if m=='KinoDeform':return d['mesh']['times'],d['mesh']['states'][:,:3]
-    if m=='IndirectOCP':return n['t'],n['states'][:,:3]
-    if m=='PointPotentialOCP':
-        z=n['local_states'];f=n['frame'];return n['t'],np.c_[z[:,:2]@f['R']+f['origin'],z[:,2]+f['angle']]
-    if m=='BOMP':
-        assert d['options']['constraintNodes']==400
-        return np.linspace(0,n['tf'],400),BarycentricInterpolator(n['nodes'],n['states_controls'][:,:3])(np.linspace(-1,1,400))
-    q=r['trajectory'];return q['t'],np.c_[q['x'],q['y'],q['theta']]
+    planner = r['planner']
+    if planner in {'RITP', 'HA_CG'}:
+        return extract_timed(r)
+    if planner == 'IndirectOCP':
+        native = r['diagnostics']['native']
+        return native['t'], native['states'][:, :3]
+    if planner == 'BOMP':
+        diagnostics = r['diagnostics']
+        native = diagnostics['native']
+        if diagnostics['options']['constraintNodes'] != 400:
+            raise ValueError('BOMP must submit 400 collision samples')
+        # Use a private, fixed permutation for SciPy's barycentric weights.
+        interp = BarycentricInterpolator(native['nodes'], native['states_controls'][:, :3], random_state=0)
+        return np.linspace(0, native['tf'], 400), interp(np.linspace(-1, 1, 400))
+    q = r['trajectory']
+    return q['t'], np.c_[q['x'], q['y'], q['theta']]
+
 
 def submitted(r):
     if r['planner'] in OPT:

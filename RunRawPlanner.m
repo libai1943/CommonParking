@@ -17,24 +17,29 @@ if strlength(outputDir)>0
  assert(~isfile([stem '.json'])&&~isfile([stem '.mat']),'This trial already exists. Select a new output directory.');
 end
 seed=261210000+100*caseId+trial;
+if strlength(outputDir)>0 && isempty(getenv('COMMONPARKING_PLANNER_SHA256'))
+ python=getenv('COMMONPARKING_PYTHON');
+ if isempty(python),python='python';end
+ [code,txt]=system(sprintf('"%s" -B "%s"',python,fullfile(root,'protocol','source_manifest.py')));assert(code==0,txt);
+ src=jsondecode(txt);sourceHash=src.planners.(name);manifestHash=src.manifest;configId='live-stage-v1';
+else
+ sourceHash=getenv('COMMONPARKING_PLANNER_SHA256');manifestHash=getenv('COMMONPARKING_MANIFEST_SHA256');configId=getenv('COMMONPARKING_CONFIGURATION_ID');
+end
 priorThreads=maxNumCompThreads(1);
 restoreThreads=onCleanup(@()maxNumCompThreads(priorThreads));
-prior=rng;env=getenv('COMMONPARKING_REPEAT_SEED');
-restore=onCleanup(@()restoreSeed(prior,env));
-setenv('COMMONPARKING_REPEAT_SEED',sprintf('%d',seed));rng(seed);
 result=RunPlanner(name,caseId,trial);
 assert(strcmp(result.planner,name)&&result.case_id==caseId,'Native planner identity mismatch.');
-row=struct('planner',name,'case_id',caseId,'trial',trial,'seed',seed,'budget_ms',100000, ...
+assert(result.trial_seed==seed);
+row=struct('stage_kind',result.diagnostics.stages.kind,'planner_source_sha256',sourceHash,'planner',name,'case_id',caseId,'trial',trial,'seed',seed,'budget_ms',100000, ...
  'solver_stage_s',result.solver_stage_s,'seed_search_s',result.seed_search_s, ...
  'guidance_s',result.guidance_s,'planning_wall_s',result.computation_time_s,'planner_status',result.status,'has_output',~isempty(result.(result.kind)), ...
- 'configuration_id',getenv('COMMONPARKING_CONFIGURATION_ID'),'frozen_manifest_sha256',getenv('COMMONPARKING_MANIFEST_SHA256'));
+ 'configuration_id',configId,'frozen_manifest_sha256',manifestHash);
 if strlength(outputDir)>0
  save([stem '.mat'],'result','-v7');
+ addpath(fullfile(root,'scoring'));
+ row.serialized_mat_sha256=FreshFileHash([stem '.mat']);
  tmp=[stem '.json.tmp'];fid=fopen(tmp,'w','n','UTF-8');assert(fid>=0,'Cannot write trial metadata.');
  closer=onCleanup(@()fclose(fid));fprintf(fid,'%s',jsonencode(row));clear closer
  movefile(tmp,[stem '.json']);
 end
-end
-function restoreSeed(prior,env)
-rng(prior);setenv('COMMONPARKING_REPEAT_SEED',env);
 end

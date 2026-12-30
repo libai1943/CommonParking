@@ -28,32 +28,6 @@
     "maxCpuSeconds": 95,
     "collisionMargin": 0
   },
-  "DFTPAV_Path": {
-    "feasibilityWeight": 5000000,
-    "obstacleWeight": 1000000,
-    "maximumObjective": 100000000.0,
-    "referenceMode": "bounded_sampled_curvature",
-    "curvatureReserve": 0.85,
-    "gearSpeed": 0.15,
-    "collisionMargin": 0,
-    "corridorStep": 0.03,
-    "outputSpacing": 0.005,
-    "stepTolerance": 1e-09,
-    "smoothing": 0.01,
-    "maximumIterations": 12000
-  },
-  "TPCKC": {
-    "stoppedSeed": true,
-    "trust": [
-      2,
-      3,
-      2
-    ],
-    "dualDistance": 1e-06,
-    "maxCpuSeconds": 24,
-    "maximumOuterIterations": 12,
-    "restartFromInitial": true
-  },
   "LIOM": {
     "discPartitions": [
       4,
@@ -71,18 +45,6 @@
     "nudgeStep": 0.025,
     "corridorStep": 0.1,
     "penaltyWeight": 1000000000.0
-  },
-  "PointPotentialOCP": {
-    "warmStart": true,
-    "backend": "ipopt-full",
-    "maxSeconds": 95,
-    "maxIterations": 3000,
-    "constraintTolerance": 1e-07,
-    "optimalityTolerance": 1e-05,
-    "constraintForm": "signed_max",
-    "pointTarget": 1200,
-    "collisionMargin": 0,
-    "stepTolerance": 1e-08
   },
   "IndirectOCP": {
     "stateReserve": 0.96,
@@ -108,21 +70,23 @@
     "maxCpuSeconds": 80,
     "maxTime": 300,
     "epsilon": [
-      0.01,
-      0.0001,
-      1e-06
+      1e-06,
+      1e-08,
+      1e-10
     ],
-    "inexactContinuation": true,
+    "inexactContinuation": false,
     "controlReserve": 0.9,
-    "collisionMargin": 0
+    "collisionMargin": 0,
+    "maxIterations": 800
   },
   "VPF": {
     "stoppedSeed": true,
-    "maximumTime": 300,
+    "maximumTime": 80,
     "maxCpuSeconds": 95,
-    "jerkLimit": 20,
+    "jerkLimit": 0.6,
     "solverTolerance": 1e-06,
-    "maxIterations": 4000
+    "maxIterations": 4000,
+    "intervals": 399
   },
   "TEB": {
     "stoppedSeed": true,
@@ -164,16 +128,6 @@
     "curveClearance": 0,
     "referenceMode": "bounded_sampled_curvature"
   },
-  "CPRM": {
-    "controlNodes": 1200,
-    "controlTrials": 100000,
-    "neighbors": 24,
-    "queryNeighbors": 400,
-    "queryIterations": 20000,
-    "seconds": 99,
-    "referenceMode": "bounded_sampled_curvature",
-    "queryHeadingWeight": 3.324277129954702
-  },
   "OSEHS": {
     "stepFactors": [
       0.5,
@@ -187,35 +141,14 @@
     "clusterFactor": 0.5,
     "referenceMode": "continuous_gear_runs"
   },
-  "NeuralFieldParking": {
-    "interpolate": true,
-    "maximumTicks": 10000,
-    "nHeading": 36,
-    "cellDivisor": 20,
-    "cacheTag": "neural_field_1cm",
-    "referenceMode": "continuous_gear_runs"
-  },
   "RRTStarConnect": {
     "referenceMode": "continuous_gear_runs"
   },
   "HJBA": {
     "referenceMode": "continuous_gear_runs"
   },
-  "HOPE": {
-    "referenceMode": "continuous_gear_runs",
-    "checkpoint": "HOPE_SAC1.pt",
-    "padding_m": 10,
-    "max_steps": 2000
-  },
-  "DL_IAPS_PJSO": {},
   "SE2_NMPC": {},
   "BL_Dijkstra": {
-    "referenceMode": "continuous_gear_runs"
-  },
-  "FeedbackParking": {
-    "referenceMode": "bounded_sampled_curvature"
-  },
-  "GuidanceRules": {
     "referenceMode": "continuous_gear_runs"
   },
   "Sinusoid_RTR": {
@@ -228,15 +161,6 @@
     "gapTolerance": 3,
     "maxCpuSeconds": 35,
     "maximumOuterIterations": 10
-  },
-  "BIAGT": {
-    "length": 0.35,
-    "delta": 0.07,
-    "padding": 5,
-    "sampleStep": 0.04,
-    "seconds": 98,
-    "epsilon": 3,
-    "referenceMode": "continuous_gear_runs"
   },
   "BiRRT_HCR": {
     "firstSolutionSeconds": 95,
@@ -253,32 +177,6 @@
     "outputSpacing": 0.02,
     "referenceMode": "continuous_gear_runs"
   },
-  "DPGrid": {
-    "maximumSeconds": 90,
-    "obstacleMargin": 0,
-    "maximumLayers": 40,
-    "outputSpacing": 0.03,
-    "referenceMode": "bounded_sampled_curvature",
-    "fineSpacing": 0.1,
-    "fineAngles": 180,
-    "headingTolerance": 0.02,
-    "fineRadius": 2.5
-  },
-  "Eta3": {
-    "intervals": 399,
-    "maxSeconds": 95,
-    "maxIterations": 600,
-    "maxEvaluations": 100000,
-    "referenceMode": "bounded_sampled_curvature"
-  },
-  "GraphBellman": {
-    "maximumSeconds": 90,
-    "spacing": 0.4,
-    "headingCount": 48,
-    "stepDuration": 0.4,
-    "maximumPolicySteps": 2000,
-    "referenceMode": "continuous_gear_runs"
-  },
   "HyperplaneOCP": {
     "intervals": 399,
     "maxCpuSeconds": 90,
@@ -288,18 +186,6 @@
     "accelerationWeight": 0.1,
     "steeringRateWeight": 0.1
   },
-  "KinoDeform": {
-    "seconds": 98,
-    "deformSeconds": 15,
-    "maxDeform": 300,
-    "outputStep": 0.005,
-    "treeStep": 0.04,
-    "maxNodes": 30000,
-    "goalBias": 0.2,
-    "joinTolerance": 0.5,
-    "randomCommands": 8,
-    "finalTolerance": 1e-06
-  },
   "RTR_TTS": {
     "globalSeconds": 60,
     "subdivisionSeconds": 35,
@@ -308,17 +194,6 @@
     "checkStep": 0.05,
     "outputStep": 0.03,
     "referenceMode": "bounded_native_curvature"
-  },
-  "SLiFS": {
-    "nodes": 400,
-    "circles": 4,
-    "clearance": 0,
-    "maxSeconds": 98,
-    "maxIterations": 600,
-    "discPartitions": [
-      4,
-      2
-    ]
   },
   "STC": {
     "nodes": 400,
@@ -332,16 +207,6 @@
     "clearance": 0,
     "corridorStep": 0.03
   },
-  "SmoothBiRRT": {
-    "referenceMode": "continuous_gear_runs",
-    "seconds": 98,
-    "sideMirrorMargin": 0,
-    "buffer": 0,
-    "discPartitions": [
-      4,
-      2
-    ]
-  },
   "PrAC": {},
   "CaoNeighbor": {},
   "FanMSDF": {},
@@ -350,24 +215,17 @@
   "GuoStrategy": {},
   "BetaPark": {},
   "HuaTunnel": {},
-  "RegionInit": {},
   "CubicSDO": {},
   "GHATarget": {},
   "GearQP": {},
-  "LianEHA": {},
   "DirectMap": {},
   "SigPark": {},
-  "SCPSM": {},
-  "TopoAVP": {},
   "JuniorCG": {},
   "BackCC": {},
   "SuGlobal": {},
   "StateRoadmap": {},
   "WadaPPR": {},
-  "SobolJoint": {},
   "ArtRef": {},
-  "FuzzyGoal": {},
-  "SlotLoop": {},
   "IPDDP": {},
   "IMPlanner": {},
   "HullLocal": {},

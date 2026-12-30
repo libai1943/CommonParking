@@ -4,7 +4,10 @@ from itertools import combinations
 import json
 from math import isclose
 from statistics import median, fmean
-from audit import audit, compare, read, CASES
+if __package__:
+    from .audit import audit, compare, read, CASES
+else:
+    from audit import audit, compare, read, CASES
 
 FAMILIES = {
     "geometry": "Geometric and Analytical Construction Methods",
@@ -17,6 +20,8 @@ GROUPS = ("planning", "available", "all_cases", "all_clear")
 
 
 def members(data, family, group, task):
+    if family not in data["coverage"]:
+        return []
     coverage = data["coverage"][family]
     if group == "planning":
         return coverage["methods"]
@@ -64,22 +69,28 @@ def counts(rows, metric):
 def contrasts(data):
     reports = {}
     for group in GROUPS:
+        missing = [(i, f) for i in CASES for f in FAMILIES.values() if not members(data, f, group, i)]
+        if missing:
+            reports[group] = dict(unavailable=missing)
+            continue
         rows = panel(data, group)
         names = sorted({p for case in rows.values() for g in case.values() for p in g["methods"]})
         # Keep the original groups and reference costs fixed in each omission.
-        reduced = {p: panel(data, group, p) for p in names}
+        excluded = [p for p in names if any(members(data, f, group, i) == [p]
+                    for i in CASES for f in FAMILIES.values())]
+        reduced = {p: panel(data, group, p) for p in names if p not in excluded}
         records = {}
         for key in (("seconds",) if group == "planning" else QUALITY):
             after = {p: counts(subset, key)["strict_minimum"] for p, subset in reduced.items()}
             ranges = {}
             for label in FAMILIES:
                 series = [win[label] for win in after.values()]
-                ranges[label] = [min(series), max(series)]
+                ranges[label] = [min(series), max(series)] if series else [None,None]
             records[key] = dict(
                 mean_of_case_medians={label: fmean(case[label][key] for case in rows.values())
                                       for label in FAMILIES},
                 **counts(rows, key), omission_range=ranges, minimum_counts_by_omission=after)
-        reports[group] = dict(tasks=rows, comparisons=records)
+        reports[group] = dict(tasks=rows, comparisons=records, unavailable_omissions=excluded)
     return reports
 
 
@@ -96,6 +107,11 @@ def display(data, reports):
               f" | {min(sizes)}-{max(sizes)}")
     labels = " / ".join(FAMILIES)
     for group, report in reports.items():
+        if "unavailable" in report:
+            print(group, "unavailable due to missing task-family observations", report["unavailable"])
+            continue
+        if report["unavailable_omissions"]:
+            print(group, "omissions leaving an empty group", report["unavailable_omissions"])
         fields = report["comparisons"]
         print("\n" + group, "| each triple follows", labels)
         if group in ("all_cases", "all_clear"):

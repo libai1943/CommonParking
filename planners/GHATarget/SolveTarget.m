@@ -1,36 +1,27 @@
 function [trajectory,solver] = SolveTarget(c,initial,boxes,discs,options)
 cp.Budget('check');
-runtime=cp.AmplRuntime();folder=cp.RuntimeDirectory();
-root=fileparts(mfilename('fullpath'));copyfile(fullfile(root,'model.mod'),fullfile(folder,'model.mod'));
-N=numel(initial.t);v=c.vehicle;f=fopen(fullfile(folder,'data.dat'),'w');closeFile=onCleanup(@()fclose(f));
-names={'N','D','lw','vmax','amax','phimax','wmax','max_time'};
-values=[N discs.count v.lw v.vmax v.amax v.phimax v.wmax options.maxTime];
-for j=1:numel(names),fprintf(f,'param %s := %.17g;\n',names{j},values(j));end
-fprintf(f,'param beta := %.17g;\nparam gamma := %.17g;\nparam comfort := %.17g;\n',options.beta,options.gamma,options.weights(2));
-fprintf(f,'param trust: 1 2 :=\n');fprintf(f,'%d %.17g %.17g\n',[(1:N)' initial.x initial.y]');fprintf(f,';\n');
-directions=ones(N,1);directions(initial.v<0)=-1;
-fprintf(f,'param drive :=\n');fprintf(f,'%d %.17g\n',[(1:N)' directions]');fprintf(f,';\n');
+folder=cp.RuntimeDirectory();
+N=numel(initial.t);v=c.vehicle;
 t=c.task;boundary=[t.x0 t.y0 t.theta0 t.xf t.yf initial.theta(end)];
-fprintf(f,'param boundary :=\n');fprintf(f,'%d %.17g\n',[(1:6)' boundary']');fprintf(f,';\n');
-fprintf(f,'param offset: 1 2 :=\n');fprintf(f,'%d %.17g %.17g\n',[(1:discs.count)' discs.offsets]');fprintf(f,';\n');
-fprintf(f,'param box :=\n');
-for j=1:discs.count
-    for side=1:4,fprintf(f,['%d ',num2str(j),' ',num2str(side),' %.17g\n'],[(1:N)' boxes(:,j,side)]');end
+d=struct('N',N,'D',discs.count,'lw',v.lw,'vmax',v.vmax,'amax',v.amax,...
+    'phimax',v.phimax,'wmax',v.wmax,'max_time',options.maxTime);
+d.boundary=cp.NlpArray(boundary);
+d.offset=cp.NlpArray(discs.offsets,[1 1]);
+d.box=cp.NlpArray(boxes,[1 1 1]);
+u=struct('tf',min(initial.t(end),options.maxTime));
+for key={'x','y','theta','v','phi','a'}
+    name=key{1};u.(name)=cp.NlpArray(initial.(name));
 end
-fprintf(f,';\n');clear closeFile;
-f=fopen(fullfile(folder,'initial.run'),'w');closeFile=onCleanup(@()fclose(f));
-fprintf(f,'let tf := %.17g;\n',min(initial.t(end),options.maxTime));
-fields={'x','y','theta','v','phi','a','omega'};variables={'x','y','theta','v','phi','a','w'};
-for j=1:numel(fields),fprintf(f,['let ',variables{j},'[%d] := %.17g;\n'],[(1:N)' initial.(fields{j})]');end
-clear closeFile;
-f=fopen(fullfile(folder,'solve.run'),'w');closeFile=onCleanup(@()fclose(f));
-fprintf(f,'reset;\nmodel model.mod;\ndata data.dat;\ninclude initial.run;\n');
-fprintf(f,'option solver "%s";\n',strrep(runtime.ipopt,'\','/'));
-fprintf(f,'option ipopt_options "tol=1e-7 acceptable_tol=1e-7 max_iter=%d max_cpu_time=%.9g print_level=3";\n',options.maxIterations,options.maxCpuSeconds);
-fprintf(f,'solve;\nprintf "%%d\\n%%s\\n%%s\\n",solve_result_num,solve_result,solve_message > "status.txt";\n');
-fprintf(f,'printf {i in 1..N} "%%.17g %%.17g %%.17g %%.17g %%.17g %%.17g %%.17g %%.17g\\n",tf*(i-1)/(N-1),x[i],y[i],theta[i],v[i],phi[i],a[i],w[i] > "candidate.txt";\n');
-clear closeFile;
-old=pwd;restore=onCleanup(@()cd(old));cd(folder);[process,log]=cp.RunAmpl(runtime,folder,'solve.run',max(.1,cp.Budget('remaining')-1.5));
+u.w=cp.NlpArray(initial.omega);
+out=struct('candidate','@t x y theta v phi a w');
+d.beta=options.beta;d.gamma=options.gamma;d.comfort=options.weights(2);
+d.trust=cp.NlpArray([initial.x initial.y],[1 1]);
+directions=ones(N,1);directions(initial.v<0)=-1;
+d.drive=cp.NlpArray(directions);
+opt=struct('tol',1e-7,'acceptable_tol',1e-7,'max_iter',options.maxIterations,...
+    'max_cpu_time',options.maxCpuSeconds,'print_level',3);
+old=pwd;restore=onCleanup(@()cd(old));cd(folder);
+[process,log]=cp.RunNlp('GHATarget','model',folder,d,u,opt,out,max(.1,cp.Budget('remaining')-1.5));
 f=fopen('solver.log','w');fprintf(f,'%s',log);fclose(f);
 solver=struct('success',false,'process_exit_code',process,'solve_result_num',NaN,'message','','working_directory',folder);
 trajectory=[];

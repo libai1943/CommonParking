@@ -2,6 +2,8 @@
 
 [Evaluation code](local_tracking.py) · [Gear segmentation and projection](gear_segments.py) · [Nonlinear controller](segment_nmpc.c) · [Vehicle footprint test](scene_geometry.py) · [Aggregation](aggregate.py)
 
+The per-trial ledger retains the planner's native status and code. Its message digest binds each row to the full message in the local raw JSON. The [native flag ledger](../results/solver_flags.json) exposes the numerical flags that are present for a call, the retained solver status, planner decision and final admission. A missing field indicates that the planner did not provide that diagnostic. Solver diagnostics distinguish CPU limits, wall-clock limits, iteration limits and numerical errors. Logging a time-limit option alone never marks an attempt as timed out. The stage times give wall-clock elapsed time independently of these codes.
+
 ## From a call to a score
 
 1. **Admit the submitted motion.** The open-loop checks return a Boolean decision. Every call contributes to the success denominator and mean planning time. Rejected calls end here, with no execution trace, cost or loss.
@@ -12,12 +14,12 @@
 
 ## Admission and clocks
 
-An attempt counts toward planning success when a plan is returned within the 100 s solver-stage budget, the underlying solver meets its termination criterion, and the open-loop output passes the common checks. The [exporter](ExportSceneReferences.m) retains the planner wrapper status (native_success) separately from the benchmark decision (success). [Solver records](../results/solver_flags.json) document cases where the wrapper includes a supplementary diagnostic. A rejected attempt contributes its planning time and has no execution score.
+A planner must return a complete motion within each applicable stage deadline, report native success and pass the shared open-loop checks. The [exporter](ExportSceneReferences.m) preserves the native status alongside the final admission decision. A successful intermediate solve cannot reverse a planner rejection. A rejected attempt still contributes its elapsed planning time and counts in the denominator. It has no quality score.
 
 * The first submitted pose and the timed reference start at the task pose. The timed reference also starts with zero speed and straight wheels. The tolerance for each initial quantity is 10⁻⁶ in the corresponding SI units. The final reference speed is within 0.01 m/s of rest. Each final coordinate must be within 5 cm of the goal and the shortest heading error within 1°. The final steering angle can take any admissible value.
 * Timestamps increase strictly. Finite states and inputs, actuator bounds, adjacent-pose continuity, translational speed over short windows and the rest-to-rest distance envelope are checked. A moving task requires signed speed samples. The submitted collision mesh must agree with the reference by time or by normalized mileage. [Mesh extraction](submission.py) uses 400 equally timed configurations for numerical optimization. Other submissions retain their own discrete poses. Contact at any submitted pose excludes that plan.
 * Only a geometric path needs a clock. Its forward and reverse runs receive separate acceleration-limited speed profiles. Direction changes require rest. A curvature jump within one run can change the geometric steering reference without inserting a stop. The chassis always obeys the steering-rate bound. A timed reference retains its clock, including explicit steering at rest.
-* Planning time is solver_stage_s + seed_search_s + guidance_s. Task-dependent search, swept-body verification and guidance preparation are charged once per invocation, even for cached inputs. [Timing inventory](../protocol/timing.json) and [input costs](../protocol/shared_search.json) identify the charges. Generic training, compilation and the evaluator's wall time are separate. Planning and execution times are reported independently.
+* Planning wall time includes the solver and all task-specific initialization. Each charged interval is counted once. A single-stage call has 100 s. In a two-stage call, task-specific initialization and the downstream solver each have 100 s. For example, 75 s of search followed by 80 s of refinement is allowed. The charged time is 155 s. Each invocation performs its own task-dependent computation, including any applicable search and swept-body check. Compilation and feedback simulation are excluded from planning time.
 
 ## Gear-by-gear feedback
 
@@ -52,7 +54,7 @@ During the committed terminal sequence, h for matching equals one twentieth of t
 
 | Quantity | Clock and aggregation |
 |---|---|
-| Planning time | Elapsed host time for the solver plus the applicable case-specific preparation, charged exactly once per call. The mean includes failed calls and their measured overruns. The solver stage alone has a 100 s limit. |
+| Planning time | Elapsed host time for the solver plus the applicable case-specific preparation, charged exactly once per call. The mean includes failed calls and their measured overruns. Each applicable stage has its own 100 s limit. |
 | Reference time | Time on the submitted trajectory or the speed profile assigned to a path. This clock supplies the next tracking targets. |
 | Execution time T | Time accumulated by the simulated chassis, including steering at rest, through the last physical stop. This duration enters J. |
 | Evaluator runtime | Wall time spent computing the feedback commands and evaluating the trace. This is diagnostic information. It contributes to neither planning time nor J. |
@@ -79,11 +81,11 @@ Every attempt contributes its planning time. For a scored run the endpoint error
 
 The total J is the sum of these five contributions. The controller's prediction objective guides the simulated drive. The evaluator computes J only after screening the full drive.
 
-**Reading a large tracking cost.** In Case 01, WGRRT trial 14 recorded zero contact frames and ended with 3.805% of the reference distance left. Its strip area A was 3.8670 m² and its mean squared gap G was 0.5931 m². The factor 1 + 10,000 r² was about 15.48. Using unrounded values, tracking contributed 690,264.74 of 709,240.60 points. The run qualifies for comparison because it passed admission and had no contact. A large loss can therefore reflect poor tracking or incomplete progress. The [trial ledger](../results/trials400.json) records the inputs to each term.
+**Reading the tracking cost.** If the vehicle stops with 1% of the reference distance left, the factor 1 + 10,000 r² doubles the tracking term for the same A and G. At 2% it multiplies that term by five. The [trial ledger](../results/trials400.json) lists the measured gaps, remaining fraction and cost components for each scored execution.
 
 ## Ranking and coverage
 
-For each case, R is the minimum J over individual scored executions across all 73 planners. The [aggregator](aggregate.py) computes the percentage loss for each scored repetition before taking any averages.
+For each case, R is the minimum J over all individual scored executions in the [registered planner set](../protocol/evaluated_methods.json). The [aggregator](aggregate.py) computes the percentage loss for each scored repetition before taking any averages.
 
 **Loss (%) = 100 × (J − R) / R.**
 
@@ -97,15 +99,38 @@ A zero indicates an execution at the case reference. If a method has no scored e
 
 ## Reproduce an execution
 
-Run these commands at the repository root with Python 3.10 or later, NumPy and SciPy. Recorded commands suffice for replay. To solve the feedback problems again, build the shared library once with clang, GCC or Zig. The build script accepts an explicit compiler path through --cc. A Python installation of ziglang also works.
+Run these commands at the repository root with Python 3.12, NumPy and SciPy. Recorded commands suffice for replay. To solve the feedback problems again, build the shared library once with clang, GCC or Zig. The build script accepts an explicit compiler path through --cc. A Python installation of ziglang also works.
 
 ~~~sh
 python verify_release.py --replay
 python scoring/build_nmpc.py
 python scoring/test_segmented.py
-python scoring/evaluate.py results/examples/H_OBCA_01_01.mat --retrack
+python scoring/evaluate.py results/examples/HA_CG_01_01.mat --retrack
 ~~~
 
 For a fresh MATLAB receipt, run `python scoring/evaluate.py receipt.json --archive replay.mat`. Keep the native planner output and timed reference together. The native output identifies each path's direction changes and supplies the collision poses. The archive contains the timed reference, its path schedule when applicable, the submitted poses, the case and the applied commands. A custom build can be selected with `COMMONPARKING_NMPC_LIB`.
 
 Each command row stores the elapsed time before application, acceleration, steering rate, applied duration, matched reference times before and after the command, zero-based run index and mode. Mode 0 denotes rolling control, 1 the terminal sequence, 2 braking to enter the feasible stopping interval and 3 a watchdog stop. Replay checks these clocks, the active run, the pose match and the actuator bounds while simulating the chassis.
+
+## Fresh campaign
+
+Use [RunCampaign](../RunCampaign.m) to generate a native MAT/JSON pair per registered call. The runner binds the trial seed, case ID and source fingerprints to the raw record. Keep the run directory separate from the checkout. The contact-free score and relative loss are computed only after screening and simulation.
+
+In MATLAB, with the repository root on the path, run
+
+~~~matlab
+SetupCommonParking();
+addpath('scoring');
+ExportFreshReceipts(fullfile(folder,'native'),fullfile(folder,'receipts'));
+~~~
+
+The exporter reads the submitted output directly, builds one timed reference for each admissible candidate, and records hashes of the native MAT, native metadata and reference. Identical trajectories in different calls still receive separate exports. A stopped export can resume only against matching per-call files. In the same environment used to build the NMPC library, run
+
+~~~sh
+python scoring/test_fresh.py
+python scoring/fresh_batch.py --native RUN/native --receipts RUN/receipts --out RUN/evaluated
+~~~
+
+Replace RUN with the campaign directory. Each admitted motion gets a fresh NMPC solve and an archive of the applied commands, including runs with closed-loop contact. A checkpoint is committed only after the per-call outputs are written. Repeating the command verifies completed checkpoints and continues unfinished calls. Use an empty output directory to force a new simulation. A changed input, runtime, controller binary or configuration requires a separate campaign. Input errors and conversion errors stop the run rather than becoming a planner failure.
+
+For a matched subset, add --partial. Partial runs write progress and per-trial records only. The full run checks the trial registry and seed schedule before calculating task minima, relative losses and the summary. The complete.json receipt binds the output hashes to the evaluation configuration. The source versions, physical cases and controller settings used for a run are identified in evaluation.json.

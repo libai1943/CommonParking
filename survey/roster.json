@@ -34,11 +34,6 @@
     "repetitions": 30,
     "source_key": "A0064"
   },
-  "CPRM": {
-    "family": "State-Space Sampling and Search",
-    "repetitions": 30,
-    "source_key": "A0267"
-  },
   "CaoNeighbor": {
     "family": "Numerical Optimization-Based Motion Planning",
     "repetitions": 1,
@@ -48,16 +43,6 @@
     "family": "Numerical Optimization-Based Motion Planning",
     "repetitions": 1,
     "source_key": "A0163"
-  },
-  "DFTPAV_Path": {
-    "family": "Numerical Optimization-Based Motion Planning",
-    "repetitions": 1,
-    "source_key": "A0084"
-  },
-  "DL_IAPS_PJSO": {
-    "family": "Numerical Optimization-Based Motion Planning",
-    "repetitions": 1,
-    "source_key": "A0355"
   },
   "DirectMap": {
     "family": "State-Space Sampling and Search",
@@ -69,20 +54,10 @@
     "repetitions": 1,
     "source_key": "A0057"
   },
-  "FeedbackParking": {
-    "family": "Simulation-Based Methods",
-    "repetitions": 1,
-    "source_key": "A0185"
-  },
   "GearQP": {
     "family": "State-Space Sampling and Search",
     "repetitions": 1,
     "source_key": "A0180"
-  },
-  "GuidanceRules": {
-    "family": "Knowledge-Based Inference Methods",
-    "repetitions": 1,
-    "source_key": "A0276"
   },
   "GuoStrategy": {
     "family": "State-Space Sampling and Search",
@@ -98,11 +73,6 @@
     "family": "State-Space Sampling and Search",
     "repetitions": 30,
     "source_key": "A0036"
-  },
-  "HOPE": {
-    "family": "Learning-Based Methods",
-    "repetitions": 30,
-    "source_key": "A0109"
   },
   "H_OBCA": {
     "family": "Numerical Optimization-Based Motion Planning",
@@ -144,11 +114,6 @@
     "repetitions": 30,
     "source_key": "A0145"
   },
-  "NeuralFieldParking": {
-    "family": "Simulation-Based Methods",
-    "repetitions": 1,
-    "source_key": "A0319"
-  },
   "OSEHS": {
     "family": "State-Space Sampling and Search",
     "repetitions": 1,
@@ -158,11 +123,6 @@
     "family": "Numerical Optimization-Based Motion Planning",
     "repetitions": 1,
     "source_key": "A0058"
-  },
-  "PointPotentialOCP": {
-    "family": "Numerical Optimization-Based Motion Planning",
-    "repetitions": 1,
-    "source_key": "A0132"
   },
   "PrAC": {
     "family": "State-Space Sampling and Search",
@@ -208,11 +168,6 @@
     "family": "State-Space Sampling and Search",
     "repetitions": 30,
     "source_key": "A0254"
-  },
-  "TPCKC": {
-    "family": "Numerical Optimization-Based Motion Planning",
-    "repetitions": 1,
-    "source_key": "A0072"
   },
   "TriangleArea": {
     "family": "Numerical Optimization-Based Motion Planning",

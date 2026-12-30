@@ -6,10 +6,6 @@ options.objectiveTolerance=1e-5; % "small enough" is not quantified in the paper
 options.initialTime=20;options.maxTime=100;options.outputStep=.02;
 options.maxIterations=3000;options.maxCpuSeconds=120;
 options=cp.Tune('BOMP',options);
-settings=jsondecode(fileread(fullfile(fileparts(fileparts(mfilename('fullpath'))),'trial_options.json')));
-for key=fieldnames(settings.BOMP)'
- options.(key{1})=settings.BOMP.(key{1});
-end
 options.constraintNodes=400; % independent of the spectral basis size
 options=cp.ApplyBudget(options);
 end

@@ -9,47 +9,8 @@ def _pose(record):
     return np.column_stack([np.asarray(record[key], dtype=float).reshape(-1) for key in ("x", "y", "theta")])
 
 
-def _polynomial(coefficients, gear, count):
-    parameters = np.linspace(0., 1., count)
-    position = np.polynomial.polynomial.polyval(parameters, coefficients).T
-    tangent = np.polynomial.polynomial.polyval(parameters, np.polynomial.polynomial.polyder(coefficients)).T
-    if np.any(np.linalg.norm(tangent, axis=1) < 1e-12):
-        raise ValueError("Undefined tangent at a polynomial configuration")
-    heading = np.arctan2(gear * tangent[:, 1], gear * tangent[:, 0])
-    return np.column_stack((position, heading))
-
-
-def _dftpav(diagnostics):
-    segments = _parts(diagnostics["native"]["segments"])
-    problems = _parts(diagnostics["problem"]["segments"])
-    for segment, problem in zip(segments, problems, strict=True):
-        coefficients = np.asarray(segment["coefficients"], dtype=float).reshape(-1, 6, 2)
-        counts = np.asarray(problem["sampleCounts"], dtype=int).reshape(-1)
-        if int(segment["M"]) != len(counts) or segment["gear"] != problem["gear"]:
-            raise ValueError("DFT-PAV segment metadata disagree")
-        for piece, count in zip(coefficients, counts, strict=True):
-            yield _polynomial(piece, segment["gear"], count)
-
-
-def _eta3(diagnostics, expected):
-    pieces = _parts(diagnostics["pieces"])
-    size = len(pieces)
-    saved = diagnostics["options"].get("segmentIntervals")
-    if saved is not None:
-        intervals = np.asarray(saved, dtype=int).reshape(-1)
-    else:
-        initial = np.asarray(diagnostics["initial_variables"], dtype=float).reshape(-1)
-        lengths = initial[2 * size:4 * size:2]
-        allocation = (expected - 1 - 4 * size) * lengths / lengths.sum()
-        intervals = np.floor(allocation).astype(int) + 4
-        order = np.argsort(-(allocation % 1.), kind="stable")
-        intervals[order[:expected - 1 - intervals.sum()]] += 1
-    for piece, count in zip(pieces, intervals, strict=True):
-        yield _polynomial(np.asarray(piece["coefficients"], dtype=float), piece["gear"], count + 1)
-
-
 def extract_timed(result):
-    """Return original global time and world poses. Never manufacture timestamps for older outputs."""
+    """Return the submitted global clock and world poses."""
     native = result["diagnostics"]["optimization_mesh"]
     poses = extract(result)
     times = np.asarray(native["t"], dtype=float).reshape(-1)
@@ -77,12 +38,6 @@ def extract(result, expected=400):
         return knots
     if planner == "RITP":
         blocks = (_pose(phase["geometry"]) for phase in _parts(diagnostics["phases"]))
-    elif planner == "DL_IAPS_PJSO":
-        blocks = (_pose(maneuver["path"]) for maneuver in _parts(diagnostics["maneuvers"]))
-    elif planner == "DFTPAV_Path":
-        blocks = _dftpav(diagnostics)
-    elif planner == "Eta3":
-        blocks = _eta3(diagnostics, expected)
     else:
         raise ValueError(f"No native spatial mesh for {planner}")
     poses = []

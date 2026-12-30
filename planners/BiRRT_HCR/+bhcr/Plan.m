@@ -2,13 +2,13 @@ function result=Plan(c)
 % Bidirectional RRT* with the HCR00 cubic-spiral extension, not an HA* initializer.
 cp.Budget('check');
 bhcr.EnsureNative();options=bhcr.Config(c.vehicle);result=cp.EmptyResult('BiRRT_HCR',c.id,'path');
-previous=rng;restore=onCleanup(@()rng(previous));rng(cp.TrialSeed(options.seed+c.id),'twister');
+previous=rng;restore=onCleanup(@()rng(previous));trialSeed=cp.TrialSeed(options.seed+c.id);rng(trialSeed,'twister');
 polygons=parking.PolygonData(c);v=c.vehicle;body=[v.lw+v.lf v.lr v.lb/2];
 limits=[options.kappa options.sigma options.rho];cap=options.hardClearance+options.inflationRadius;
 t=c.task;start=[t.x0 t.y0 t.theta0 0];goal=[t.xf t.yf t.thetaf 0];
 xy=[start(1:2);goal(1:2);vertcat(polygons.vertices{:})];lower=min(xy)-options.samplePadding;upper=max(xy)+options.samplePadding;
 if any(clearance([start;goal])<=options.hardClearance)
-    result.status.code='endpoint_clearance';result.status.message='A required endpoint violates the paper 0.1 m hard clearance.';return;
+    result.status.code='endpoint_clearance';result.status.message=sprintf('An endpoint violates the configured clearance of %.6g m beyond the planning envelope.',options.hardClearance);return;
 end
 grid=bhcr.FootprintGrid(c,options);
 emptyStats=[0 0 0 0 0 0];trees={newTree(start),newTree(goal)};
@@ -68,7 +68,7 @@ while withinBudget()&&iteration<options.maxIterations
 end
 result.solver=struct('success',isfinite(best),'iterations',iteration,'nodes',[size(trees{1}.q,1),size(trees{2}.q,1)], ...
     'rewires',rewires,'bridges',numel(bridges),'time_to_first_solution_s',firstSolution,'search_time_s',toc(clock),'cost',best, ...
-    'seed',options.seed+c.id);
+    'seed',trialSeed);
 result.diagnostics=struct('options',options,'sample_bounds',[lower;upper],'controls',bestControls,'start',start,'grid',grid);
 if isfinite(best)
     cfg=BenchmarkConfig();result.path=bhcr.Path(start,bestControls,v,cfg.output.path_spacing_max_m);

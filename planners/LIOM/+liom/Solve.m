@@ -3,28 +3,23 @@ function [trajectory,solver] = Solve(c,initial,boxes,discs,options)
 % The start pose and its centres are fixed analytically.
 ax=true(numel(initial.t),discs.count);ax(1,:)=false;ay=ax;
 cp.Budget('check');
-runtime=cp.AmplRuntime();folder=cp.RuntimeDirectory();
-root=fileparts(fileparts(mfilename('fullpath')));copyfile(fullfile(root,'model.mod'),fullfile(folder,'model.mod'));
-N=numel(initial.t);v=c.vehicle;f=fopen(fullfile(folder,'data.dat'),'w');closeFile=onCleanup(@()fclose(f));
-names={'N','D','lw','vmax','amax','phimax','wmax','max_time','weight_energy','weight_penalty'};
-values=[N discs.count v.lw v.vmax v.amax v.phimax v.wmax options.maxTime options.energyWeight options.penaltyWeight];
-for j=1:numel(names),fprintf(f,'param %s := %.17g;\n',names{j},values(j));end
+folder=cp.RuntimeDirectory();
+N=numel(initial.t);v=c.vehicle;
 t=c.task;boundary=[t.x0 t.y0 t.theta0 t.xf t.yf t.thetaf];
-fprintf(f,'param boundary :=\n');fprintf(f,'%d %.17g\n',[(1:6)' boundary']');fprintf(f,';\n');
-fprintf(f,'param offset: 1 2 :=\n');fprintf(f,'%d %.17g %.17g\n',[(1:discs.count)' discs.offsets]');fprintf(f,';\n');
-fprintf(f,'param box :=\n');
-for j=1:discs.count
-    for side=1:4,fprintf(f,['%d ',num2str(j),' ',num2str(side),' %.17g\n'],[(1:N)' boxes(:,j,side)]');end
+d=struct('N',N,'D',discs.count,'lw',v.lw,'vmax',v.vmax,'amax',v.amax,...
+    'phimax',v.phimax,'wmax',v.wmax,'max_time',options.maxTime);
+d.boundary=cp.NlpArray(boundary);
+d.offset=cp.NlpArray(discs.offsets,[1 1]);
+d.box=cp.NlpArray(boxes,[1 1 1]);
+u=struct('tf',min(initial.t(end),options.maxTime));
+for key={'x','y','theta','v','phi','a'}
+    name=key{1};u.(name)=cp.NlpArray(initial.(name));
 end
-fprintf(f,';\n');
+u.w=cp.NlpArray(initial.omega);
+out=struct('candidate','@t x y theta v phi a w');
+d.weight_energy=options.energyWeight;d.weight_penalty=options.penaltyWeight;
 [ix,jx]=find(ax);[iy,jy]=find(ay);
-fprintf(f,'set AX:=\n');fprintf(f,'(%d,%d)\n',[ix jx]');fprintf(f,';\n');
-fprintf(f,'set AY:=\n');fprintf(f,'(%d,%d)\n',[iy jy]');fprintf(f,';\n');
-clear closeFile;
-f=fopen(fullfile(folder,'initial.run'),'w');closeFile=onCleanup(@()fclose(f));
-fprintf(f,'let tf := %.17g;\n',min(initial.t(end),options.maxTime));
-fields={'x','y','theta','v','phi','a','omega'};variables={'x','y','theta','v','phi','a','w'};
-for j=1:numel(fields),fprintf(f,['let ',variables{j},'[%d] := %.17g;\n'],[(1:N)' initial.(fields{j})]');end
+d.AX=cp.NlpSparse([ix jx]);d.AY=cp.NlpSparse([iy jy]);
 o=discs.offsets;
 if isfield(initial,'cx')&&size(initial.cx,2)==discs.count
     cx=initial.cx;cy=initial.cy;
@@ -33,21 +28,16 @@ else
     cy=initial.y+sin(initial.theta)*o(:,1)'+cos(initial.theta)*o(:,2)';
 end
 cx=min(max(cx,boxes(:,:,1)),boxes(:,:,2));cy=min(max(cy,boxes(:,:,3)),boxes(:,:,4));
-fprintf(f,'let ux[%d,%d] := %.17g;\n',[ix jx cx(ax)]');
-fprintf(f,'let uy[%d,%d] := %.17g;\n',[iy jy cy(ay)]');
-clear closeFile;
+u.ux=cp.NlpSparse([ix jx],cx(ax));u.uy=cp.NlpSparse([iy jy],cy(ay));
+out.costs='infeasibility dynamic_penalty geometry_penalty heading_penalty nominal_cost';
+out.centres="cx' cy'";
 objectiveScaling=1;if isfield(options,'objectiveScaling'),objectiveScaling=options.objectiveScaling;end
-f=fopen(fullfile(folder,'solve.run'),'w');closeFile=onCleanup(@()fclose(f));
-fprintf(f,'reset;\nmodel model.mod;\ndata data.dat;\ninclude initial.run;\n');
-fprintf(f,'option solver "%s";\n',strrep(runtime.ipopt,'\','/'));
-fprintf(f,'option ipopt_options "tol=1e-8 acceptable_tol=1e-8 max_iter=%d max_cpu_time=%.9g print_level=3 nlp_scaling_method=none obj_scaling_factor=%.12g mu_strategy=monotone mu_init=1e-12 bound_push=1e-12 bound_frac=1e-12 bound_mult_init_val=1e-12 linear_solver=ma97";\n',options.maxIterations,options.maxCpuSeconds,objectiveScaling);
-fprintf(f,'solve;\nprintf "%%d\\n%%s\\n%%s\\n",solve_result_num,solve_result,solve_message > "status.txt";\n');
-fprintf(f,'printf "%%.17g %%.17g %%.17g %%.17g %%.17g\\n",infeasibility,dynamic_penalty,geometry_penalty,heading_penalty,nominal_cost > "costs.txt";\n');
-fprintf(f,'printf {i in 1..N} "%%.17g %%.17g %%.17g %%.17g %%.17g %%.17g %%.17g %%.17g\\n",tf*(i-1)/(N-1),x[i],y[i],theta[i],v[i],phi[i],a[i],w[i] > "candidate.txt";\n');
-fprintf(f,'printf {j in 1..D,i in 1..N} "%%.17g %%.17g\\n",cx[i,j],cy[i,j] > "centres.txt";\n');
-clear closeFile;
+opt=struct('tol',1e-8,'acceptable_tol',1e-8,'max_iter',options.maxIterations,...
+    'max_cpu_time',options.maxCpuSeconds,'print_level',3,'nlp_scaling_method','none',...
+    'obj_scaling_factor',objectiveScaling,'mu_strategy','monotone','mu_init',1e-12,...
+    'bound_push',1e-12,'bound_frac',1e-12,'bound_mult_init_val',1e-12);
 old=pwd;restore=onCleanup(@()cd(old));cd(folder);
-[process,log]=cp.RunAmpl(runtime,folder,'solve.run',options.maxWallSeconds);
+[process,log]=cp.RunNlp('LIOM','model',folder,d,u,opt,out,options.maxWallSeconds);
 f=fopen('solver.log','w');fprintf(f,'%s',log);fclose(f);
 solver=struct('success',false,'process_exit_code',process,'solve_result_num',NaN,'message','', ...
     'infeasibility',inf,'working_directory',folder);trajectory=[];

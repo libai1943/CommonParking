@@ -28,7 +28,10 @@ for i in cases:
     V=c['vehicle']
     with np.load(R/'figures/data'/f'HA_CG_{i:02}_01.npz') as data:
         path=data['path']; t,vv,tracked,x,y=data['profiles'].T
-        assert np.isclose(t[-1],v('HA_CG',i,'execution_s'))
+        if v('HA_CG',i,'scored'):
+            assert np.isclose(t[-1],v('HA_CG',i,'execution_s'))
+        else:
+            assert v('HA_CG',i,'closed_hit_count') > 0
     task=c['task']
     assert np.allclose(path[[0,-1]],[[task[k] for k in ks] for ks in (('x0','y0','theta0'),('xf','yf','thetaf'))],atol=1.e-6)
     s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(path[:,:2],axis=0),axis=1))]

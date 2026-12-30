@@ -1,13 +1,19 @@
 {
+  "AntiY": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
   "AnytimePSRO": {
     "charged_inputs": [
       "seed_search_s"
     ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
   },
-  "BIAGT": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
+  "ArtRef": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
   },
   "BL_Dijkstra": {
     "charged_inputs": [],
@@ -17,7 +23,19 @@
     "charged_inputs": [
       "seed_search_s"
     ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "BackCC": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "BetaPark": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
   },
   "BiRRT_HC": {
     "charged_inputs": [],
@@ -35,41 +53,41 @@
     "charged_inputs": [],
     "notes": "All task computations run inside the solver clock."
   },
-  "CPRM": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "DFTPAV_Path": {
+  "CaoNeighbor": {
     "charged_inputs": [
       "seed_search_s"
     ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
   },
-  "DL_IAPS_PJSO": {
+  "CubicSDO": {
     "charged_inputs": [
       "seed_search_s"
     ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
   },
-  "DPGrid": {
+  "DirectMap": {
     "charged_inputs": [],
     "notes": "All task computations run inside the solver clock."
   },
-  "Eta3": {
+  "FanMSDF": {
     "charged_inputs": [
       "seed_search_s"
     ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
   },
-  "FeedbackParking": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
+  "GHATarget": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Reversed GHA search, then target optimization."
   },
-  "GraphBellman": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
+  "GearQP": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
   },
-  "GuidanceRules": {
+  "GuoStrategy": {
     "charged_inputs": [],
     "notes": "All task computations run inside the solver clock."
   },
@@ -77,279 +95,39 @@
     "charged_inputs": [
       "seed_search_s"
     ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
   },
   "HJBA": {
     "charged_inputs": [
       "guidance_s"
     ],
-    "notes": "Charge the case-specific reachable set and safe candidate set once. Sampling and branch solves run on the solver clock."
-  },
-  "HOPE": {
-    "charged_inputs": [],
-    "notes": "Time the map, reset, inference, online maneuvers and native output conversion. Generic policy training and loading are outside the clock."
+    "notes": "Compute the reachable set, filter and draw candidate states. Then expand the branches."
   },
   "H_OBCA": {
     "charged_inputs": [
       "seed_search_s"
     ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "HyperplaneOCP": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "IndirectOCP": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "KinoDeform": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "LIOM": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "LamirauxSmooth": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "LaumondRS": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "NeuralFieldParking": {
-    "charged_inputs": [],
-    "notes": "Build the topology inside the solver clock on each call."
-  },
-  "OSEHS": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "PointPotentialOCP": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "RITP": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "RRTStarConnect": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "RTR_TTS": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "SE2_NMPC": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "SLiFS": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "STC": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "Sinusoid_RTR": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "SmoothBiRRT": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "TDR_OBCA": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "TEB": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "TPCKC": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "TriangleArea": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "VPF": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "WGRRT": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "PrAC": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "CaoNeighbor": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "FanMSDF": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "PointGap": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "ReducedSeed": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "GuoStrategy": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "BetaPark": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
   },
   "HuaTunnel": {
     "charged_inputs": [
       "seed_search_s"
     ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
   },
-  "RegionInit": {
+  "HullLocal": {
     "charged_inputs": [
       "seed_search_s"
     ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
   },
-  "CubicSDO": {
+  "HyperplaneOCP": {
     "charged_inputs": [
       "seed_search_s"
     ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
   },
-  "GHATarget": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "GearQP": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "LianEHA": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "DirectMap": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "SigPark": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "SCPSM": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "TopoAVP": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "JuniorCG": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "BackCC": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "SuGlobal": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "StateRoadmap": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "WadaPPR": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "SobolJoint": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "ArtRef": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "FuzzyGoal": {
-    "charged_inputs": [
-      "seed_search_s"
-    ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
-  },
-  "SlotLoop": {
+  "IMPlanner": {
     "charged_inputs": [],
     "notes": "All task computations run inside the solver clock."
   },
@@ -357,19 +135,141 @@
     "charged_inputs": [
       "seed_search_s"
     ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
   },
-  "IMPlanner": {
-    "charged_inputs": [],
-    "notes": "All task computations run inside the solver clock."
-  },
-  "HullLocal": {
+  "IndirectOCP": {
     "charged_inputs": [
       "seed_search_s"
     ],
-    "notes": "Charge the case-specific search and swept-body certificate once. All subsequent use and conversion run on the solver clock."
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
   },
-  "AntiY": {
+  "JuniorCG": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "LIOM": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "LamirauxSmooth": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "LaumondRS": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "OSEHS": {
+    "charged_inputs": [
+      "guidance_s"
+    ],
+    "notes": "Explore circles. Then search along the selected sequence."
+  },
+  "PointGap": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "PrAC": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "RITP": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "RRTStarConnect": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "RTR_TTS": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "RTR global search, then local TTS steering."
+  },
+  "ReducedSeed": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "SE2_NMPC": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "STC": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "SigPark": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "Sinusoid_RTR": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "RTR global search, then sinusoidal steering."
+  },
+  "StateRoadmap": {
+    "charged_inputs": [],
+    "notes": "All task computations run inside the solver clock."
+  },
+  "SuGlobal": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "TDR_OBCA": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "TEB": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "TriangleArea": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "VPF": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Run the search from the live case and verify the seed in stage one. Stage two starts at route handoff and includes downstream initialization."
+  },
+  "WGRRT": {
+    "charged_inputs": [
+      "seed_search_s"
+    ],
+    "notes": "Geometric waypoint search, then kinematic connection."
+  },
+  "WadaPPR": {
     "charged_inputs": [],
     "notes": "All task computations run inside the solver clock."
   }

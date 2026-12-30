@@ -24,19 +24,23 @@ def render():
 
 [Benchmark and results](../README.md) · [Install dependencies](../SETUP.md) · [Evaluation equations](../scoring/README.md) · [Survey calculations](../survey/README.md)
 
+## Trace a method to its source
+
+The [paper-to-code index](literature_map.csv) records the source IDs, published titles, DOI identifiers, PDF page numbers, implementation files and scope of inspection for each registered planner. Multiple source fields are paired in order across the row. Page numbers start at the first page of the source PDF.
+
 ## Read one trial
 
 Identify an attempt by planner, case and repetition. Each case uses the same [physical vehicle](../BenchmarkConfig.m). The [planning envelope](../+cp/PlanningCase.m) adds 0.01 m on each side. Both collision checks use the physical rectangle. A contact at a submitted configuration disqualifies that plan. Any contact during execution preserves planning success and excludes that execution from scoring.
 
 1. Look up the trial in [the recorded calls](../results/trials400.json). A repeat uses seed 261210000 + 100 × case number + repetition. Each deterministic method has one attempt per task. The others have 30. The same seed can produce the same path on successive runs of a given trial. Distinct seeds can also yield identical outputs.
-2. Check `solver_stage_s`, `seed_search_s` and `guidance_s`. Their sum is `planning_s`. The stage deadline is 100 s. For a cached input, each consuming attempt pays its full case preparation cost. Identical reads within one call incur a single charge. A fresh calculation inside the solver is already on its clock. [Task costs](shared_search.json) list the measured values.
-3. Read `native_code` and `native_success` with the [solver tests](../scoring/ExportSceneReferences.m). The adapter checks the termination status of the returned candidate. A wrapper can also apply a denser diagnostic, such as the [point-potential test](../planners/PointPotentialOCP/+ppocp/MeshCheck.m). The common collision test uses the submitted vehicle footprints. Consult [solver flags](../results/solver_flags.json) for the distinction. The final open-loop decision is `success`. A rejection includes a `failure_reason` and has no execution score.
+2. Read the measured first stage in seed_search_s or guidance_s, and the final or only interval in solver_stage_s. The intervals sum to planning_s. Every attempt runs from the case inputs. Each stage has its own 100 s wall-time limit, so a valid two-stage attempt may exceed 100 s in total. The [clock inventory](timing.json) describes each split.
+3. Read `native_code` and `native_success` with the [solver tests](../scoring/ExportSceneReferences.m). The adapter checks the termination status of the returned candidate. The common collision test uses the submitted vehicle footprints. Consult [solver flags](../results/solver_flags.json) for the distinction. The final open-loop decision is `success`. A rejection includes a `failure_reason` and has no execution score.
 4. Check `scored`. An admitted run qualifies for quality comparison if `closed_hit_count` is zero. Every other run retains its planning time and admission status. Only a scored run has an execution duration, final pose errors, component costs, total cost and loss.
 5. [Aggregation](../scoring/aggregate.py) includes every attempt in planning time. Execution metrics first average scored trials within a case and then weight cases with at least one score equally. Interpret loss with the number of cases contributing.
 
 ## How a submitted motion is executed
 
-**Path timing.** The [reference builder](../evaluation/+cpe/MakeReference.m) keeps a trajectory's own timestamps, including explicit pauses. For a pure path it selects a clock from the submitted geometry. The corresponding `referenceMode` is recorded in [the settings](selected_settings.json).
+**Path timing.** The [reference builder](../evaluation/+cpe/MakeReference.m) keeps a trajectory's own timestamps, including explicit pauses. For a pure path it selects a clock from the submitted geometry. [The settings](selected_settings.json) list explicit `referenceMode` labels where supplied.
 
 | Mode | Time assignment |
 |---|---|
@@ -77,29 +81,33 @@ Identify an attempt by planner, case and repetition. Each case uses the same [ph
 
 The [evaluator](../scoring/local_tracking.py) uses the matched reference progress for the strip area and pose gap. The squared gap is the squared position error plus (2.8 × wrapped heading error in radians)². The remaining fraction uses the reference distance beyond the last matched point. The time column measures physical execution, including steering at rest and braking. Solver time stays on the planning clock.
 
-For each case, R is the lowest individual cost across all 73 planners among contact-free executions. J is the sum of the five terms. Each scored trial receives Loss (%) = 100 × (J − R) / R. A single contact at any time excludes the entire execution from the reference and the averages. A dash marks an unavailable score.
+For each case, R is the lowest individual cost across the registered planners among contact-free executions. J is the sum of the five terms. Each scored trial receives Loss (%) = 100 × (J − R) / R. A single contact at any time excludes the entire execution from the reference and the averages. A dash marks an unavailable score.
 
 ## How to reproduce a method
 
 Use [RunRawPlanner](../RunRawPlanner.m) for repeatable planner calls. Use [RunAndExport](../RunAndExport.m) for an individual reference and receipt. The [batch commands](../README.md#run-and-verify) regenerate all cases. Keep each experiment in its own output folder. Record the repository revision, dependency versions, hardware and worker count when comparing wall times.
 
 - The source link in each row opens the actual planning entry point. The defaults link opens its configuration file or the inline settings. The displayed JSON contains the released [method overrides](selected_settings.json). An empty object leaves the method defaults and common rules in effect.
-- For planners using [Tune](../+cp/Tune.m), the method defaults and benchmark defaults are followed by the JSON overrides, the grid rule and the [geometry rules](../+cp/UniformGeometryOptions.m). The [budget adapter](../+cp/ApplyBudget.m) can shorten an internal limit to the remaining stage budget. Use a fresh session with no external tuning override for the published settings.
-- The [shared path](../PrepareSafeSeeds.m) uses 80% of the maximum curvature. It is checked against the physical body at 2 mm spacing with a bound on travel between samples. Its [initial profile](../+cp/GearRunTiming.m) permits jumps in curvature and steering. Algorithms that need a finite steering rate construct their own initial state or refined motion. The 400-point mesh applies to the submitted optimization configurations. A geometric optimizer such as Eta3 uses a fixed parameter clock, with a different speed profile assigned later. HyperplaneOCP and SE2_NMPC use a [rate-bounded initial guess](../+cp/RateBoundedSeed.m). Both optimization models fix the initial steering angle at zero and leave the final steering angle free within the vehicle limits.
-- The terminal constraints of H_OBCA, TDR_OBCA, TriangleArea, LIOM, STC, HyperplaneOCP, SE2_NMPC, AnytimePSRO, TPCKC, SLiFS and PointPotentialOCP allow the front wheels to finish at any admissible angle. RITP and DL_IAPS_PJSO retain stationary steering at departure and segment joins as needed and end with the final segment's wheel angle. The tracker requires zero final speed and uses a soft target for the final steering angle.
-- HJBA uses the cached [task-conditioned reachable set](../PrepareHJBAOffline.m). NeuralFieldParking constructs its grid and neighborhood inside the solver. HOPE loads a fixed, published policy. Its [inference clock](../planners/HOPE/RunPolicy.py) includes the case map and environment reset. Model training and loading are outside that clock.
+- For planners using [Tune](../+cp/Tune.m), the method defaults and benchmark defaults are followed by the JSON overrides, the grid rule and the [geometry rules](../+cp/UniformGeometryOptions.m). The [budget adapter](../+cp/ApplyBudget.m) can shorten an internal limit to the remaining stage budget. The [protective-frame limits](../planners/VPF/paper_limits.json) apply after the common VPF settings. The published values agree with the options recorded for every run. Use a fresh session with no external tuning override for the published settings.
+- Every call to the [common initializer](../+cp/SearchSeed.m) runs hybrid A* search anew with 80% of the vehicle curvature limit. Its swept-body test uses 2 mm spacing for a complete route. A partial seed carries no complete-route certificate. The [initial profile](../+cp/GearRunTiming.m) permits jumps in curvature and steering. HyperplaneOCP and SE2_NMPC use a [rate-bounded initial guess](../+cp/RateBoundedSeed.m).
+- The vehicle starts at rest with its wheels straight. The controller stops at the end of each run. Its terminal steering target is soft. The optimization models allow a nonzero final wheel angle within physical limits.
+- Each planner receives the same map, vehicle and boundary states. Its method-specific settings are fixed across all cases.
+
+
+- HJBA rebuilds [guidance](../planners/HJBA/+hjba/Guidance.m) for each trial, including the reachable set and candidate states. This time is charged separately from the branch search.
+- HJBA draws its candidates from the trial seed on the client. The first feasible branch sets the second-stage deadline to the smaller of 100 s and twice the elapsed time in that stage. The worker pool collects branches until the deadline, allowing 0.25 s for return. A normal return reports collected and outstanding branch counts. If the deadline interrupts collection, the stored solution is marked native_incumbent and the counts are unavailable. Pool size and branch completion order can change the selected branch even with identical candidate samples. The archived trials used an eight-worker pool.
 
 ## Reading solver output and runtime
 
-The planner clock measures wall time on the host. A deterministic call uses one MATLAB computational thread. Separate instances can run concurrently in a batch. HJBA can also use its own worker pool. Exact timings depend on process load, solvers and libraries. For timing studies on another host, start with the same task inputs, log timings for their regeneration there and run the planners under a common machine load. The released input charges apply to the released measurements.
+The serial batch measures elapsed wall time on the host. The main MATLAB process uses a single computational thread. HJBA uses a process pool for its branch search. Only one benchmark trial runs at a time. The dedicated CasADi solver subprocess, including interface conversion and solver startup, runs inside the corresponding clock.
 
 A MATLAB solver call can end with an incumbent. The retained candidate needs its own accepted solver status and a complete motion. For example, the exporter checks the selected nonlinear program's flag for optimization, intermediate progress for the elastic band, and the 400 submitted poses for optimized paths. See [the planner dispatcher](../+cp/SolveCase.m) and [the export checks](../scoring/ExportSceneReferences.m). An open-loop rejection receives no execution time, cost or loss.
 
 ## Settings and adaptations by planner
 
-The planner key is also its directory name. The source link gives the executable entry point. Empty overrides in the settings file leave all parameters at the values defined in the linked source. The additional static bay annotations used by SCPSM, TopoAVP and SlotLoop specify the same slot corners and entrance. StateRoadmap uses a fixed layout of road guides in local coordinates. PrAC loads a vehicle-specific lattice that contains no query data. ArtRef requires the Python environment described in [Setup](../SETUP.md). For HA*+CG the key is `HA_CG`. Each row identifies the input charged in addition to the timed stage, the open-loop collision samples and the settings used across the twelve maps. The 805-study collection is the source of all methods. [The main table](../README.md#overall-results) identifies the survey subset.
+The planner key is also its directory name. The source link gives the executable entry point. Empty overrides in the settings file leave all parameters at the values defined in the linked source. StateRoadmap uses a fixed layout of road guides in local coordinates. ArtRef requires the Python environment described in [Setup](../SETUP.md). For HA*+CG the key is `HA_CG`. Each row identifies the measured stages, the open-loop collision samples and the settings used across the twelve maps. The 805-study collection is the source of all methods. [The main table](../README.md#overall-results) identifies the survey subset.
 
-| Planner | Source and defaults | Calls per task | Reused input | Checks | Adaptation and settings |
+| Planner | Source and defaults | Calls per task | Measured stages | Checks | Adaptation and settings |
 |---|---|---:|---|---|---|"""
     rows = []
     for m in methods:
@@ -112,7 +120,7 @@ The planner key is also its directory name. The source link gives the executable
         assert len(defaults) <= 1
         src = link(plan, "Plan") + " · " + (link(defaults[0], "Defaults") if defaults else link(folder, "Source settings"))
         used = timing[p]['charged_inputs']
-        charge = "HA&#42; search + check" if 'seed_search_s' in used else "Reachable set and safe poses" if 'guidance_s' in used else "None"
+        charge = timing[p]["notes"] if used else "Single stage"
         label = "HA&#42;+CG" if p == 'HA_CG' else p
         grid = "400 poses" if p in mesh else "Native poses"
         note = m['adaptation'].replace("|","&#124;")

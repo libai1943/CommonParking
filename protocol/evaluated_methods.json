@@ -12,10 +12,6 @@
     "trials": 1
   },
   {
-    "planner": "BIAGT",
-    "trials": 1
-  },
-  {
     "planner": "BL_Dijkstra",
     "trials": 1
   },
@@ -48,10 +44,6 @@
     "trials": 30
   },
   {
-    "planner": "CPRM",
-    "trials": 30
-  },
-  {
     "planner": "CaoNeighbor",
     "trials": 1
   },
@@ -60,35 +52,11 @@
     "trials": 1
   },
   {
-    "planner": "DFTPAV_Path",
-    "trials": 1
-  },
-  {
-    "planner": "DL_IAPS_PJSO",
-    "trials": 1
-  },
-  {
-    "planner": "DPGrid",
-    "trials": 1
-  },
-  {
     "planner": "DirectMap",
     "trials": 1
   },
   {
-    "planner": "Eta3",
-    "trials": 1
-  },
-  {
     "planner": "FanMSDF",
-    "trials": 1
-  },
-  {
-    "planner": "FeedbackParking",
-    "trials": 1
-  },
-  {
-    "planner": "FuzzyGoal",
     "trials": 1
   },
   {
@@ -97,14 +65,6 @@
   },
   {
     "planner": "GearQP",
-    "trials": 1
-  },
-  {
-    "planner": "GraphBellman",
-    "trials": 1
-  },
-  {
-    "planner": "GuidanceRules",
     "trials": 1
   },
   {
@@ -117,10 +77,6 @@
   },
   {
     "planner": "HJBA",
-    "trials": 30
-  },
-  {
-    "planner": "HOPE",
     "trials": 30
   },
   {
@@ -156,10 +112,6 @@
     "trials": 1
   },
   {
-    "planner": "KinoDeform",
-    "trials": 30
-  },
-  {
     "planner": "LIOM",
     "trials": 1
   },
@@ -172,23 +124,11 @@
     "trials": 30
   },
   {
-    "planner": "LianEHA",
-    "trials": 1
-  },
-  {
-    "planner": "NeuralFieldParking",
-    "trials": 1
-  },
-  {
     "planner": "OSEHS",
     "trials": 1
   },
   {
     "planner": "PointGap",
-    "trials": 1
-  },
-  {
-    "planner": "PointPotentialOCP",
     "trials": 1
   },
   {
@@ -212,19 +152,7 @@
     "trials": 1
   },
   {
-    "planner": "RegionInit",
-    "trials": 1
-  },
-  {
-    "planner": "SCPSM",
-    "trials": 1
-  },
-  {
     "planner": "SE2_NMPC",
-    "trials": 1
-  },
-  {
-    "planner": "SLiFS",
     "trials": 1
   },
   {
@@ -238,18 +166,6 @@
   {
     "planner": "Sinusoid_RTR",
     "trials": 30
-  },
-  {
-    "planner": "SlotLoop",
-    "trials": 1
-  },
-  {
-    "planner": "SmoothBiRRT",
-    "trials": 30
-  },
-  {
-    "planner": "SobolJoint",
-    "trials": 1
   },
   {
     "planner": "StateRoadmap",
@@ -266,14 +182,6 @@
   {
     "planner": "TEB",
     "trials": 30
-  },
-  {
-    "planner": "TPCKC",
-    "trials": 1
-  },
-  {
-    "planner": "TopoAVP",
-    "trials": 1
   },
   {
     "planner": "TriangleArea",

@@ -1,7 +1,9 @@
 function result=Plan(c)
+cp.LiveStage('begin','search');
 cp.Budget('check');
-o=wgrrt.Config();result=cp.EmptyResult('WGRRT',c.id,'path');state=rng;restore=onCleanup(@()rng(state));rng(cp.TrialSeed(o.seedBase+c.id)); %#ok<NASGU>
+o=wgrrt.Config();result=cp.EmptyResult('WGRRT',c.id,'path');state=rng;restore=onCleanup(@()rng(state));rng(cp.TrialSeed(o.seedBase+c.id),'twister'); %#ok<NASGU>
 [W,geometric]=wgrrt.Waypoints(c,o);result.solver.geometric=geometric;result.diagnostics=struct('options',o,'waypoints',W);
+cp.LiveStage('finish','search',geometric);
 if ~geometric.success,result.status.code='geometric_search_failed';result.status.message='Geometric RRT did not find the waypoint chain within its budget.';return;end
 connection=reedsSheppConnection('MinTurningRadius',1/c.vehicle.kappa_max,'ForwardCost',1,'ReverseCost',1);
 [graph,search]=wgrrt.Search(W,c,o,connection);result.solver.search=search;result.diagnostics.graph=graph;

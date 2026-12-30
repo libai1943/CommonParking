@@ -1,7 +1,7 @@
 function result=Plan(c)
 % CC-Steer (nine circle families plus topological path), generic PRM adapter.
 cp.Budget('check');
-ccp.EnsureNative();o=ccp.Config(c.vehicle);if ~isfield(o,'queryBatch'),o.queryBatch=16;end;result=cp.EmptyResult('CC_PRM',c.id,'path');prior=rng;rng(cp.TrialSeed(o.seed+c.id));restore=onCleanup(@()rng(prior)); %#ok<NASGU>
+ccp.EnsureNative();o=ccp.Config(c.vehicle);if ~isfield(o,'queryBatch'),o.queryBatch=16;end;result=cp.EmptyResult('CC_PRM',c.id,'path');prior=rng;rng(cp.TrialSeed(o.seed+c.id),'twister');restore=onCleanup(@()rng(prior)); %#ok<NASGU>
 v=c.vehicle;body=[v.lw+v.lf,v.lr,v.lb/2];ob=parking.PolygonData(c);t=c.task;
 start=[t.x0,t.y0,t.theta0,0];goal=[t.xf,t.yf,t.thetaf,0];xy=[start(1:2);goal(1:2);vertcat(ob.vertices{:})];lower=min(xy)-o.padding;upper=max(xy)+o.padding;
 q=[start;goal];A=zeros(0,1);B=A;weights=A;controls=cell(0,1);proposals=0;attempts=2;limits=[o.kappa,o.sigma];clock=tic;

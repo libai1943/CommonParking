@@ -1,6 +1,11 @@
 function BuildWadaPPR(zigExecutable)
 % Rebuild the WadaPPR front end. Scalar/MATLAB API, no task data.
 folder=fileparts(mfilename('fullpath'));source=fullfile(folder,'wadappr_mex.cpp');
+output=getenv('COMMONPARKING_NATIVE_DIR');
+if ~isempty(output)
+ folder=output;if ~isfolder(folder),mkdir(folder);end
+ addpath(folder);
+end
 if nargin==0||isempty(zigExecutable)
  mex('-R2017b',source,'-outdir',folder,'-output','wadappr_mex');
 else

@@ -16,8 +16,6 @@ for phase=1:numel(entries)
             distances=ritp.Basis(local*law.T,law.T,5,0)*law.coefficients;
             geometry=ritp.Geometry(entry.coefficients,distances,entry.problem.L,entry.gear,planningCase.vehicle.lw);
             poses(rows,:)=[geometry.x geometry.y geometry.theta];
-        case 'DL_IAPS_PJSO'
-            poses(rows,:)=dliaps.AtFractions(entry.path,entry.speed,local);
         otherwise
             error('Unknown joined-clock model.');
     end

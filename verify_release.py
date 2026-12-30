@@ -1,14 +1,18 @@
 """Verify the comparison and optionally replay an input from each implementation."""
 from pathlib import Path
-from statistics import fmean
 from collections import Counter
-import json, math, sys, argparse, hashlib
+import json, math, sys, argparse, hashlib, re, subprocess
 root=Path(__file__).resolve().parent
-sys.path.insert(0,str(root/'scoring'))
+sys.path[:0]=[str(root/'scoring'),str(root/'results'),str(root/'protocol')]
 from evaluate import replay, OPT
 from local_tracking import CONFIG as cfg, ENGINE
 from aggregate import compare,eligible,QUALITY_FIELDS
-from direction_audit import summarize
+from audit_fresh import check_registry, check_scores, trial_key
+from fresh_batch import registry, encode, digest
+from source_manifest import source_manifest
+from release_fresh import audits
+from workbook import verify as verify_book
+from workbook_data import sheet_data
 
 def read(name):return json.loads((root/name).read_text(encoding='utf-8-sig'))
 def near(a,b):
@@ -106,10 +110,14 @@ def challenge_gates(path):
     for field,amount in [('x',.06),('y',-.06),('theta',math.radians(1.1))]:
         for idx in [-1,len(ref['t'])//2]:
             bad=copy.deepcopy(ref)
-            bad[field][idx]+=amount if idx==-1 else 2
+            if idx==-1:
+                target={'x':'xf','y':'yf','theta':'thetaf'}[field]
+                bad[field][idx]=c['task'][target]+amount
+            else:
+                bad[field][idx]+=2
             assert not validity(bad,c)[0]
     bad=a['submitted'].copy()
-    bad[-1,0]+=.15
+    bad[-1,0]=c['task']['xf']+.15
     assert not evaluate(ref,c,bad,a['control_updates'])['valid']
     assert not evaluate(ref,c,a['submitted'][[0,-1]],a['control_updates'])['valid']
     # A smooth but different collision path must not conceal a submission.
@@ -128,177 +136,224 @@ def challenge_gates(path):
     near(z['terminal_position_penalty'],30)
     near(z['terminal_heading_penalty'],10)
 
-def verify_arcs(seed):
-    import numpy as np
-    # A point on a circle has a common instantaneous turning centre with its primitive.
-    q=seed['initial_trajectory']
-    t=seed['task']
-    x,y,h=t['x0'],t['y0'],t['theta0']
-    valid=np.zeros(len(q['v']),dtype=bool)
-    for length,k in seed['raw']['primitives']:
-        if abs(length)<=1e-10:continue
-        phi=np.arctan(2.8*k)
-        dx=q['x']-x
-        dy=q['y']-y
-        u=dx*np.cos(h)+dy*np.sin(h)
-        v=dy*np.cos(h)-dx*np.sin(h)
-        da=np.arctan2(np.sin(q['theta']-h),np.cos(q['theta']-h))
-        if abs(k)<1e-12:
-            segment=u
-            close=(abs(v)<1e-7)&(abs(da)<1e-7)
-            f=length
-            g=0
-        else:
-            segment=da/k
-            close=(abs(u-np.sin(da)/k)<1e-7)&(abs(v-(1-np.cos(da))/k)<1e-7)
-            f=np.sin(length*k)/k
-            g=(1-np.cos(length*k))/k
-        valid|=close&(abs(q['phi']-phi)<1e-7)&(q['v']*length>0)&(segment*length>=-1e-7)&(abs(segment)<=abs(length)+1e-7)
-        x+=np.cos(h)*f-np.sin(h)*g
-        y+=np.sin(h)*f+np.cos(h)*g
-        h+=length*k
-    assert np.all(valid | (np.abs(q['v'])<1e-8))
 
-def verify(examples):
-    methods=read('results/methods.json');status=read('results/completeness.json')
-    registry=read('protocol/evaluated_methods.json')
-    expected={m['planner']:m['trials'] for m in registry}
-    assert status['engine_sha256']==ENGINE, 'Check out scoring sources with original line endings'
-    assert len(methods)==len(registry)==len(expected)==73 and len(OPT)==40 and OPT<=set(expected)
-    assert Counter(expected.values())=={1:58,30:15}
-    assert {d.name for d in (root/'planners').iterdir() if d.is_dir()}==set(expected)
-    assert {m['planner']:m['trials'] for m in methods}==expected
-    assert all(m['in_corpus'] and m['citation'] and m['description'] for m in methods)
-    assert sum(m['in_narrative'] for m in methods)==47
-    rows=read('results/trials400.json')
-    assert summarize(rows)==read('results/direction_audit.json')
-    coverage=read('results/input_checks.json')
-    assert coverage['engine_sha256']==ENGINE and coverage['checked']==sum(r['success'] for r in rows)
-    assert set(coverage['by_planner'])==set(expected)
-    for name,item in coverage['by_planner'].items():
-        assert item['checked']==status['valid_by_method'][name]
-        assert item['max_registration_m']<=.05 and item['max_registration_rad']<=math.pi/180
-        assert item['min_poses']>=3
-        if name in OPT:assert item['min_poses']==item['max_poses']==400
-    keys={(r['planner'],r['case_id'],r['trial']):r for r in rows}
-    assert len(rows)==len(keys)==status['trial_rows']==6096
-    exceptions=read('results/solver_flags.json')
-    overrides={(r['planner'],r['case_id'],r['trial']) for r in rows if r['success'] and not r['native_success']}
-    assert len(exceptions)==len(overrides)
-    for item in exceptions:
-        key=(item['planner'],item['case_id'],item['trial'])
-        overrides.remove(key)
-        trial=keys[key]
-        assert item['solver_success'] and item['solver_flag']==1 and item['open_eligible']
-        assert item['wrapper_code']==trial['native_code']
-        detail=item['dense_check']
-        assert not detail['passed'] and detail['samples']==3193
-        assert detail['max_point_potential']>item['constraint_tolerance']
-        assert detail['max_ode_defect']<=item['mesh_tolerance']
-        assert detail['max_bound_violation']<=item['constraint_tolerance']
-        assert item['submitted_count']==trial['open_pose_count']==400
-        assert item['submitted_contact_count']==trial['open_hit_count']==0
-        assert item['closed_contact_frames']==trial['closed_hit_count']
-    assert set(keys)=={(p,i,j) for p,n in expected.items() for i in range(1,13) for j in range(1,n+1)}
-    assert Counter(r['planner'] for r in rows if r['success'])==status['valid_by_method']
+def is_sha(value):
+    return bool(re.fullmatch('[a-f0-9]{64}', value or ''))
+
+
+def measurement_id(measured, policy, sources):
+    """Bind the unmodified measurement records to their run and to this selection."""
+    manifest=measured['manifest']
+    # Preserve the frozen file's field order even if release JSON sorts nested keys.
+    fields=('protocol','stage_limit_s','initializer','timing','random_seed','nodes',
+            'planning_margin_m','scoring','solver','registry_sha256','settings_sha256')
+    assert set(manifest)==set(fields)
+    raw=(json.dumps({k:manifest[k] for k in fields},ensure_ascii=False,indent=2)+'\n').encode()
+    run_id=hashlib.sha256(raw).hexdigest()
+    assert run_id==policy['frozen_manifest_sha256']
+    assert measured['files']==policy['files'] and all(is_sha(v) for v in measured['files'].values())
+    assert measured['files']['protocol/evaluated_methods.json']==manifest['registry_sha256']
+    assert is_sha(manifest['settings_sha256']) and is_sha(measured['shared'])
+    assert measured['planners']==sources['planners'], 'Planner implementation differs from measurement'
+    assert measured['settings']==read('protocol/selected_settings.json')
+    assert measured['registry']==read('protocol/evaluated_methods.json')
+    assert set(measured['settings'])==set(measured['planners'])
+    current=read('protocol/live_run.json')
+    for k in fields[:-2]:
+        assert manifest[k]==current[k], ('Changed benchmark rule', k)
+    return run_id
+
+
+def verify_manifest(rows):
+    path=root/'results/release_manifest.json'
+    if not path.is_file():
+        raise ValueError('A complete live release manifest is required before publication.')
+    m=read(path)
+    sources=source_manifest()
+    assert m['sources']==sources, 'Planner sources, cases or live protocol differ from the run'
+    assert m['methods_sha256']==digest(root/'results/methods.json')
+    policy, complete=m['evaluator'],m['complete']
+    assert policy['controller']==cfg and policy['engine_sha256']==ENGINE
+    measured=m.get('measurement')
+    if measured is None:
+        measured_id=sources['manifest']
+    else:
+        measured_id=measurement_id(measured, policy, sources)
+    assert policy['frozen_manifest_sha256']==measured_id
+    assert policy['configuration_id'].strip() and is_sha(policy['nmpc_binary_sha256'])
+    for k in ('python','numpy','scipy','platform'):assert policy[k].strip()
+    # Check the shipped source files. A verification host need not have the
+    # same binary or Python build as the computer that produced the ledger.
+    names={'scoring/'+s for s in (
+        'fresh_batch.py','evaluate.py','aggregate.py','submission.py','spatial.py',
+        'fast_mpc.py','gear_segments.py','scene_geometry.py','local_tracking.py',
+        'tracker_settings.json','mesh_methods.json','segment_nmpc.c',
+        'ExportSceneReferences.m','ExportFreshReceipts.m','FreshFileHash.m')}
+    names.update(p.relative_to(root).as_posix() for p in (root/'evaluation').rglob('*.m'))
+    names.update({'scoring/AuditEvaluationClocks.m','BenchmarkConfig.m','LoadCase.m','protocol/evaluated_methods.json'})
+    names.update(p.relative_to(root).as_posix() for p in (root/'scoring/evaluation_timing').rglob('*.m'))
+    names.update(p.relative_to(root).as_posix() for p in (root/'cases').glob('Case*.mat'))
+    shipped={n:digest(root/n) for n in names}
+    if measured is None:
+        assert policy['files']==shipped, 'Evaluator provenance differs'
+    else:
+        assert m['published_evaluator_files']==shipped, 'Current evaluation files differ'
+        assert set(policy['files'])==names
+        # The task geometry, controller and physical model must agree exactly.
+        for n in names:
+            if n.startswith('cases/') or n in ('BenchmarkConfig.m','LoadCase.m','scoring/tracker_settings.json'):
+                assert policy['files'][n]==shipped[n], ('Changed evaluation input',n)
+    stamp=hashlib.sha256(encode(policy)).hexdigest()
+    assert stamp==complete['run_sha256'] and not complete['planner_exceptions']
+    assert complete['attempts']==complete['expected']==len(rows)==len(registry())
+    assert complete['trials_sha256']==digest(root/'results/trials400.json')
+    assert complete['summary_sha256']==digest(root/'results/summary.json')
+    assert Counter(r['disposition'] for r in rows)==complete['outcomes']
+    for r in rows:
+        assert r['configuration_id']==policy['configuration_id']
+        assert r['frozen_manifest_sha256']==measured_id and r['run_sha256']==stamp
+        assert r['planner_source_sha256']==sources['planners'][r['planner']]
+        for field in ('source_sha256','metadata_sha256','receipt_sha256'):
+            assert is_sha(r[field]),(trial_key(r),field)
+        if 'reference_sha256' in r:assert is_sha(r['reference_sha256'])
+        if r['success']:
+            assert is_sha(r['reference_sha256']) and is_sha(r['archive_sha256'])
+        else:
+            assert 'archive_sha256' not in r
+    return m
+
+
+def verify_timing(rows,expected):
     inventory=read('protocol/timing.json')
+    search=read('protocol/shared_search.json')['planners']
+    assert len(search)==len(set(search)) and set(search)<=set(expected)
     assert set(inventory)==set(expected)
-    assert sum(1 for r in rows if any(m['planner']==r['planner'] and m['in_narrative'] for m in methods))==4392
-    shared=read('protocol/shared_search.json')
-    assert len(set(shared['planners']))==40
-    assert sum(m['in_narrative'] and m['planner'] in shared['planners'] for m in methods)==28
-    assert all(m['adaptation'].strip() for m in methods)
-    assert (root/'figures/survey-fig9.pdf').is_file()
+    indexed=set(search)
+    for p,item in inventory.items():
+        fields=item['charged_inputs']
+        assert fields in ([],['seed_search_s'],['guidance_s']),p
+        if p in indexed:assert fields==['seed_search_s'],p
     for r in rows:
-        check(r)
-        assert r['solver_stage_s']>=0
-        near(r['seed_search_s'],shared['generation_wall_s'][str(r['case_id'])] if r['planner'] in shared['planners'] else 0)
-        near(r['guidance_s'],shared['guidance_s'][str(r['case_id'])] if r['planner']=='HJBA' else 0)
-        assert [f for f in ('seed_search_s','guidance_s')if r[f]>0]==inventory[r['planner']]['charged_inputs']
-        near(r['planning_s'],r['seed_search_s']+r['solver_stage_s']+r['guidance_s'])
-    totals,best=compare(rows,verify=True)
-    assert len(totals)==73 and len(best)==12
-    assert sum(r['scored'] for r in rows)==status['quality_rows']
-    assert {q['planner']:q['scored'] for q in totals}==status['scored_by_method']
-    for r in rows:
-        if not r['scored']:continue
-        ref=best[r['case_id']]['cost']
-        near(r['loss_percent'],100*(r['total_cost']-ref)/ref)
-    audit=read('results/initial_states.json')
-    assert set(audit)==set(expected)
-    for name in expected:
-        subset=[r for r in rows if r['planner']==name and r['success']]
-        assert audit[name]['admitted']==len(subset)
-        if subset:
-            near(audit[name]['max_abs_steer_rad'],max(abs(r['initial_steering_rad'])for r in subset))
-            near(audit[name]['max_abs_speed_mps'],max(abs(r['initial_speed_mps'])for r in subset))
-            assert max(audit[name][k]for k in ['max_abs_speed_mps','max_abs_steer_rad','max_abs_xy_m','max_abs_heading_rad','max_abs_submitted_xy_m','max_abs_submitted_heading_rad','max_abs_first_check_component'])<=1e-6
-    for i,b in best.items():
-        win=keys[b['planner'],i,b['trial']]
-        assert not win['closed_hit_count'] and win['success']
-        near(b['cost'],min(r['total_cost']for r in rows if r['case_id']==i and r['success'] and not r['closed_hit_count']))
+        p=r['planner']
+        charged=[k for k in ('seed_search_s','guidance_s') if r[k]>0]
+        declared=inventory[p]['charged_inputs']
+        # A failed prerequisite can stop before entering a declared stage.
+        # A successful output must show the entire declared sequence.
+        if r['native_success'] or charged:
+            assert charged==declared,trial_key(r)
+        if r['stage_kind']=='hybrid_search':
+            assert p in indexed,trial_key(r)
+        if p in indexed and r['native_success']:
+            assert r['stage_kind']=='hybrid_search',trial_key(r)
+        near(sum(r[k] for k in ('solver_stage_s','seed_search_s','guidance_s')),r['planning_s'])
+
+
+def verify_plots(records):
     import numpy as np
     from scipy.io import loadmat
     from scene_geometry import footprint_collision
     for i in range(1,13):
-        seed=loadmat(root/'data/shared_seeds_1cm/f080'/f'Case{i}.mat',simplify_cells=True)
-        warm=seed['initial_trajectory']
-        assert len(warm['t'])==400 and np.max(np.abs(np.diff(warm['t'],2)))<1e-8
-        assert abs(warm['phi'][0])<1e-8 and max(abs(warm['v'][[0,-1]]))<1e-8
-        step=np.diff(warm['t'])
-        assert min(step)>0
-        # Raw circular search steering may jump. Each moving sample must
-        # correspond to its original tangent and the arc's signed curvature.
-        verify_arcs(seed)
-        near(seed['generation_wall_s'],seed['search_wall_s']+seed['certificate_wall_s'])
-        h=loadmat(root/'data/hjba_guidance_1cm'/f'Case{i}.mat',simplify_cells=True)
-        near(h['offline_wall_s'],shared['guidance_s'][str(i)])
-        assert np.max(abs(np.diff(warm['v']))/step)<=1+1e-6
-        assert np.max(abs(warm['phi']))<=.7+1e-6 and np.max(abs(warm['v']))<=2.5+1e-6
-        signs=np.sign(warm['v'][abs(warm['v'])>1e-7])
-        ds=seed['raw']['primitives'][:,0]
-        assert np.array_equal(signs[np.r_[True,np.diff(signs)!=0]],np.sign(ds[abs(ds)>1e-10])[np.r_[True,np.diff(np.sign(ds[abs(ds)>1e-10]))!=0]])
-        near(seed['generation_wall_s'],shared['generation_wall_s'][str(i)])
-        trial=keys['HA_CG',i,1]
+        trial=records['HA_CG',i,1]
+        assert trial['success']
         case=loadmat(root/'cases'/f'Case{i:02}.mat',simplify_cells=True)['caseData']
-        with np.load(root/'figures/data'/f'HA_CG_{i:02}_01.npz') as data:
-            path,profile=data['path'],data['profiles']
-            assert np.isfinite(path).all() and np.isfinite(profile).all()
-            task=case['task']
-            assert h['task']==task and h['base_report']['eligible_count']==len(h['candidate_poses'])
-            assert not footprint_collision(h['candidate_poses'],h).any()
+        with np.load(root/'figures/data'/f'HA_CG_{i:02}_01.npz',allow_pickle=False) as data:
+            assert set(data)=={'path','mesh','mesh_t','profiles','reference'}
+            assert all(np.isfinite(data[k]).all() for k in data)
+            path,profile,ref=data['path'],data['profiles'],data['reference']
+            assert path.ndim==2 and path.shape[1]==3 and len(path)>=3
+            assert ref.ndim==2 and ref.shape[1]==6 and len(ref)>=3
+            assert np.all(np.diff(ref[:,0])>0)
+            near(ref[0,0],0.);near(ref[-1,0],trial['reference_s'])
+            near(ref[0,4],trial['initial_speed_mps']);near(ref[0,5],trial['initial_steering_rad'])
+            near(ref[-1,5],trial['nominal_end_steering_rad'])
             for idx,fields in ((0,('x0','y0','theta0')),(-1,('xf','yf','thetaf'))):
-                err=path[idx]-[task[k] for k in fields]
-                assert max(abs(err[:2]))<.05 and abs(np.arctan2(np.sin(err[2]),np.cos(err[2])))<np.pi/180
+                for pose in (path[idx],ref[idx,1:4]):
+                    err=pose-[case['task'][k] for k in fields]
+                    assert max(abs(err[:2]))<=.05+1e-8 and abs(np.arctan2(np.sin(err[2]),np.cos(err[2])))<=np.pi/180+1e-8
             assert profile.shape==(1501,5) and np.all(np.diff(profile[:,0])>0)
-            near(profile[-1,0],trial['execution_s'])
-            mesh=data['mesh']
-            assert mesh.shape==(400,3) and np.allclose(data['mesh_t'],np.linspace(0,data['mesh_t'][-1],400),rtol=0,atol=1e-10)
+            near(profile[0,0],0.)
+            near(profile[-1,0],trial['segment_stops'][-1][2])
+            near(profile[-1,2],trial['final_speed_mps'])
+            if trial['scored']:
+                near(profile[-1,0],trial['execution_s'])
+                near(profile[-1,3]-case['task']['xf'],trial['terminal_dx_m'])
+                near(profile[-1,4]-case['task']['yf'],trial['terminal_dy_m'])
+            mesh,mt=data['mesh'],data['mesh_t']
+            assert mesh.shape==(400,3) and mt.shape==(400,) and mt[-1]>0
+            assert np.allclose(mt,np.linspace(0,mt[-1],400),rtol=0,atol=1e-10)
             assert int(footprint_collision(mesh,case).sum())==trial['open_hit_count']
             assert (root/'figures'/f'case-{i:02}.png').is_file()
-    import subprocess
-    subprocess.run([sys.executable,'-B',str(root/'results/build_readme.py'),'--check'],check=True)
-    subprocess.run([sys.executable,'-B',str(root/'protocol/build_guide.py'),'--check'],check=True)
-    subprocess.run([sys.executable,'-B',str(root/'survey/audit.py')],check=True)
+    assert (root/'figures/survey-fig9.pdf').is_file()
+
+
+def verify_examples(rows,manifest,do_replay):
+    import numpy as np
+    by_tag={trial_key(r):r for r in rows}
+    submitted={r['planner'] for r in rows}
+    admitted={r['planner'] for r in rows if r['success']}
+    scored={r['planner'] for r in rows if r['scored']}
+    assert manifest['no_admitted_example']==sorted(submitted-admitted)
+    covered=set()
+    for path in sorted((root/'results/examples').glob('*.mat')):
+        orig=by_tag[path.stem]
+        p=orig['planner']
+        assert p not in covered and orig['success'] and digest(path)==orig['archive_sha256'],path
+        if p in scored:assert orig['scored'],path
+        covered.add(p)
+        if not do_replay:continue
+        challenge_gates(path)
+        r=replay(path)
+        assert r['success'] and r['planner']==p and trial_key(r)==path.stem
+        assert r['command_hash']==orig['command_hash']
+        for k,v in r.items():
+            if isinstance(v,(float,int)):near(v,orig[k])
+        for field in ('segment_stops','fixed_point_releases','terminal_solves','open_boundary_errors'):
+            np.testing.assert_allclose(r[field],orig[field],rtol=1e-9,atol=1e-8)
+    assert scored<=covered<=admitted,sorted(scored-covered)
+    if do_replay:print(len(covered),'command replays matched the published calls.')
+
+
+def verify(examples):
+    methods=read('results/methods.json')
+    expected=check_registry(methods)
+    assert len(OPT)==len(read('scoring/mesh_methods.json')) and set(OPT)<=set(expected)
+    assert {d.name for d in (root/'planners').iterdir() if d.is_dir()}==set(expected)
+    rows=read('results/trials400.json')
+    manifest=verify_manifest(rows)
+    schedule=registry()
+    assert len(rows)==len(schedule)==12*sum(expected.values())
+    assert [trial_key(r) for r in rows]==sorted(schedule)
+    records={(r['planner'],r['case_id'],r['trial']):r for r in rows}
+    assert len(records)==len(rows)
+    for r in rows:
+        assert tuple(r[k] for k in ('planner','case_id','trial','seed'))==schedule[trial_key(r)]
+        check_scores(r)
+        check(r)
+    verify_timing(rows,expected)
+    totals,best=compare(rows,verify=True)
+    assert len(totals)==len(expected) and set(best)==set(range(1,13))
+    assert read('results/summary.json')==dict(summary=totals,best={str(i):v for i,v in best.items()})
+    for i,rec in best.items():
+        win=records[rec['planner'],i,rec['trial']]
+        assert win['scored'] and not win['closed_hit_count'] and win['success']
+        near(rec['cost'],min(r['total_cost'] for r in rows if r['case_id']==i and r['scored']))
+    for name,obj in audits(rows,totals).items():
+        assert read('results/'+name+'.json')==obj,name
+    flags=read('results/solver_flags.json')
+    assert all(not row['admitted'] or (row['native_success'] and
+           row.get('mesh',{}).get('passed',1)==1) for row in flags.values())
+    verify_plots(records)
+    verify_examples(rows,manifest,examples)
+    verify_book(root/'results/CommonParking.xlsx',sheet_data(rows,methods,totals,best))
+    for script,opts in [('results/build_readme.py',['--check']),('protocol/build_guide.py',['--check']),('survey/audit.py',[])]:
+        subprocess.run([sys.executable,'-B',str(root/script),*opts],cwd=root,check=True)
     if (root/'SHA256SUMS').exists():
         for line in (root/'SHA256SUMS').read_text(encoding='utf8').splitlines():
             sha,name=line.split('  ',1)
-            assert hashlib.sha256((root/name).read_bytes()).hexdigest()==sha,name
-    print(len(rows),'trials,',sum(r['success'] for r in rows),'admitted,',status['quality_rows'],'scored,',len(totals),'planners,',len(best),'case minima verified.')
-    if examples:
-        covered=set()
-        for p in sorted((root/'results/examples').glob('*.mat')):
-            challenge_gates(p)
-            r=replay(p);orig=keys[r['planner'],r['case_id'],r['trial']]
-            assert r['success'] and orig['success']
-            for k,v in r.items():
-                if isinstance(v,(float,int)):near(v,orig[k])
-            np.testing.assert_allclose(r['segment_stops'],orig['segment_stops'],rtol=1e-9,atol=1e-8)
-            for field in ('fixed_point_releases','terminal_solves'):
-                np.testing.assert_allclose(r[field],orig[field],rtol=1e-9,atol=1e-8)
-            covered.add(r['planner'])
-        assert covered==set(expected)
-        print(len(covered),'command replays matched the admission, scoring status and applicable costs.')
+            assert (root/name).resolve().is_relative_to(root) and digest(root/name)==sha,name
+    print(len(rows),'trials,',sum(r['success'] for r in rows),'admitted,',sum(r['scored'] for r in rows),
+          'scored,',len(totals),'planners,',len(best),'case minima verified.')
+
 
 if __name__=='__main__':
     if not __debug__:raise SystemExit('Run without -O')

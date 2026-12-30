@@ -52,10 +52,7 @@ result.status.code='full_check_collision';result.status.message='Neighbor update
 end
 
 function [traj,sol,next]=solveSparse(c,q,ref,pol,active,old,o)
-root=fileparts(mfilename('fullpath'));runtime=cp.AmplRuntime();
-work=getenv('COMMONPARKING_WORK');if isempty(work),work=fullfile(root,'scratch');end
-if ~isfolder(work),mkdir(work);end
-folder=tempname(work);mkdir(folder);copyfile(fullfile(root,'CaoNeighbor.mod'),fullfile(folder,'model.mod'));
+folder=cp.RuntimeDirectory();
 N=o.nodes;[idx,jdx]=find(active);P=numel(idx);v=c.vehicle;next=cell(size(old));traj=[];
 ne=cellfun(@(x)size(x,1),pol.A);last=cumsum(ne(jdx));first=last-ne(jdx)+1;F=last(end);
 A=vertcat(pol.A{jdx});b=vertcat(pol.b{jdx});g=[v.lw+v.lf;v.lr;v.lb/2;v.lb/2];
@@ -67,32 +64,26 @@ for p=1:P
  prev=old{idx(p),jdx(p)};if isempty(prev),continue;end
  lambda(first(p):last(p))=prev.l;mu(p,:)=prev.m;
 end
-f=fopen(fullfile(folder,'data.dat'),'w');closer=onCleanup(@()fclose(f));
-fprintf(f,'param N:=%d;\nparam P:=%d;\nparam F:=%d;\n',N,P,F);
-fprintf(f,'param: idx first last :=\n');fprintf(f,'%d %d %d %d\n',[(1:P)' idx first last]');fprintf(f,';\n');
-fprintf(f,'param A: 1 2 :=\n');fprintf(f,'%d %.17g %.17g\n',[(1:F)' A]');fprintf(f,';\n');
-writeVector(f,'b',b);writeVector(f,'g',g);
-t=c.task;writeVector(f,'boundary',[t.x0 t.y0 t.theta0 0 t.xf t.yf ref.theta(end) 0]);
 names={'lw','vmax','amax','phimax','wmax','dmin','tref','wz','wu','wN'};
 values=[v.lw v.vmax v.amax v.phimax v.wmax o.dmin ref.t(end) o.wz o.wu o.wN];
-for i=1:numel(names),fprintf(f,'param %s:=%.17g;\n',names{i},values(i));end
-fprintf(f,'param z: 1 2 3 4 5 :=\n');
-fprintf(f,'%d %.17g %.17g %.17g %.17g %.17g\n',[(1:N)' ref.x ref.y ref.theta ref.v ref.phi]');fprintf(f,';\n');clear closer
-f=fopen(fullfile(folder,'solve.run'),'w');closer=onCleanup(@()fclose(f));
-fprintf(f,'reset;model model.mod;data data.dat;\noption solver "%s";\n',strrep(runtime.ipopt,'\','/'));
-fprintf(f,'option ipopt_options "tol=1e-7 acceptable_tol=1e-5 constr_viol_tol=1e-8 acceptable_constr_viol_tol=1e-7 bound_relax_factor=0 max_iter=500 max_cpu_time=80 print_level=3 mu_strategy=adaptive linear_solver=ma57";\n');
+d=struct();
+for j=1:numel(names),d.(names{j})=values(j);end
+d.first=cp.NlpArray(first);d.last=cp.NlpArray(last);
+d.A=cp.NlpArray(A,[1 1]);d.b=cp.NlpArray(b);
+d.N=N;d.P=P;d.F=F;d.idx=cp.NlpArray(idx);d.g=cp.NlpArray(g);
+t=c.task;d.boundary=cp.NlpArray([t.x0 t.y0 t.theta0 0 t.xf t.yf ref.theta(end) 0]);
+d.z=cp.NlpArray([ref.x ref.y ref.theta ref.v ref.phi],[1 1]);
+start=struct();
 for key={'x','y','theta','v','phi','a','omega'}
- k=key{1};count=N-ismember(k,{'a','omega'});vec=q.(k);
- fprintf(f,['let ',k,'[%d]:=%.17g;\n'],[(1:count)' vec(1:count)]');
+    k=key{1};count=N-ismember(k,{'a','omega'});vec=q.(k);
+    start.(k)=cp.NlpArray(vec(1:count));
 end
-fprintf(f,'let lambda[%d]:=%.17g;\n',[(1:F)' lambda]');
-for k=1:4,fprintf(f,['let mu[%d,',num2str(k),']:=%.17g;\n'],[(1:P)' mu(:,k)]');end
-fprintf(f,'solve;\nprintf "%%d\\n%%s\\n%%s\\n",solve_result_num,solve_result,solve_message > "status.txt";\n');
-fprintf(f,'printf {i in 1..N} "%%.17g %%.17g %%.17g %%.17g %%.17g\\n",x[i],y[i],theta[i],v[i],phi[i] > "states.txt";\n');
-fprintf(f,'printf {i in 1..N-1} "%%.17g %%.17g\\n",a[i],omega[i] > "controls.txt";\n');
-fprintf(f,'printf {r in 1..F} "%%.17g\\n",lambda[r] > "lambda.txt";\n');
-fprintf(f,'printf {p in 1..P} "%%.17g %%.17g %%.17g %%.17g\\n",mu[p,1],mu[p,2],mu[p,3],mu[p,4] > "mu.txt";\n');clear closer
-[process,log]=cp.RunAmpl(runtime,folder,'solve.run',100);
+start.lambda=cp.NlpArray(lambda);start.mu=cp.NlpArray(mu,[1 1]);
+out=struct('states','x y theta v phi','controls','a omega','lambda','lambda','mu','mu');
+opt=struct('tol',1e-7,'acceptable_tol',1e-5,'constr_viol_tol',1e-8,...
+    'acceptable_constr_viol_tol',1e-7,'bound_relax_factor',0,'max_iter',500,...
+    'max_cpu_time',80,'print_level',3,'mu_strategy','adaptive');
+[process,log]=cp.RunNlp('CaoNeighbor','CaoNeighbor',folder,d,start,opt,out,100);
 f=fopen(fullfile(folder,'solver.log'),'w');fprintf(f,'%s',log);fclose(f);
 sol=struct('success',false,'process_exit_code',process,'solve_result_num',NaN,'message',log,'working_directory',folder);
 file=fullfile(folder,'status.txt');if ~isfile(file),return;end
@@ -101,14 +92,11 @@ sol.solve_result_num=flag;sol.message=message;
 sol.native_converged=process==0&&flag>=0&&flag<200&&(contains(lower(message),'optimal')||contains(lower(message),'acceptable'));
 if ~sol.native_converged,return;end
 z=readmatrix(fullfile(folder,'states.txt'),'FileType','text');u=readmatrix(fullfile(folder,'controls.txt'),'FileType','text');
-l=readmatrix(fullfile(folder,'lambda.txt'),'FileType','text');m=readmatrix(fullfile(folder,'mu.txt'),'FileType','text');
+l=readmatrix(fullfile(folder,'lambda.txt'),'FileType','text');m=reshape(readmatrix(fullfile(folder,'mu.txt'),'FileType','text'),4,P)';
 assert(isequal(size(z),[N 5])&&isequal(size(u),[N-1 2])&&all(isfinite([z(:);u(:);l(:);m(:)])));
 for p=1:P,next{idx(p),jdx(p)}=struct('l',l(first(p):last(p)),'m',m(p,:));end
 h=ref.t(end)/(N-1);rhs=[z(1:end-1,4).*cos(z(1:end-1,3)),z(1:end-1,4).*sin(z(1:end-1,3)),z(1:end-1,4).*tan(z(1:end-1,5))/v.lw,u];
 sol.maximum_dynamics_residual=max(abs(diff(z)-h*rhs),[],'all');
 sol.success=sol.maximum_dynamics_residual<=1e-6;
 traj=struct('t',ref.t,'x',z(:,1),'y',z(:,2),'theta',z(:,3),'v',z(:,4),'phi',z(:,5),'a',[u(:,1);0],'omega',[u(:,2);0]);
-end
-function writeVector(f,name,x)
-fprintf(f,'param %s:=\n',name);fprintf(f,'%d %.17g\n',[(1:numel(x))' x(:)]');fprintf(f,';\n');
 end

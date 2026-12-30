@@ -1,37 +1,35 @@
 function [trajectory,solver,native]=Solve(c,initial,o)
 % Cubic collocation and an independent check of its local equations.
 cp.Budget('check');
-runtime=cp.AmplRuntime();folder=cp.RuntimeDirectory();root=fileparts(fileparts(mfilename('fullpath')));model='model.mod';if isfield(o,'eliminateCorners')&&o.eliminateCorners,model='model_eliminated.mod';end;copyfile(fullfile(root,model),fullfile(folder,'model.mod'));
+folder=cp.RuntimeDirectory();
 v=c.vehicle;N=o.nodes;polygons=parking.PolygonData(c);M=polygons.count;
 p=polygons.vertices;counts=cellfun(@(q)size(q,1),p);last=cumsum(counts);first=last-counts+1;vertices=vertcat(p{:});V=size(vertices,1);following=(2:V+1)';following(last)=first;
 areas=cellfun(@(q)polyarea(q(:,1),q(:,2)),p);task=c.task;goalTheta=task.thetaf+2*pi*round((initial.theta(end)-task.thetaf)/(2*pi));
 margin=0;if isfield(o,'collisionMargin'),margin=o.collisionMargin;end;
 envelopeLf=v.lf+margin;envelopeLr=v.lr+margin;envelopeWidth=v.lb+2*margin;
 parameters=[v.lw;envelopeLf;envelopeLr;envelopeWidth;v.v_forward;-v.v_reverse;v.a_accel;-v.a_brake;v.phimax;v.wmax;N;V;task.x0;task.y0;task.theta0;task.xf;task.yf;goalTheta;0];
-f=fopen(fullfile(folder,'data.dat'),'w');closer=onCleanup(@()fclose(f));
-fprintf(f,'param gamma:=%.17g;param krate:=%.17g;\n',o.jerk,o.kappaDot);writeVector(f,'BasicParameters',parameters);fprintf(f,'param M:=%d;\nparam area_epsilon:=%.17g;\n',M,o.areaMargin);
-writeVector(f,'first',first);writeVector(f,'last',last);writeVector(f,'following',following);writeVector(f,'area',areas);
-triangle.AttachAreaBranches(f,initial,p,vertices,v);
-fprintf(f,'param Obstacle: 1 2 :=\n');fprintf(f,'%d %.17g %.17g\n',[(1:V)' vertices]');fprintf(f,';\n');clear closer;
-f=fopen(fullfile(folder,'initial.run'),'w');closer=onCleanup(@()fclose(f));fprintf(f,'let tf:=%.17g;\n',initial.t(end));
-fields={'x','y','theta','v','phi'};
-for k=1:5,fprintf(f,['let ',fields{k},'[%d]:=%.17g;\n'],[(1:N)' initial.(fields{k})]');end
-h=initial.t(end)/(N-1);a=[0;diff(initial.v)/h];a(end)=0;w=[0;diff(initial.phi)/h];
-fprintf(f,'let a[%d]:=%.17g;\n',[(1:N)' a]');fprintf(f,'let w[%d]:=%.17g;\n',[(1:N)' w]');
-body=[v.lw+envelopeLf envelopeWidth/2;v.lw+envelopeLf -envelopeWidth/2;-envelopeLr -envelopeWidth/2;-envelopeLr envelopeWidth/2];
-for j=1:4
- if isfield(o,'eliminateCorners')&&o.eliminateCorners,continue;end
- label=char('A'+j-1);X=initial.x+body(j,1)*cos(initial.theta)-body(j,2)*sin(initial.theta);Y=initial.y+body(j,1)*sin(initial.theta)+body(j,2)*cos(initial.theta);
- fprintf(f,['let ',label,'X[%d]:=%.17g;\n'],[(1:N)' X]');fprintf(f,['let ',label,'Y[%d]:=%.17g;\n'],[(1:N)' Y]');
+d=struct('M',M,'area_epsilon',o.areaMargin);
+d.BasicParameters=cp.NlpArray(parameters);
+d.first=cp.NlpArray(first);d.last=cp.NlpArray(last);
+d.following=cp.NlpArray(following);d.area=cp.NlpArray(areas);
+d.Obstacle=cp.NlpArray(vertices,[1 1]);
+d=triangle.AttachAreaBranches(d,initial,p,vertices,v);
+d.gamma=o.jerk;d.krate=o.kappaDot;
+u=struct('tf',initial.t(end));
+for key={'x','y','theta','v','phi'}
+    name=key{1};u.(name)=cp.NlpArray(initial.(name));
 end
-clear closer;
-f=fopen(fullfile(folder,'ipopt.opt'),'w');fprintf(f,'max_cpu_time %.9g\nmax_iter %d\ntol 1e-7\nconstr_viol_tol 1e-8\nacceptable_constr_viol_tol 1e-8\nbound_relax_factor 0\nbound_push 0.0001\nmu_strategy adaptive\nlinear_solver ma57\nprint_level 3\n',o.maxCpuSeconds,o.maxIterations);fclose(f);
-f=fopen(fullfile(folder,'solve.run'),'w');closer=onCleanup(@()fclose(f));
-fprintf(f,'reset;model model.mod;data data.dat;include initial.run;\noption solver "%s";\nsolve;\n',strrep(runtime.ipopt,'\','/'));
-fprintf(f,'printf "%%d\\n%%s\\n%%s\\n",solve_result_num,solve_result,solve_message > "status.txt";\n');
-fprintf(f,'printf "%%.17g\\n",tf > "time.txt";\nprintf {i in 1..nfe} "%%.17g %%.17g %%.17g %%.17g %%.17g %%.17g %%.17g\\n",x[i],y[i],theta[i],v[i],phi[i],a[i],w[i] > "states.txt";\n');
-fprintf(f,'printf {i in 1..nfe} "%%.17g %%.17g %%.17g %%.17g %%.17g %%.17g %%.17g %%.17g\\n",AX[i],AY[i],BX[i],BY[i],CX[i],CY[i],DX[i],DY[i] > "corners.txt";\n');clear closer;
-[process,log]=cp.RunAmpl(runtime,folder,'solve.run',o.maxCpuSeconds+2);f=fopen(fullfile(folder,'solver.log'),'w');fprintf(f,'%s',log);fclose(f);
+h=initial.t(end)/(N-1);a=[0;diff(initial.v)/h];a(end)=0;w=[0;diff(initial.phi)/h];
+u.a=cp.NlpArray(a);u.w=cp.NlpArray(w);
+body=[v.lw+envelopeLf envelopeWidth/2;v.lw+envelopeLf -envelopeWidth/2;-envelopeLr -envelopeWidth/2;-envelopeLr envelopeWidth/2];
+model='model_eliminated';
+opt=struct('max_cpu_time',o.maxCpuSeconds,'max_iter',o.maxIterations,'tol',1e-7,...
+    'constr_viol_tol',1e-8,'acceptable_constr_viol_tol',1e-8,'bound_relax_factor',0,...
+    'bound_push',1e-4,'mu_strategy','adaptive','print_level',3);
+out=struct('time','tf','states','x y theta v phi a w');
+out.corners='AX AY BX BY CX CY DX DY';
+[process,log]=cp.RunNlp('CubicSDO',model,folder,d,u,opt,out,o.maxCpuSeconds+2);
+f=fopen(fullfile(folder,'solver.log'),'w');fprintf(f,'%s',log);fclose(f);
 trajectory=[];native=struct();solver=struct('success',false,'native_converged',false,'process_exit_code',process,'solve_result_num',NaN,'message',log,'working_directory',folder);
 if isfile(fullfile(folder,'status.txt'))
  lines=splitlines(string(fileread(fullfile(folder,'status.txt'))));solver.solve_result_num=str2double(lines(1));solver.message=char(join(lines(2:end),newline));
@@ -57,7 +55,3 @@ if isfile(fullfile(folder,'states.txt'))&&isfile(fullfile(folder,'time.txt'))&&i
  else,solver.message='Invalid solver output.';end
 end
 end
-function writeVector(f,name,x)
-fprintf(f,'param %s:=\n',name);fprintf(f,'%d %.17g\n',[(1:numel(x))' x(:)]');fprintf(f,';\n');
-end
-

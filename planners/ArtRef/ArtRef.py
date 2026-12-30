@@ -8,6 +8,14 @@ for k in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS'):os.environ
 import numpy as np
 from scipy.io import loadmat,savemat
 import casadi as ca
+def ipopt_ma57():
+    hsl=Path(os.environ['COMMONPARKING_HSL']).resolve(strict=True)
+    folders=[str(Path(ca.__file__).parent),str(hsl.parent)]
+    folders.extend(filter(None,os.environ.get('COMMONPARKING_HSL_DEPS','').split(os.pathsep)))
+    os.environ['PATH']=os.pathsep.join(folders+[os.environ['PATH']])
+    if os.name=='nt':
+        ipopt_ma57.handles=[os.add_dll_directory(str(Path(p).resolve(strict=True))) for p in folders]
+    return {'ipopt.option_file_name':'','ipopt.linear_solver':'ma57','ipopt.hsllib':str(hsl)}
 N=24
 STRETCH=3.55
 HOLD=18
@@ -66,9 +74,12 @@ def build(v,verts,local,h):
     a=np.full(nd,-np.inf);b=np.full(nd,np.inf)
     for i in (3,8):a[i:i+2]=cmdlo;b[i:i+2]=cmdhi
     opts={'print_time':False,'error_on_fail':False,'ipopt.print_level':0,'ipopt.sb':'yes','ipopt.max_iter':150,'ipopt.tol':2e-6,'ipopt.constr_viol_tol':1e-7,'ipopt.acceptable_tol':5e-6,'ipopt.bound_relax_factor':0.,'ipopt.mu_strategy':'adaptive','ipopt.warm_start_init_point':'yes','ipopt.warm_start_bound_push':1e-6,'ipopt.warm_start_mult_bound_push':1e-6,'ipopt.warm_start_slack_bound_push':1e-6}
+    opts.update(ipopt_ma57())
     return ca.nlpsol('M','ipopt',{'x':ca.vec(w),'p':p,'f':J,'g':ca.vertcat(*g)},opts),np.tile(a,N),np.tile(b,N),np.array(lb),np.array(ub),nd
 def main(src,dst):
-    t0=time.perf_counter();d=loadmat(src,simplify_cells=True);s=d['s'];v=d['vehicle'];verts=list(d['polygons'])
+    t0=time.perf_counter();d=loadmat(src,simplify_cells=True);s=d['s'];v=d['vehicle']
+    polys=d['polygons']
+    verts=[polys] if polys.ndim==2 and polys.dtype!=object else list(np.atleast_1d(polys))
     L=v['lw']+v['lf'];B=v['lb']/2;A=v['lr']
     local=np.array([[L,B],[L,-B],[-A,B],[-A,-B]])
     tf=s['t'][-1];h=STRETCH*tf/(399-HOLD)
@@ -88,16 +99,20 @@ def main(src,dst):
     ref=np.column_stack([init,init,sep]);warm=ref[:N].copy()
     prev=np.tile(R[0],2);duals={};ok=False
     for i in range(400):
-        if time.perf_counter()-t0>94:flag='Budget';break
+        if time.perf_counter()-t0>float(d['max_seconds']):flag='Budget';break
         lo=l.copy();hi=u.copy()
         if i==0:
             for j in (3,8):lo[j:j+2]=0;hi[j:j+2]=0
         sol=solver(p=np.r_[prev,R[i:i+N].ravel()],lbx=lo,ubx=hi,lbg=lg,ubg=ug,x0=warm.ravel(),**duals)
         info=solver.stats();flag=info['return_status']
+        if flag in ('Invalid_Option','Internal_Error','Not_Enough_Memory','Unrecoverable_Exception'):
+            raise RuntimeError('IPOPT/MA57 backend error: '+flag)
         g=sol['g'].full().ravel();z=sol['x'].full().reshape(N,nd)
         err=max(0.,max(lg-g),max(g-ug),max(lo-z.ravel()),max(z.ravel()-hi))
         stats.append([float(sol['f']),info['iter_count'],err])
-        if not info['success'] or err>1e-6 or not np.isfinite(z).all():break
+        if (not info['success'] or flag not in ('Solve_Succeeded','Solved_To_Acceptable_Level')
+                or err>1e-6 or not np.isfinite(z).all() or not np.isfinite(g).all()
+                or not np.isfinite(float(sol['f']))):break
         records.append(np.r_[prev[:3],z[0,3:5]]);pred.append(np.r_[prev[5:8],z[0,8:10]])
         horizons.append(z.copy())
         prev=z[0,:10].copy()
@@ -108,6 +123,7 @@ def main(src,dst):
     ok=len(records)==400
     actual=np.array(records)
     print(src.name,len(records),flag,'elapsed',round(time.perf_counter()-t0,2),'end',actual[-1,:4]-R[399,:4] if len(records) else 'none',flush=True)
-    savemat(dst,dict(ok=ok,flag=flag,h=h,actual=actual,artificial=np.array(pred),reference=R,stats=np.array(stats),horizons=np.array(horizons),Q=Q,P=P,N=N,stretch=STRETCH,hold=HOLD,gap=GAP))
-if __name__=='__main__':main(*[Path(s).resolve() for s in sys.argv[1:]])
+    savemat(dst,dict(ok=ok,flag=flag,h=h,actual=actual,artificial=np.array(pred),reference=R,stats=np.array(stats),horizons=np.array(horizons),Q=Q,P=P,N=N,stretch=STRETCH,hold=HOLD,gap=GAP,linear_solver='ma57'))
+if __name__=='__main__':
+    main(*[Path(s).resolve() for s in (sys.argv[1:] or ['input.mat','output.mat'])])
 

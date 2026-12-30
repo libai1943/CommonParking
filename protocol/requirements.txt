@@ -1,0 +1,3 @@
+-r ../scoring/requirements.txt
+XlsxWriter==3.2.9
+matplotlib==3.11.2

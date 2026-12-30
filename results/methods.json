@@ -8,7 +8,7 @@
     "citation": "Liguo Zang et al., “An Anti-Y-shaped efficient parking path planning method for restricted areas,” Robotics and Autonomous Systems, 2026.",
     "doi": "10.1016/j.robot.2026.105618",
     "trials": 1,
-    "adaptation": "Use one deterministic search configuration across the twelve maps. Test candidate connections with the common vehicle and static polygons.",
+    "adaptation": "Use one deterministic search configuration across the twelve maps. Test candidate connections with the common vehicle and static polygons. The search adds 0.14 m per side to the common planning envelope and restricts steering to 0.60 rad.",
     "source_key": "A0743"
   },
   {
@@ -31,19 +31,8 @@
     "citation": "Hongjiu Yang et al., “Artificial Reference-Based Terminal-Free NMPC for Autonomous Parking Among Irregularly Placed Vehicles,” IEEE Transactions on Automation Science and Engineering, 2026.",
     "doi": "10.1109/TASE.2026.3680207",
     "trials": 1,
-    "adaptation": "Initialize from the shared coarse route. Submit the planner's simulated motion on the 400-point mesh for separate execution by the common tracker.",
+    "adaptation": "Initialize from a freshly computed coarse route. Submit the planner's simulated motion on the 400-point mesh for separate execution by the common tracker.",
     "source_key": "A0325"
-  },
-  {
-    "planner": "BIAGT",
-    "category": "State-Space Sampling and Search",
-    "in_narrative": false,
-    "in_corpus": true,
-    "description": "Two guided trees expand steering and gear choices from the start and goal to construct the static parking path.",
-    "citation": "Yebin Wang, Emma Hansen, and Heejin Ahn, “Hierarchical planning for autonomous parking in dynamic environments,” IEEE Transactions on Control Systems Technology, 2024.",
-    "doi": "10.1109/TCST.2024.3367468",
-    "trials": 1,
-    "adaptation": "Use a 0.35 m extension, 0.04 m collision sampling and a 5 m search padding on the static map."
   },
   {
     "planner": "BL_Dijkstra",
@@ -76,7 +65,7 @@
     "citation": "Bernhard Müller et al., “Continuous curvature trajectory design and feedforward control for parking a car,” IEEE Transactions on Control Systems Technology, 2007.",
     "doi": "10.1109/TCST.2006.890289",
     "trials": 1,
-    "adaptation": "Use the shared path as the input to the continuous-curvature construction in Sections IV-C and IV-D. The common controller executes the result.",
+    "adaptation": "Use a freshly computed path as the input to the continuous-curvature construction in Sections IV-C and IV-D. The common controller executes the result.",
     "source_key": "A0223"
   },
   {
@@ -88,7 +77,7 @@
     "citation": "Fernando Gómez-Bravo et al., “Continuous curvature path generation based on β-spline curves for parking manoeuvres,” Robotics and Autonomous Systems, 2008.",
     "doi": "10.1016/j.robot.2007.08.004",
     "trials": 1,
-    "adaptation": "Supply the shared arc chain to the spline stage and preserve direction changes. Check the resulting trajectory at its native samples.",
+    "adaptation": "Supply a freshly generated arc chain to the spline stage and preserve direction changes. Check the resulting trajectory at its native samples.",
     "source_key": "A0080"
   },
   {
@@ -136,17 +125,6 @@
     "adaptation": "Use up to 30,000 roadmap nodes, 24 neighbors and an endpoint sampling bias of 0.35. Pass native curvature to the timing stage."
   },
   {
-    "planner": "CPRM",
-    "category": "State-Space Sampling and Search",
-    "in_narrative": true,
-    "in_corpus": true,
-    "description": "A two-level roadmap is customized to the turning radius, checked lazily along candidate routes and smoothed with cubic B-splines when feasible.",
-    "citation": "Guang Song and Nancy M. Amato, “Randomized motion planning for car-like robots with C-PRM,” IEEE/RSJ International Conference on Intelligent Robots and Systems, 2001.",
-    "doi": "10.1109/IROS.2001.973333",
-    "trials": 30,
-    "adaptation": "Use 1,200 control nodes and 24 neighbors, with up to 400 query neighbors. Time the resulting sampled curve under the vehicle limits."
-  },
-  {
     "planner": "CaoNeighbor",
     "category": "Numerical Optimization-Based Motion Planning",
     "in_narrative": true,
@@ -155,7 +133,7 @@
     "citation": "Yongxing Cao et al., “Optimization-Based Automated Parking Trajectory Planning in Unstructured Environments with Efficient Obstacle Query,” IEEE Transactions on Intelligent Transportation Systems, 2025.",
     "doi": "10.1109/TITS.2025.3605300",
     "trials": 1,
-    "adaptation": "Use the Section V refinement stage with the shared search and its speed profile in place of the paper's front end.",
+    "adaptation": "Use the Section V refinement stage with a fresh hybrid A* search and its speed profile in place of the paper's front end.",
     "source_key": "A0021"
   },
   {
@@ -167,41 +145,8 @@
     "citation": "Bai Li et al., “Time-Optimal Maneuver Planning in Automatic Parallel Parking Using a Simultaneous Dynamic Optimization Approach,” IEEE Transactions on Intelligent Transportation Systems, 2016.",
     "doi": "10.1109/TITS.2016.2546386",
     "trials": 1,
-    "adaptation": "Use 133 elements with three intervals per element and shared endpoints, giving 400 uniformly timed configurations.",
+    "adaptation": "Use 133 elements with three intervals per element and shared endpoints, giving 400 uniformly timed configurations. The area tolerance is 0.028 m².",
     "source_key": "A0163"
-  },
-  {
-    "planner": "DFTPAV_Path",
-    "category": "Numerical Optimization-Based Motion Planning",
-    "in_narrative": true,
-    "in_corpus": true,
-    "description": "A differential-flatness formulation optimizes quintic segments, durations and gear changes, then exports the geometric path.",
-    "citation": "Zhichao Han et al., “An efficient spatial-temporal trajectory planner for autonomous vehicles in unstructured environments,” IEEE Transactions on Intelligent Transportation Systems, 2024.",
-    "doi": "10.1109/TITS.2023.3315320",
-    "trials": 1,
-    "adaptation": "Reserve curvature with a factor of 0.85 and use feasibility and obstacle weights of 5,000,000 and 1,000,000. Export the path for common timing."
-  },
-  {
-    "planner": "DL_IAPS_PJSO",
-    "category": "Numerical Optimization-Based Motion Planning",
-    "in_narrative": true,
-    "in_corpus": true,
-    "description": "Iterative anchor adjustment smooths the path before a piecewise-jerk optimization assigns speed along it.",
-    "citation": "Jinyun Zhou et al., “Autonomous driving trajectory optimization with dual-loop iterative anchoring path smoothing and piecewise-jerk speed optimization,” IEEE Robotics and Automation Letters, 2021.",
-    "doi": "10.1109/LRA.2020.3045925",
-    "trials": 1,
-    "adaptation": "Place guide samples at 0.05 m spacing, shrink colliding anchor regions by a factor of 0.9 and retain the piecewise-jerk speed solution. Finish at rest with the final path steering angle."
-  },
-  {
-    "planner": "DPGrid",
-    "category": "State-Space Sampling and Search",
-    "in_narrative": false,
-    "in_corpus": true,
-    "description": "Backward dynamic programming propagates maneuver costs over a pose grid refined near the goal.",
-    "citation": "Georg Schildbach and Francesco Borrelli, “A dynamic programming approach for nonholonomic vehicle maneuvering in tight environments,” IEEE Intelligent Vehicles Symposium, 2016.",
-    "doi": "10.1109/IVS.2016.7535379",
-    "trials": 1,
-    "adaptation": "Refine to 0.1 m near the target, cap the search at 40 layers and export poses at 0.03 m spacing. Anchor the departure arc at the prescribed pose and apply angular tolerance at the internal grid join."
   },
   {
     "planner": "DirectMap",
@@ -212,19 +157,8 @@
     "citation": "Wei Liu et al., “Parking Like a Human: A Direct Trajectory Planning Solution,” IEEE Transactions on Intelligent Transportation Systems, 2017.",
     "doi": "10.1109/TITS.2017.2687047",
     "trials": 1,
-    "adaptation": "Build the action tables from the rear-axle bicycle model. Index seven steering levels at 0.25 m and 5 degrees and refine the terminal connection.",
+    "adaptation": "Build the action tables from the rear-axle bicycle model. Index seven steering levels at 0.25 m and 5 degrees and refine the terminal connection. The search adds 0.13 m per side to the common planning envelope.",
     "source_key": "A0188"
-  },
-  {
-    "planner": "Eta3",
-    "category": "Numerical Optimization-Based Motion Planning",
-    "in_narrative": false,
-    "in_corpus": true,
-    "description": "The planner optimizes seventh-degree η³-splines for path length, curvature and curvature variation under clearance constraints.",
-    "citation": "Gabriele Lini, Aurelio Piazzi, and Luca Consolini, “Multi-optimization of η³-splines for autonomous parking,” IEEE Conference on Decision and Control and European Control Conference, 2011.",
-    "doi": "10.1109/CDC.2011.6161095",
-    "trials": 1,
-    "adaptation": "Fit the spline using 399 intervals and up to 600 iterations. Pass sampled curvature to the path timing stage."
   },
   {
     "planner": "FanMSDF",
@@ -235,31 +169,8 @@
     "citation": "Jiayu Fan et al., “Exact Obstacle Avoidance for Autonomous Vehicles in Polygonal Domains,” IEEE Transactions on Systems, Man, and Cybernetics: Systems, 2024.",
     "doi": "10.1109/TSMC.2024.3412172",
     "trials": 1,
-    "adaptation": "Use the shared seed to choose a local projection frame for each vehicle–obstacle pair. Time replaces the road coordinate to accommodate reversals.",
+    "adaptation": "Use a freshly computed seed to choose a local projection frame for each vehicle–obstacle pair. Time replaces the road coordinate to accommodate reversals.",
     "source_key": "A0057"
-  },
-  {
-    "planner": "FeedbackParking",
-    "category": "Simulation-Based Methods",
-    "in_narrative": true,
-    "in_corpus": true,
-    "description": "Four feedback phases generate a parking maneuver relative to the aisle direction and an exit corner.",
-    "citation": "Letian Lin and J. Jim Zhu, “Path planning for autonomous car parking,” ASME Dynamic Systems and Control Conference, 2018.",
-    "doi": "10.1115/DSCC2018-9195",
-    "trials": 1,
-    "adaptation": "Express the four phases in the local aisle frame. Resample the returned gear runs at 0.001 m, retaining the native reversal points."
-  },
-  {
-    "planner": "FuzzyGoal",
-    "category": "Numerical Optimization-Based Motion Planning",
-    "in_narrative": false,
-    "in_corpus": true,
-    "description": "Fuzzy goal programming balances three objectives through membership functions.",
-    "citation": "Gaochang Zhang et al., “Fuzzy Goal Programming Algorithm for Multi-Objective Trajectory Optimal Parking of Autonomous Vehicles,” IEEE Transactions on Intelligent Vehicles, 2024.",
-    "doi": "10.1109/TIV.2023.3311536",
-    "trials": 1,
-    "adaptation": "Use the paper's membership compromise with the shared initial trajectory. The fuzzy goals enter the optimizer directly.",
-    "source_key": "A0342"
   },
   {
     "planner": "GHATarget",
@@ -270,7 +181,7 @@
     "citation": "Bai Li et al., “Mixed-Integer and Conditional Trajectory Planning for an Autonomous Mining Truck in Loading/Dumping Scenarios: A Global Optimization Approach,” IEEE Transactions on Intelligent Vehicles, 2023.",
     "doi": "10.1109/TIV.2022.3214777",
     "trials": 1,
-    "adaptation": "Keep distinct forward and reverse actions. Apply the truck formulation to the benchmark passenger car and solve the selected candidate problems on the common mesh.",
+    "adaptation": "Apply the truck model to the benchmark passenger car. Evaluate up to 200 target candidates with distinct forward and reverse actions, then refine only the selected candidate on the common mesh. The search alone adds 0.096 m per side.",
     "source_key": "A0174"
   },
   {
@@ -282,30 +193,8 @@
     "citation": "Yiming Li et al., “Parking Trajectory Planning for Autonomous Mining Trucks: A Global Optimal Method Based on Divide-and-Conquer Strategy,” IEEE Transactions on Vehicular Technology, 2026.",
     "doi": "10.1109/TVT.2025.3604481",
     "trials": 1,
-    "adaptation": "Replace the mining truck with the benchmark car and supply the shared route to the speed and gear stages.",
+    "adaptation": "Replace the mining truck with the benchmark car and supply a freshly searched route to the speed and gear stages.",
     "source_key": "A0180"
-  },
-  {
-    "planner": "GraphBellman",
-    "category": "State-Space Sampling and Search",
-    "in_narrative": false,
-    "in_corpus": true,
-    "description": "A graph solver interpolates the Bellman value function over finite elements for forward and reverse driving modes.",
-    "citation": "Mattia Laurini, Luca Consolini, and Marco Locatelli, “A graph-based algorithm for optimal control of switched systems: An application to car parking,” IEEE Transactions on Automatic Control, 2021.",
-    "doi": "10.1109/TAC.2021.3060706",
-    "trials": 1,
-    "adaptation": "Use 0.4 m spacing, 48 heading bins and a 0.4 s policy step. Limit the rollout to 2,000 steps."
-  },
-  {
-    "planner": "GuidanceRules",
-    "category": "Knowledge-Based Inference Methods",
-    "in_narrative": true,
-    "in_corpus": true,
-    "description": "A guidance rule sets a straight preparation move followed by two reverse arcs with opposite steering angles.",
-    "citation": "Jiyuan Tan et al., “Guidance control for parallel parking tasks,” IEEE/CAA Journal of Automatica Sinica, 2020.",
-    "doi": "10.1109/JAS.2019.1911855",
-    "trials": 1,
-    "adaptation": "Fit the two reverse arcs to the requested heading with unequal arc angles. Retain the straight preparation move and the two-arc sequence."
   },
   {
     "planner": "GuoStrategy",
@@ -316,7 +205,7 @@
     "citation": "Dong Guo et al., “An automatic parking decision framework based on interactive perception prediction and multiple strategy planning,” Robotics and Autonomous Systems, 2026.",
     "doi": "10.1016/j.robot.2026.105520",
     "trials": 1,
-    "adaptation": "Fix the target bay and evaluate static maneuvers within the first feasible strategy. Moving-obstacle prediction and waiting fall outside these tasks.",
+    "adaptation": "Fix the target bay and evaluate static maneuvers within the first feasible strategy. Moving-obstacle prediction and waiting fall outside these tasks. The internal clearance margin is 0.077 m beyond the planning envelope.",
     "source_key": "A0073"
   },
   {
@@ -328,7 +217,7 @@
     "citation": "Dmitri Dolgov et al., “Path planning for autonomous vehicles in unknown semi-structured environments,” International Journal of Robotics Research, 2010.",
     "doi": "10.1177/0278364909359210",
     "trials": 1,
-    "adaptation": "Refine search arcs by conjugate gradients. Match the endpoints of each gear segment by integrating the reconstructed curvature, then limit speed by steering rate, acceleration and braking."
+    "adaptation": "Smooth a coarse path with conjugate gradients. Refine between the coarse anchors on a 400-vertex mesh, fixing endpoints and reversals. Retain the search path if neither pass supplies an accepted change. Native success means a path is available. Construct the time profile from the returned geometry."
   },
   {
     "planner": "HJBA",
@@ -339,18 +228,7 @@
     "citation": "Xuemin Chi et al., “Fast path planning for autonomous vehicle parking with safety-guarantee using Hamilton-Jacobi reachability,” IEEE Transactions on Vehicular Technology, 2026.",
     "doi": "10.1109/TVT.2026.3677282",
     "trials": 30,
-    "adaptation": "Charge the complete reachable-set and safe-candidate preparation to each attempt. Use up to eight search workers and attach one longitudinal profile per direction run."
-  },
-  {
-    "planner": "HOPE",
-    "category": "Learning-Based Methods",
-    "in_narrative": true,
-    "in_corpus": true,
-    "description": "A reinforcement learning policy masks unsafe actions and connects to the goal with Reeds–Shepp curves.",
-    "citation": "Mingyang Jiang et al., “HOPE: A reinforcement learning-based hybrid policy path planner for diverse parking scenarios,” IEEE Transactions on Intelligent Transportation Systems, 2025.",
-    "doi": "10.1109/TITS.2025.3550417",
-    "trials": 30,
-    "adaptation": "Use the released HOPE_SAC1.pt policy on the CPU. Convert each map to the policy frame with 10 m padding and cap the rollout at 2,000 steps. Include map setup and reset in every trial."
+    "adaptation": "Construct the task-specific reachable set and draw safe candidates in the prescribed quadrant. Parallel bays use both approach phases. Run bidirectional branches with up to 12 workers."
   },
   {
     "planner": "H_OBCA",
@@ -372,7 +250,7 @@
     "citation": "Bikang Hua et al., “A Lightweight Optimal Trajectory Planning for Smart Summon in Highly Complex and Irregular Parking Lot Scenarios,” IEEE Transactions on Intelligent Transportation Systems, 2024.",
     "doi": "10.1109/TITS.2024.3358380",
     "trials": 1,
-    "adaptation": "Substitute the shared route for the paper's graph search. Accumulate the tunnel residuals of the eight covering discs.",
+    "adaptation": "Substitute a freshly searched route for the paper's graph search. Accumulate the tunnel residuals of the eight covering discs.",
     "source_key": "A0095"
   },
   {
@@ -419,7 +297,7 @@
     "citation": "Andrei Pavlov et al., “Interior Point Differential Dynamic Programming,” IEEE Transactions on Control Systems Technology, 2021.",
     "doi": "10.1109/TCST.2021.3049416",
     "trials": 1,
-    "adaptation": "Apply the infeasible-start formulation to the shared seed, benchmark car and static polygons. Only a successful solver return qualifies.",
+    "adaptation": "Apply the infeasible-start formulation to a freshly computed seed, benchmark car and static polygons. Only a successful solver return qualifies.",
     "source_key": "A0475"
   },
   {
@@ -442,19 +320,8 @@
     "citation": "Michael Montemerlo et al., “Junior: The Stanford entry in the urban challenge,” Journal of Field Robotics, 2008.",
     "doi": "10.1002/rob.20258",
     "trials": 1,
-    "adaptation": "Apply the Junior free-space smoothing stage to the shared route. Exclude the road-driving stack and check the fitted trajectory at 400 configurations.",
+    "adaptation": "Apply the Junior free-space smoothing stage to a freshly searched route. Exclude the road-driving stack and check the fitted trajectory at 400 configurations. The internal margin is 0.0002 m.",
     "source_key": "A0216"
-  },
-  {
-    "planner": "KinoDeform",
-    "category": "Numerical Optimization-Based Motion Planning",
-    "in_narrative": false,
-    "in_corpus": true,
-    "description": "Two trees explore vehicle states and a variational trajectory deformation connects selected branches.",
-    "citation": "Florent Lamiraux, Etienne Ferré, and Erwan Vallée, “Kinodynamic motion planning: Connecting exploration trees using trajectory optimization methods,” IEEE International Conference on Robotics and Automation, 2004.",
-    "doi": "10.1109/robot.2004.1308894",
-    "trials": 30,
-    "adaptation": "Set tree propagation to 0.04, limit deformation to 15 s per configured solve and export the deformation mesh for checking."
   },
   {
     "planner": "LIOM",
@@ -465,7 +332,7 @@
     "citation": "Bai Li et al., “Optimization-based trajectory planning for autonomous parking with irregularly placed obstacles: A lightweight iterative framework,” IEEE Transactions on Intelligent Transportation Systems, 2022.",
     "doi": "10.1109/TITS.2021.3109011",
     "trials": 1,
-    "adaptation": "Use a 4 × 2 disc cover, a finite-rate lift of the unmodified search arcs for the first corridor, 0.1 m expansion steps and up to 12 outer updates."
+    "adaptation": "Use a 4 × 2 disc cover and local corridors. When hybrid A* search returns a partial route, count the paper’s two-dimensional completion in stage one."
   },
   {
     "planner": "LamirauxSmooth",
@@ -487,30 +354,7 @@
     "citation": "Jean-Paul Laumond et al., “A motion planner for nonholonomic mobile robots,” IEEE Transactions on Robotics and Automation, 1994.",
     "doi": "10.1109/70.326564",
     "trials": 30,
-    "adaptation": "Supply the geometric guide at 0.3 m spacing. Fit connections recursively and preserve forward and reverse runs across arc joins."
-  },
-  {
-    "planner": "LianEHA",
-    "category": "State-Space Sampling and Search",
-    "in_narrative": false,
-    "in_corpus": true,
-    "description": "A grid corridor distinguishes wide and narrow regions for subsequent planning and optimization.",
-    "citation": "Jing Lian et al., “Trajectory Planning for Autonomous Valet Parking in Narrow Environments With Enhanced Hybrid A∗ Search and Nonlinear Optimization,” IEEE Transactions on Intelligent Vehicles, 2023.",
-    "doi": "10.1109/TIV.2023.3268088",
-    "trials": 1,
-    "adaptation": "Use the shared search in the route initialization. The corridor rule classified each of these twelve routes as a single segment.",
-    "source_key": "A0181"
-  },
-  {
-    "planner": "NeuralFieldParking",
-    "category": "Simulation-Based Methods",
-    "in_narrative": true,
-    "in_corpus": true,
-    "description": "Neural activity spreads through a pose grid, guiding the vehicle toward the goal while obstacles inhibit nearby cells.",
-    "citation": "Simon X. Yang and Max Q.-H. Meng, “Real-time collision-free motion planning of a mobile robot using a neural dynamics-based approach,” IEEE Transactions on Neural Networks, 2003.",
-    "doi": "10.1109/TNN.2003.820618",
-    "trials": 1,
-    "adaptation": "Discretize heading into 36 bins, interpolate field values and cap propagation at 10,000 ticks. Prepare the neighborhood topology inside every timed call."
+    "adaptation": "Supply the geometric guide at 0.3 m spacing. Fit connections recursively. Sample shortcuts within the refinement allowance, reserving 10% of the active deadline for returning the path, capped at one second."
   },
   {
     "planner": "OSEHS",
@@ -536,17 +380,6 @@
     "source_key": "A0058"
   },
   {
-    "planner": "PointPotentialOCP",
-    "category": "Numerical Optimization-Based Motion Planning",
-    "in_narrative": true,
-    "in_corpus": true,
-    "description": "A minimum-time optimal control problem uses signed potentials to keep obstacle points outside the vehicle footprint.",
-    "citation": "Konstantin Kondak and Günter Hommel, “Computation of time optimal movements for autonomous parking of non-holonomic mobile platforms,” IEEE International Conference on Robotics and Automation, 2001.",
-    "doi": "10.1109/ROBOT.2001.933030",
-    "trials": 1,
-    "adaptation": "Initialize the full IPOPT problem with the guide and use signed maximum potentials with a target of 1,200 obstacle samples. Enforce a stationary goal with free steering in the native solver."
-  },
-  {
     "planner": "PrAC",
     "category": "State-Space Sampling and Search",
     "in_narrative": true,
@@ -567,7 +400,7 @@
     "citation": "Zhouheng Li et al., “A rapid iterative trajectory planning method for automated parking through differential flatness,” Robotics and Autonomous Systems, 2024.",
     "doi": "10.1016/j.robot.2024.104816",
     "trials": 1,
-    "adaptation": "Fit separate forward and reverse segments with a maximum polynomial degree of 20. Retain the time law generated after the geometry update and the wheel angle at arrival."
+    "adaptation": "Fit separate forward and reverse segments with a maximum polynomial degree of 20. Retain the time law generated after the geometry update and the wheel angle at arrival. Six independent endpoint conditions determine the six speed-law coefficients analytically. The positive construction flag records the equality solve and limit checks."
   },
   {
     "planner": "RRTStarConnect",
@@ -600,32 +433,8 @@
     "citation": "Yuqing Guo et al., “Down-Sized Initialization for Optimization-Based Unstructured Trajectory Planning by only Optimizing Critical Variables,” IEEE Transactions on Intelligent Vehicles, 2023.",
     "doi": "10.1109/TIV.2022.3163335",
     "trials": 1,
-    "adaptation": "Start from a single shared route. Apply the reduced initialization and a triangle-area formulation without enumerating alternative homotopy classes.",
+    "adaptation": "Start from a single freshly generated route. Apply the reduced initialization and a triangle-area formulation without enumerating alternative homotopy classes.",
     "source_key": "A0071"
-  },
-  {
-    "planner": "RegionInit",
-    "category": "Numerical Optimization-Based Motion Planning",
-    "in_narrative": false,
-    "in_corpus": true,
-    "description": "A target-aligned parking region guides the initialization of a time-optimal trajectory.",
-    "citation": "Bai Li et al., “Spatio-temporal decomposition: a knowledge-based initialization strategy for parallel parking motion optimization,” Knowledge-Based Systems, 2016.",
-    "doi": "10.1016/j.knosys.2016.06.008",
-    "trials": 1,
-    "adaptation": "Expand the goal footprint against the static polygons and use the shared route in the space–time decomposition.",
-    "source_key": "A0162"
-  },
-  {
-    "planner": "SCPSM",
-    "category": "State-Space Sampling and Search",
-    "in_narrative": false,
-    "in_corpus": true,
-    "description": "A safety corridor constrains the search for an approach and a final parking maneuver.",
-    "citation": "Kai Liu et al., “Automated Parking Planning Based on Safety Corridor Constraints and Parking Space Matching,” IEEE Transactions on Intelligent Transportation Systems, 2026.",
-    "doi": "10.1109/TITS.2026.3715511",
-    "trials": 1,
-    "adaptation": "Build the corridor on a start-aligned grid with 0.15 m cells. Supply the marked bay and entrance used by TopoAVP and SlotLoop.",
-    "source_key": "A0195"
   },
   {
     "planner": "SE2_NMPC",
@@ -637,17 +446,6 @@
     "doi": "10.23919/ECC54610.2021.9654872",
     "trials": 1,
     "adaptation": "Initialize 399 intervals with a finite-rate steering profile. Use the rear axle, wrapped heading differences, a straight-wheel departure and a stationary goal with free steering."
-  },
-  {
-    "planner": "SLiFS",
-    "category": "Numerical Optimization-Based Motion Planning",
-    "in_narrative": false,
-    "in_corpus": true,
-    "description": "Successive quadratic programs linearize constraints in a lifted vehicle model and update the feasible trajectory.",
-    "citation": "Chaoyi Sun et al., “A successive linearization in feasible set algorithm for vehicle motion planning in unstructured and low-speed scenarios,” IEEE Transactions on Intelligent Transportation Systems, 2022.",
-    "doi": "10.1109/TITS.2020.3041075",
-    "trials": 1,
-    "adaptation": "Use the 4 × 2 vehicle cover and 400 poses. Linearize obstacle constraints in the lifted model with up to 600 iterations."
   },
   {
     "planner": "STC",
@@ -665,11 +463,11 @@
     "category": "Numerical Optimization-Based Motion Planning",
     "in_narrative": false,
     "in_corpus": true,
-    "description": "A conservative chance constraint bounds collision risk during time optimization.",
+    "description": "A chance constraint bounds acceleration under additive uncertainty during time optimization.",
     "citation": "Tianhao Liu et al., “Chance-Constrained Trajectory Optimization for Automatic Parking Based on Conservative Approximation,” IEEE Transactions on Vehicular Technology, 2024.",
     "doi": "10.1109/TVT.2023.3342421",
     "trials": 1,
-    "adaptation": "Use deterministic quadrature with the shared initial guess. The physical tracking simulation uses the same fixed map as every other planner.",
+    "adaptation": "Use deterministic quadrature for the acceleration chance constraint. Check obstacle separation on the common fixed map and supply a fresh initial trajectory for each task. The area tolerance is 0.025 m².",
     "source_key": "A0190"
   },
   {
@@ -682,41 +480,6 @@
     "doi": "10.1109/CDC.1990.203994\n10.1155/2017/2521638",
     "trials": 30,
     "adaptation": "Use the rotation–translation guide for obstacle routing. Limit the steering parameter to 0.98 and subdivide before applying the common path clock."
-  },
-  {
-    "planner": "SlotLoop",
-    "category": "Knowledge-Based Inference Methods",
-    "in_narrative": false,
-    "in_corpus": true,
-    "description": "The planner registers a marked bay, retrieves an entry segment and searches for a connecting approach.",
-    "citation": "Bo Zhang et al., “Enhanced Automated Valet Parking System Utilizing High-Definition Mapping and Loop Closure Detection,” IEEE Transactions on Intelligent Transportation Systems, 2026.",
-    "doi": "10.1109/TITS.2025.3552400",
-    "trials": 1,
-    "adaptation": "Use the same bay corners and entrance as SCPSM and TopoAVP. Construct a 636-segment library for the common car in local bay coordinates.",
-    "source_key": "A0345"
-  },
-  {
-    "planner": "SmoothBiRRT",
-    "category": "State-Space Sampling and Search",
-    "in_narrative": false,
-    "in_corpus": true,
-    "description": "A third tree smooths paths from bidirectional RRT* and feeds improved nodes back into the search.",
-    "citation": "Jyun-Hao Jhang, Feng-Li Lian, and Yu-Hsiang Hao, “Forward and backward motion planning for autonomous parking using smooth-feedback bidirectional rapidly-exploring random trees* with pattern cost penalty,” IEEE International Conference on Automation Science and Engineering, 2020.",
-    "doi": "10.1109/CASE48305.2020.9216968",
-    "trials": 30,
-    "adaptation": "Use the 4 × 2 cover with no extra mirror allowance. Preserve third-tree smoothing and assign one speed profile per direction run."
-  },
-  {
-    "planner": "SobolJoint",
-    "category": "State-Space Sampling and Search",
-    "in_narrative": false,
-    "in_corpus": true,
-    "description": "A Sobol sequence guides a rewiring tree search followed by trajectory optimization.",
-    "citation": "Jiulong Yang et al., “Sobol sequence RRT* and numerical optimal joint algorithm-based automatic parking trajectory planning of four-wheel steering vehicles,” Robotics and Autonomous Systems, 2025.",
-    "doi": "10.1016/j.robot.2024.104909",
-    "trials": 1,
-    "adaptation": "Use deterministic samples and set rear steering and its rate to zero for the common bicycle model. Both stages run on the planner clock.",
-    "source_key": "A0324"
   },
   {
     "planner": "StateRoadmap",
@@ -739,7 +502,7 @@
     "citation": "Dongxu Su et al., “Hierarchical optimal planning and real-time tracking of parking trajectories based on risk field,” Control Engineering Practice, 2025.",
     "doi": "10.1016/j.conengprac.2025.106423",
     "trials": 1,
-    "adaptation": "Evaluate the global planning layer with the shared seed and the common tracker. The paper's separate dynamic risk-field tracker is outside this comparison.",
+    "adaptation": "Evaluate the global planning layer with a freshly computed seed and the common tracker. The paper's separate dynamic risk-field tracker is outside this comparison.",
     "source_key": "A0274"
   },
   {
@@ -751,7 +514,7 @@
     "citation": "Runxin He et al., “TDR-OBCA: A reliable planner for autonomous driving in free-space environment,” American Control Conference, 2021.",
     "doi": "10.23919/ACC50511.2021.9483020",
     "trials": 1,
-    "adaptation": "Use a strictly positive separation parameter of 0.000001 in the dual formulation with the common body allowance."
+    "adaptation": "Use a strictly positive separation parameter of 0.000001 in the dual formulation with the common body allowance. MATLAB quadprog supplies the initial speed profile. The main nonlinear program uses CasADi, IPOPT and MA57."
   },
   {
     "planner": "TEB",
@@ -762,30 +525,7 @@
     "citation": "Christoph Rösmann, Frank Hoffmann, and Torsten Bertram, “Integrated online trajectory planning and optimization in distinctive topologies,” Robotics and Autonomous Systems, 2017.",
     "doi": "10.1016/j.robot.2016.11.007",
     "trials": 30,
-    "adaptation": "Build an initial finite-rate band from the search arcs, with stops at reversals. Use weights of 100,000,000 for actuator limits, 1,000,000 for dynamics and 100,000 for obstacles, with ten LM iterations per configured stage."
-  },
-  {
-    "planner": "TPCKC",
-    "category": "Numerical Optimization-Based Motion Planning",
-    "in_narrative": true,
-    "in_corpus": true,
-    "description": "The optimizer accumulates key obstacle constraints across successive trajectory solves.",
-    "citation": "Zijun Guo et al., “Fast optimization-based trajectory planning with cumulative key constraints for automated parking in unstructured environments,” IEEE Transactions on Vehicular Technology, 2025.",
-    "doi": "10.1109/TVT.2025.3555954",
-    "trials": 1,
-    "adaptation": "Start each outer solve from the initial profile with the enlarged key-constraint set. Use up to 12 outer solves and a positive dual distance of 0.000001."
-  },
-  {
-    "planner": "TopoAVP",
-    "category": "State-Space Sampling and Search",
-    "in_narrative": false,
-    "in_corpus": true,
-    "description": "A multiscale skeleton guides separate searches for the approach, main route and entry.",
-    "citation": "Kai Liu et al., “Efficient Topology-Aware Motion Planning for AVP in Large-Scale Occupancy Map,” IEEE Transactions on Intelligent Transportation Systems, 2026.",
-    "doi": "10.1109/TITS.2025.3628926",
-    "trials": 1,
-    "adaptation": "Use the marked bay geometry. Run the three local searches sequentially and smooth the joined route with OBCA on the shared mesh size.",
-    "source_key": "A0196"
+    "adaptation": "Build an initial finite-rate band from the search arcs, with stops at reversals. Use weights of 100,000,000 for actuator limits, 1,000,000 for dynamics and 100,000 for obstacles, with ten LM iterations per configured stage. The band update uses a bounded Levenberg–Marquardt iteration. An incumbent denotes a feasible band, with no claim of stationary convergence."
   },
   {
     "planner": "TriangleArea",
@@ -807,7 +547,7 @@
     "citation": "Zhiming Zhang et al., “A guaranteed collision-free trajectory planning method for autonomous parking,” IET Intelligent Transport Systems, 2021.",
     "doi": "10.1049/itr2.12028",
     "trials": 1,
-    "adaptation": "Start from a gear-run profile, impose the configured jerk limit of 20 and retain the corner connectors between consecutive protection frames."
+    "adaptation": "Initialize from a rest-to-rest profile on each gear run. Limit jerk to 0.6 m/s³ and maneuver duration to 80 s. Check the corner connectors between consecutive protection frames after the solve."
   },
   {
     "planner": "WGRRT",
@@ -829,7 +569,7 @@
     "citation": "Massaki Wada et al., “Development of advanced parking assistance system,” IEEE Transactions on Industrial Electronics, 2003.",
     "doi": "10.1109/TIE.2002.807690",
     "trials": 1,
-    "adaptation": "Approximate the region by sampling radii and entry headings and solving the connecting geometry. Retain the requested steering holds.",
+    "adaptation": "Approximate the region by sampling radii and entry headings and solving the connecting geometry. Retain the requested steering holds. The additional internal margin is 0.041 m.",
     "source_key": "A0293"
   }
 ]

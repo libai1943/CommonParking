@@ -1,6 +1,11 @@
 function BuildGuoStrategy(zigExecutable)
 % Rebuild the GuoStrategy front end. Scalar/MATLAB API, no task data.
 folder=fileparts(mfilename('fullpath'));source=fullfile(folder,'guostrategy_mex.cpp');
+output=getenv('COMMONPARKING_NATIVE_DIR');
+if ~isempty(output)
+ folder=output;if ~isfolder(folder),mkdir(folder);end
+ addpath(folder);
+end
 if nargin==0||isempty(zigExecutable)
  mex('-R2017b',source,'-outdir',folder,'-output','guostrategy_mex');
 else

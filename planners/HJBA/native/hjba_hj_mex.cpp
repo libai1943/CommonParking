@@ -1,6 +1,7 @@
 // Independent fused implementation of the MATLAB ENO2/LF/SSP-RK3 stencil.
 #include "mex.h"
 #include <vector>
+#include <chrono>
 #include <cmath>
 #include <algorithm>
 struct Grid {
@@ -30,7 +31,7 @@ struct Grid {
 #define HJBA_EXPORT
 #endif
 extern "C" HJBA_EXPORT void mexFunction(int nlhs,mxArray* plhs[],int nrhs,const mxArray* prhs[]){
- if(nrhs!=7||nlhs>2)mexErrMsgIdAndTxt("HJBA:arguments","Seven inputs and at most two outputs required.");
+ if((nrhs!=7 && nrhs!=8)||nlhs>2)mexErrMsgIdAndTxt("HJBA:arguments","Seven inputs, an optional deadline and at most two outputs required.");
  for(int j=0;j<7;++j)if(!mxIsDouble(prhs[j])||mxIsComplex(prhs[j]))mexErrMsgIdAndTxt("HJBA:type","Inputs must be real doubles.");
  if(mxGetNumberOfDimensions(prhs[0])!=3||mxGetNumberOfElements(prhs[1])!=2)mexErrMsgIdAndTxt("HJBA:shape","Expected a 3D grid and two XY spacings.");
  Grid g;const mwSize* dims=mxGetDimensions(prhs[0]);for(int j=0;j<3;++j){g.n[j]=dims[j];if(g.n[j]<3)mexErrMsgIdAndTxt("HJBA:grid","Every grid dimension needs at least three points.");}
@@ -41,6 +42,13 @@ extern "C" HJBA_EXPORT void mexFunction(int nlhs,mxArray* plhs[],int nrhs,const 
  for(int j=0;j<7;++j)for(size_t k=0;k<mxGetNumberOfElements(prhs[j]);++k)if(!std::isfinite(mxGetPr(prhs[j])[k]))mexErrMsgIdAndTxt("HJBA:finite","All inputs must be finite.");
  double rate=0;for(size_t k=0;k<g.n[2];++k){double a=mxGetPr(prhs[2])[k];g.vx.push_back(speed*std::cos(a));g.vy.push_back(speed*std::sin(a));rate=std::max(rate,std::abs(g.vx.back())/g.h[0]+std::abs(g.vy.back())/g.h[1]+g.omega/g.h[2]);}
  size_t steps=std::max(size_t(1),size_t(std::ceil(horizon*rate/cfl)));double dt=horizon/steps;size_t N=mxGetNumberOfElements(prhs[0]);const double* target=mxGetPr(prhs[0]);std::vector<double> value(target,target+N),a(N),b(N),out(N);
- for(size_t j=0;j<steps;++j){g.stage(value,value,target,a,dt,1);g.stage(a,value,target,b,dt,.25);g.stage(b,value,target,out,dt,2./3);value.swap(out);}
+ const auto began=std::chrono::steady_clock::now();
+ const double budget=nrhs==8?mxGetScalar(prhs[7]):1e99;
+ for(size_t j=0;j<steps;++j){
+  if(std::chrono::duration<double>(std::chrono::steady_clock::now()-began).count()>=budget){
+   std::vector<double>().swap(value);std::vector<double>().swap(a);std::vector<double>().swap(b);std::vector<double>().swap(out);
+   mexErrMsgIdAndTxt("CommonParking:BudgetExceeded","Deadline in HJ reachability update.");
+  }
+  g.stage(value,value,target,a,dt,1);g.stage(a,value,target,b,dt,.25);g.stage(b,value,target,out,dt,2./3);value.swap(out);}
  if(nlhs>0){plhs[0]=mxCreateNumericArray(3,dims,mxDOUBLE_CLASS,mxREAL);std::copy(value.begin(),value.end(),mxGetPr(plhs[0]));}if(nlhs>1)plhs[1]=mxCreateDoubleScalar(double(steps));
 }

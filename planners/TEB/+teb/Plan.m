@@ -1,7 +1,7 @@
 function result=Plan(c)
 cp.Budget('check');
 o=teb.Config();o.vehicle=c.vehicle;env=teb.Prepare(c);result=cp.EmptyResult('TEB',c.id,'trajectory');
-state=rng;previous=maxNumCompThreads(1);cleanupRng=onCleanup(@()rng(state));cleanupThreads=onCleanup(@()maxNumCompThreads(previous));rng(cp.TrialSeed(o.seedBase+c.id)); %#ok<NASGU>
+state=rng;previous=maxNumCompThreads(1);cleanupRng=onCleanup(@()rng(state));cleanupThreads=onCleanup(@()maxNumCompThreads(previous));rng(cp.TrialSeed(o.seedBase+c.id),'twister'); %#ok<NASGU>
 raw=cp.InitialSearch(c,o.search);result.diagnostics=struct('options',o,'search',raw,'cycles',{{}});
 candidates=struct('pose',{},'dt',{},'cost',{},'signature',{},'origin',{},'solver',{});
 if raw.success
@@ -42,12 +42,17 @@ for cycle=1:o.planningCycles
  end
  candidates=candidates(keep);result.diagnostics.cycles{cycle}=entry;
 end
+% A deadline may interrupt the candidate loop. Never select an untouched seed
+% on the strength of LM progress made by a different topology.
+evaluated=arrayfun(@(b)b.solver.success&&isfinite(b.cost)&& ...
+ (b.solver.converged||b.solver.total_accepted_steps>0),candidates);
+candidates=candidates(evaluated);
 if isempty(candidates),result.status.code='no_optimized_candidate';result.status.message='Topology exploration/LM produced no valid finite candidate.';return;end
 valid=arrayfun(@limitsPassed,candidates);costs=[candidates.cost];if any(valid),costs(~valid)=Inf;end;[~,index]=min(costs);best=candidates(index);[q,export]=teb.Export(best,env,o);
 result.diagnostics.candidates=candidates;result.diagnostics.selected=index;result.diagnostics.export=export;
 [~,parts]=teb.Residual(teb.Pack(best),best,env,o);result.diagnostics.penalties=parts;
 result.solver=struct('success',export.success,'code','fixed_budget_lm','selected_cost',best.cost, ...
- 'cycles',o.planningCycles,'candidates',numel(candidates),'selected_origin',best.origin,'convergence_certificate',best.solver.converged,'accepted_lm_steps',best.solver.total_accepted_steps);
+ 'cycles',numel(result.diagnostics.cycles),'candidates',numel(candidates),'selected_origin',best.origin,'convergence_certificate',best.solver.converged,'accepted_lm_steps',best.solver.total_accepted_steps);
 if ~export.success,result.status.code=export.code;return;end
 result.trajectory=q;result.status=struct('success',true,'code','finite_budget_completed', ...
  'message','Topology exploration and the fixed-budget soft-constraint LM completed; feasibility is assessed separately.');

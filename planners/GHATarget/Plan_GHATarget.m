@@ -1,4 +1,5 @@
 function result=Plan_GHATarget(c)
+cp.LiveStage('begin','search');
 % Li et al. (2023), Sec. IV, reversed GHA, PMP and sign-conditioned NLP.
 % No shared search path, solution bank, or case-specific precomputation.
 c=cp.PlanningCase(c);t=c.task;v=c.vehicle;g=hacg.PrepareGeometry(c);
@@ -16,6 +17,7 @@ if ~hacg.FootprintFree([a;b],g,pad),result.status.code='endpoint';return;end
 obs=cellfun(@(x)x.p,g.polygons,'UniformOutput',false);
 [paths,stats]=gha_mex(a,b,obs,p);
 result.diagnostics.search=stats;result.solver.search_success=~isempty(paths);
+cp.LiveStage('finish','search',struct('stats',stats,'count',numel(paths)));
 if isempty(paths),result.status.code='no_connection';return;end
 % Sec. IV-B2. Piecewise exact bang/coast/brake longitudinal timing
 % from the common primitive clock. Every cusp is at rest.

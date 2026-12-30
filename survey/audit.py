@@ -36,13 +36,15 @@ def check_run(r, key):
     for name in ("solver_stage_s", "seed_search_s", "guidance_s", "planning_s"):
         check(isfinite(r[name]) and r[name] >= 0, (key, name))
     equal(r["planning_s"], r["solver_stage_s"] + r["seed_search_s"] + r["guidance_s"], key)
-    check((r["guidance_s"] > 0) == (r["planner"] == "HJBA"), (key, "guidance"))
+    check((r["guidance_s"] > 0) == (r["stage_kind"] == "guidance"), (key, "guidance"))
+    check((r["seed_search_s"] > 0) == (r["stage_kind"] in ("hybrid_search","search")), (key, "search"))
     check(r["seed"] == 261210000 + 100 * r["case_id"] + r["trial"], (key, "seed"))
     check(type(r["success"]) is bool and type(r["scored"]) is bool, (key, "gates"))
     check(all(k in TERMS for k in r if k.endswith("_penalty")), (key, "unknown penalty"))
     if r["success"]:
+        check(r["native_success"] is True, (key, "native status"))
         check(type(r["progress_stalled"]) is bool, (key, "progress"))
-        check(r["solver_stage_s"] <= 100 and not r["open_hit_count"], (key, "admission"))
+        check(max(r["solver_stage_s"], r["seed_search_s"], r["guidance_s"]) <= 100 and not r["open_hit_count"], (key, "admission"))
         check(type(r["closed_hit_count"]) is int and type(r["closed_frame_count"]) is int
               and 0 <= r["closed_hit_count"] <= r["closed_frame_count"]
               and r["closed_frame_count"] > 0, (key, "contact counts"))
@@ -82,14 +84,17 @@ def check_run(r, key):
 
 def compute(rows, methods, roster):
     published = {m["planner"]: m for m in methods}
-    check(len(published) == len(methods) == 73 and len(roster) == 47, "method count")
+    registry=read("../protocol/evaluated_methods.json")
+    check(len(published)==len(methods)==len(registry)>0 and
+          {p:m["trials"] for p,m in published.items()}=={m["planner"]:m["trials"] for m in registry}
+          and all(m["trials"] in (1,30) for m in registry), "registry")
     check(set(roster) == {p for p, m in published.items() if m["in_narrative"]}, "roster")
     for p, entry in roster.items():
         check(entry["family"] == published[p]["category"] and
               entry["repetitions"] == published[p]["trials"], (p, "metadata"))
     expected = {(p, i, t) for p, m in published.items() for i in CASES
                 for t in range(1, m["trials"] + 1)}
-    check(len(expected) == len(rows) == 6096, "trial count")
+    check(len(expected) == len(rows), "trial count")
     groups = defaultdict(list)
     minima = {}
     for r in rows:
@@ -153,7 +158,7 @@ def compute(rows, methods, roster):
             all_clear_medians_s=[median(cases[p][str(i)]["execution_s"] for p in clear)
                                  for i in CASES] if clear else [])
     tally = lambda field: sum(a[field] for a in table.values())
-    check(tally("calls") == 4392, "survey trial count")
+    check(tally("calls") == len(CASES)*sum(e["repetitions"] for e in roster.values()), "survey trial count")
     return dict(valid=tally("valid"), attempts=tally("calls"),
                 with_contact=tally("closed_runs"), stalled=tally("stalled"),
                 contact_and_stall=tally("contact_and_stall"), scored=tally("scored"),
@@ -161,7 +166,7 @@ def compute(rows, methods, roster):
                 complete=sum(len(c["complete"]) for c in classes.values()),
                 all_clear=sum(len(c["all_clear"]) for c in classes.values()),
                 case_minima={str(i): minima[i] for i in CASES},
-                table_II=table, case_means=cases, coverage=classes)
+                planner_means=table, case_means=cases, coverage=classes)
 
 
 def compare(x, y, key="results"):

@@ -8,21 +8,40 @@ opt=parking.Options(struct('coarseSpacing',0.4,'fineSpacing',0.08, ...
     'wVoronoi',0.2,'voronoiRange',4,'alpha',1, ...
     'curvatureTarget',c.vehicle.kappa_max),opt);
 clock=tic;field=hacg.VoronoiField(c);t=c.task;start=[t.x0 t.y0 t.theta0];
-[q,d,scoarse,coarseClock]=cp.TimeSampleArcs(start,seed.primitives,c.vehicle,opt.constraintNodes);
+% Sections 3.1 and 3.4 operate on spatial vertices. Keep gear changes exact.
+% Sampling a full time grid here makes almost coincident chords near stops
+% and leaves no new vertices for the subsequent interpolation problem.
+N=opt.constraintNodes;
+P0=seed.primitives;P0=P0(abs(P0(:,1))>1e-11,:);
+ends=[0;cumsum(abs(P0(:,1)))];
+cuts=[1;find(diff(sign(P0(:,1)))~=0)+1;numel(ends)];
+edges=ends(cuts);directions=sign(P0(cuts(1:end-1),1));
+parts=ceil(diff(edges)/opt.coarseSpacing);
+% Leave at least one interpolation vertex in every coarse interval.
+if sum(parts)>floor((N-1)/2)
+    parts=cp.AllocateKnots(diff(edges),floor((N-1)/2)+1,2)-1;
+end
+[scoarse,d]=subdivide(edges,directions,parts);
+q=cp.ArcPose(start,seed.primitives,scoarse);
 [coarse,coarseInfo]=stage(q,d,scoarse,false(size(q,1),1),seed,'coarse');
-coarseInfo.reference_clock=coarseClock;
-[q,d,s,fineClock]=cp.TimeSampleArcs(start,coarse.primitives,c.vehicle,opt.constraintNodes);boundaries=[0;cumsum(abs(coarse.primitives(:,1)))];fixed=false(size(s));
-for a=boundaries', [~,j]=min(abs(s-a));fixed(j)=true;end
+% Only the returned coarse vertices are fixed. A biarc's internal join
+% is a representation detail, not another vertex of the coarse CG solution.
+boundaries=coarseInfo.returned_mileage;
+parts=cp.AllocateKnots(diff(boundaries),N,3)-1;
+[s,d,fixed]=subdivide(boundaries,d,parts);
+q=cp.ArcPose(start,coarse.primitives,s);
+assert(numel(s)==N && nnz(fixed)==numel(boundaries) && any(~fixed));
 opt.wCurvatureMin=1;opt.wObstacle=0;opt.wVoronoi=0;opt.wSmooth=0;
 [raw,fineInfo]=stage(q,d,s,fixed,coarse,'fine');
-fineInfo.reference_clock=fineClock;
+fineInfo.coarse_indices=find(fixed);
 details=struct('reference','Dolgov et al. (2010) Sec.3, Eq.(1),(2),(6)', ...
     'cg_variant','handwritten PR+ with Armijo backtracking', ...
     'coarse',coarseInfo,'fine',fineInfo,'runtime',toc(clock),'options',opt, ...
-    'representation_adapter','tangent-matched biarcs and fixed-reference-clock body checks');
+    'representation_adapter','tangent-matched biarcs, spatial CG interpolation and a separate uniform output clock');
     function [result,info]=stage(reference,gear,arcS,fixed,fallback,name)
         n=size(reference,1);cuts=[1;find(diff(gear)~=0)+1;n];
-        for cut=cuts',fixed(max(1,cut-2):min(n,cut+2))=true;end
+        fixed(cuts)=true;
+        initialFree=nnz(~fixed);
         P=reference(:,1:2);runs=cell(0,1);accepted=false;totalMoved=0;diagnostics=cell(0,1);
         for pass=1:opt.maxAnchorPasses
             if cp.Budget('remaining')<cp.Budget('reserve'),break;end
@@ -65,8 +84,13 @@ details=struct('reference','Dolgov et al. (2010) Sec.3, Eq.(1),(2),(6)', ...
             P(fixed,:)=reference(fixed,1:2);
             if isequal(before,fixed),break;end
         end
-        if ~accepted,result=fallback;Q=reference;end
+        if ~accepted
+            result=fallback;Q=reference;returnedS=arcS;
+        else
+            returnedS=[0;cumsum(cellfun(@(p)sum(abs(p(:,1))),pieces(:)))];
+        end
         info=struct('name',name,'passes',numel(runs),'runs',{runs},'accepted',accepted, ...
+            'initial_free_vertices',initialFree,'returned_mileage',returnedS, ...
             'anchored_fraction',mean(fixed),'max_node_displacement',totalMoved, ...
             'returned_input',~accepted||totalMoved<1e-5,'diagnostics',{diagnostics},'returned_knots',Q);
         function [f,g]=objective(z)
@@ -74,4 +98,18 @@ details=struct('reference','Dolgov et al. (2010) Sec.3, Eq.(1),(2),(6)', ...
             g=G(free);
         end
     end
+end
+
+function [s,gear,anchor]=subdivide(edges,directions,parts)
+% Include each requested vertex once, assigning gear to intervals only.
+assert(all(diff(edges)>0) && all(parts>=1) && numel(directions)==numel(parts));
+indices=[1;1+cumsum(parts(:))];
+s=zeros(indices(end),1);gear=zeros(indices(end)-1,1);
+anchor=false(size(s));anchor(indices)=true;
+for k=1:numel(parts)
+    rows=indices(k):indices(k+1);
+    s(rows)=linspace(edges(k),edges(k+1),parts(k)+1)';
+    gear(rows(1:end-1))=directions(k);
+end
+assert(all(diff(s)>0) && all(abs(gear)==1));
 end

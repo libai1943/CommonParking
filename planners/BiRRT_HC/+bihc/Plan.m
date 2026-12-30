@@ -2,13 +2,13 @@ function result=Plan(c)
 % Bidirectional RRT* with the authors' HC+- extension, not an HA* initializer.
 cp.Budget('check');
 bihc.EnsureNative();options=bihc.Config(c.vehicle);result=cp.EmptyResult('BiRRT_HC',c.id,'path');
-previous=rng;restore=onCleanup(@()rng(previous));rng(cp.TrialSeed(options.seed+c.id),'twister');
+previous=rng;restore=onCleanup(@()rng(previous));trialSeed=cp.TrialSeed(options.seed+c.id);rng(trialSeed,'twister');
 polygons=parking.PolygonData(c);v=c.vehicle;body=[v.lw+v.lf v.lr v.lb/2];
 limits=[options.kappa options.sigma];cap=options.hardClearance+options.softClearance;
 t=c.task;start=[t.x0 t.y0 t.theta0 0];goal=[t.xf t.yf t.thetaf 0];
 xy=[start(1:2);goal(1:2);vertcat(polygons.vertices{:})];lower=min(xy)-options.samplePadding;upper=max(xy)+options.samplePadding;
 if any(clearance([start;goal])<=options.hardClearance)
-    result.status.code='endpoint_clearance';result.status.message='A required endpoint violates the paper 0.1 m hard clearance.';return;
+    result.status.code='endpoint_clearance';result.status.message=sprintf('An endpoint violates the configured clearance of %.6g m beyond the planning envelope.',options.hardClearance);return;
 end
 emptyStats=[0 0 0 cap 0 0];trees={newTree(start),newTree(goal)};
 bridges=struct('a',{},'b',{},'controls',{},'stats',{});best=inf;bestControls=zeros(0,3);firstSolution=NaN;rewires=0;iteration=0;clock=tic;
@@ -67,7 +67,7 @@ while toc(clock)<options.seconds&&iteration<options.maxIterations&&~cp.Budget('e
 end
 result.solver=struct('success',isfinite(best),'iterations',iteration,'nodes',[size(trees{1}.q,1),size(trees{2}.q,1)], ...
     'rewires',rewires,'bridges',numel(bridges),'time_to_first_solution_s',firstSolution,'search_time_s',toc(clock),'cost',best, ...
-    'seed',options.seed+c.id);
+    'seed',trialSeed);
 result.diagnostics=struct('options',options,'sample_bounds',[lower;upper],'controls',bestControls,'start',start);
 if isfinite(best)
     cfg=BenchmarkConfig();result.path=bihc.Path(start,bestControls,v,cfg.output.path_spacing_max_m);

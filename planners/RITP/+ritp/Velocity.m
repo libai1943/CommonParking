@@ -7,7 +7,6 @@ B=ritp.Basis(t,T,5,0);D=ritp.Basis(t,T,5,1);DD=ritp.Basis(t,T,5,2);DDD=ritp.Basi
 H=2*(o.velocityWeights(1)*(D(inside,:)'*D(inside,:))+o.velocityWeights(2)*(DD(inside,:)'*DD(inside,:))+o.velocityWeights(3)*(DDD(inside,:)'*DDD(inside,:)));
 Aeq=[B([1 end],:);D([1 end],:);DD([1 end],:)];beq=[0;L;0;0;0;0];
 A=[D(inside,:);-D(inside,:);DD(inside,:);-DD(inside,:)];b=[v.vmax*ones(2*numel(inside),1);v.amax*ones(2*numel(inside),1)];
-options=optimoptions('quadprog','Display','off','OptimalityTolerance',1e-10,'ConstraintTolerance',1e-10,'MaxIterations',500);
 % Six independent endpoint equalities determine all six quintic coefficients.
 % Solve the identical zero-degree-of-freedom QP analytically, in normalized time.
 u=linspace(0,1,6)';shape=10*u.^3-15*u.^4+6*u.^5;

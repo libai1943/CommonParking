@@ -1,0 +1,13 @@
+{
+  "protocol": "live-stage-v1",
+  "stage_limit_s": 100,
+  "initializer": "fresh per call",
+  "timing": "nonoverlapping stage wall times",
+  "random_seed": "261210000+100*case_id+trial",
+  "nodes": 400,
+  "planning_margin_m": 0.01,
+  "scoring": "native success and admission, contact-free executions only",
+  "solver": "CasADi + IPOPT / MA57",
+  "registry_sha256": "ef5e12f6a2b1c4b7573afc9b84aad79721681e1d40d4dc2df988674cc9680c34",
+  "settings_sha256": "d87a3a040e6399971cad6119cf5d3214bfb9a40252ef9c9e56fc81e3a202b6ac"
+}

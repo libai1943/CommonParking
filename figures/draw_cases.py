@@ -31,7 +31,11 @@ def panel(i,row):
     with np.load(HERE/'data'/f'HA_CG_{i:02}_01.npz') as data:
         path=data['path']; t,v,executed,x,y=data['profiles'].T
         assert data['mesh'].shape==(400,3) and np.allclose(data['mesh_t'],np.linspace(0,data['mesh_t'][-1],400))
-    assert np.isclose(t[-1],row['execution_s']) and np.isfinite(path).all()
+    assert np.isfinite(path).all() and row['success']
+    if row['scored']:
+        assert np.isclose(t[-1],row['execution_s'])
+    else:
+        assert row['closed_hit_count']>0 and 'execution_s' not in row
     s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(path[:,:2],axis=0),axis=1))]
     fig=plt.figure(figsize=(10.2,3.54),facecolor='white')
     ax=fig.add_axes([.046,.134,.346,.735]);ax.set_aspect('equal',adjustable='datalim')
@@ -54,7 +58,7 @@ def panel(i,row):
     fig.text(.046,.919,f'{i:02}    HA*+CG   /   Planned footprints',weight='bold',size=11.2)
     fig.add_artist(Line2D([.427,.427],[.1,.932],lw=.8,color='#dae3eb',transform=fig.transFigure))
     fig.text(.473,.919,'Signed speed',weight='bold',size=11.2)
-    fig.text(.957,.919,f'{s[-1]:.2f} m   ·   {t[-1]:.2f} s',ha='right',size=10.4,color=NOTE)
+    fig.text(.957,.919,(f'{s[-1]:.2f} m   ·   {t[-1]:.2f} s' if row['scored'] else f'{s[-1]:.2f} m   ·   Contact'),ha='right',size=10.4,color=NOTE)
     y1=fig.add_axes([.483,.214,.477,.527])
     y1.axhline(0,color='#879eaf',lw=.8)
     y1.fill_between(t,v,0,color='#e7f0fe')
