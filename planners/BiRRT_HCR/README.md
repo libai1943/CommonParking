@@ -2,6 +2,10 @@
 
 The bidirectional tree uses a continuous curvature-rate steering function. [Method reference](https://doi.org/10.1109/IVS.2018.8500653).
 
+The first attempt connects the two roots directly. A feasible connection starts the refinement clock. The registered steering parameters are σ = 1.5 and ρ = 16. Clearance checks use a maximum spacing of 0.04 m. The 0.08 m inflation radius affects the footprint cost grid and imposes no extra hard clearance.
+
+Path ranking weights length, reversals, normalized curvature and mean footprint cost by 1, 2, 1 and 1, respectively. The curvature term integrates absolute curvature over the full path and divides by maximum curvature times path length. The footprint term averages cost over distance. A deadline return can omit final expansion and rewiring counts.
+
 In a [configured MATLAB session](../../SETUP.md#run-one-planner), run from the repository root.
 
 ~~~matlab

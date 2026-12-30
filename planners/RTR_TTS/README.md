@@ -2,6 +2,8 @@
 
 A continuous-curvature construction connects vehicle configurations in narrow spaces. [Method reference](https://doi.org/10.1155/2017/2521638).
 
+Within the benchmark stage budgets, the registered settings allow up to 60 s for global guidance and 35 s for subdivision, with a limit of 1,800 subdivision calls. A feasible guide still requires a successful sequence of local connections.
+
 In a [configured MATLAB session](../../SETUP.md#run-one-planner), run from the repository root.
 
 ~~~matlab

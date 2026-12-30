@@ -1,8 +1,6 @@
 # BackCC
 
-A backward matching procedure constructs continuous-curvature connections along a discrete route.
-
-Use a freshly computed path as the input to the continuous-curvature construction in Sections IV-C and IV-D. The common controller executes the result.
+Working backward from the goal, the planner fits continuous-curvature connections along a freshly searched path, following Sections IV-C and IV-D. For each connection, a local speed cap determines the curvature-rate bound. The planner exports geometry to the common timing procedure. The controller does not receive these local speed caps as additional constraints.
 
 [Source study](https://doi.org/10.1109/TCST.2006.890289) · [Paper and code index](../../protocol/literature_map.csv) · [Results and evaluation](../../README.md#results-by-case)
 

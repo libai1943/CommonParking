@@ -1,8 +1,8 @@
 # SigPark
 
-A chance constraint bounds acceleration under additive uncertainty during time optimization.
+We interpret 0.03 as the scale of the exponential disturbance in the acceleration constraint. With the rate of 0.03 printed alongside Eq. (33), an interval of width 1.5 could contain at most 4.4% of the probability mass, below the required 90%. The deterministic quadrature uses 200,000 equal-probability points and k = 1,500.
 
-Use deterministic quadrature for the acceleration chance constraint. Check obstacle separation on the common fixed map and supply a fresh initial trajectory for each task. The area tolerance is 0.025 m².
+A fresh initial trajectory determines the [edges used in the area tests](../TriangleArea/+triangle/AttachAreaBranches.m). The optimizer keeps them fixed, which can restrict movement around corners. The area tolerance is 0.025 m².
 
 [Source study](https://doi.org/10.1109/TVT.2023.3342421) · [Paper and code index](../../protocol/literature_map.csv) · [Results and evaluation](../../README.md#results-by-case)
 

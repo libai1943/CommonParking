@@ -2,6 +2,8 @@
 
 A nonlinear predictive formulation represents vehicle rotation on the planar motion group. [Method reference](https://doi.org/10.23919/ECC54610.2021.9654872).
 
+For each static task the planner checks endpoint clearance, then runs a fresh hybrid A* search to initialize a single optimization over 399 intervals. The separation margin includes the vehicle radius times the squared wrapped heading change divided by eight. The common tracker executes the resulting reference. These trials assess the static planning subproblem and leave online replanning untested.
+
 In a [configured MATLAB session](../../SETUP.md#run-one-planner), run from the repository root.
 
 ~~~matlab

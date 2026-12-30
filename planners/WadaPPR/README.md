@@ -1,8 +1,8 @@
 # WadaPPR
 
-A feasible parking region identifies straight and circular entry maneuvers and additional reversals.
+The parking possibility region describes entry poses reachable by straight and circular maneuvers. We sample entry headings and turning radii, retain steering holds and add 0.041 m of clearance.
 
-Approximate the region by sampling radii and entry headings and solving the connecting geometry. Retain the requested steering holds. The additional internal margin is 0.041 m.
+If the direct construction fails, this implementation searches for a new approach pose using up to three preliminary commands. Each expansion considers seven curvature settings and distances from 0.5 to 6.5 m at 0.5 m intervals. At each depth the search retains up to 3,700 nodes nearest the goal. Feasible entries are ranked by reversals, entry angle and length, in that order. Eight of the eleven successful plans used preliminary commands.
 
 [Source study](https://doi.org/10.1109/TIE.2002.807690) · [Paper and code index](../../protocol/literature_map.csv) · [Results and evaluation](../../README.md#results-by-case)
 

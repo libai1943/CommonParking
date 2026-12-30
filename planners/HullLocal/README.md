@@ -1,8 +1,6 @@
 # HullLocal
 
-One separating plane per obstacle protects the convex hull of adjacent vehicle poses.
-
-Constrain both sets of vehicle corners against all obstacle vertices on each of the 399 intervals.
+On each of the 399 intervals, a common separating plane for each obstacle constrains the corners of both endpoint footprints against the obstacle vertices. During a turn the rotating body can extend beyond the convex hull of those footprints. The constraint alone cannot certify clearance throughout the interval.
 
 [Source study](https://doi.org/10.1109/TVT.2026.3736614) · [Paper and code index](../../protocol/literature_map.csv) · [Results and evaluation](../../README.md#results-by-case)
 

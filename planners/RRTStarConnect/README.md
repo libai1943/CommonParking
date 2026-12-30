@@ -1,6 +1,6 @@
 # RRTStarConnect
 
-Two sampling trees grow and rewire until the planner constructs a connecting path. Klemm et al. (2015), Sec. III, Algorithms 5, 7 and 8.
+Two trees grow alternately and rewire their branches following Klemm et al. (2015), Sec. III, Algorithms 5, 7 and 8. The first connection starts the refinement clock. Search continues for a cheaper path until the iteration or time limit. A deadline return preserves a complete candidate but can omit the final iteration and node counts.
 
 In a [configured MATLAB session](../../SETUP.md#run-one-planner), run from the repository root.
 

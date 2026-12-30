@@ -1,4 +1,4 @@
-function [primitives,info]=Shorten(start,primitives,c,options,connection)
+function [primitives,info]=Shorten(start,primitives,c,options,connection,result)
 cp.Budget('check');
 clock=tic;initialLength=sum(abs(primitives(:,1)));length=initialLength;failures=0;accepted=0;attempts=0;
 cache=arcCache(start,primitives);
@@ -9,11 +9,16 @@ for iteration=1:options.shortcutIterations
  candidate=wgrrt.Shortest(connection,q(1,:),q(2,:),c.vehicle.kappa_max);newLength=sum(abs(candidate(:,1)));
  if diff(events)-newLength>options.improvementTolerance&&wgrrt.ArcsFree(q(1,:),candidate,c)
   before=parking.SlicePrimitives(primitives,0,events(1));after=parking.SlicePrimitives(primitives,events(2),length);
-  primitives=[before;candidate;after];length=sum(abs(primitives(:,1)));accepted=accepted+1;failures=0;cache=arcCache(start,primitives);
+  primitives=[before;candidate;after];length=sum(abs(primitives(:,1)));accepted=accepted+1;failures=0;
+  wgrrt.CommitPath(c,result,primitives,progress());
+  cache=arcCache(start,primitives);
  else,failures=failures+1;
  end
 end
-info=struct('initial_length',initialLength,'final_length',length,'attempts',attempts,'accepted_shortcuts',accepted,'consecutive_failures',failures,'time_s',toc(clock));
+info=progress();
+ function s=progress()
+  s=struct('initial_length',initialLength,'final_length',length,'attempts',attempts,'accepted_shortcuts',accepted,'consecutive_failures',failures,'time_s',toc(clock));
+ end
 end
 function cache=arcCache(start,pp)
 turn=pp(:,1).*pp(:,2);theta=start(3)+[0;cumsum(turn(1:end-1))];

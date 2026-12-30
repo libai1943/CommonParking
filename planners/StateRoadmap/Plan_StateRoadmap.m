@@ -56,7 +56,7 @@ end
 result.diagnostics.transitionTypes=E(k,4);result.diagnostics.boundCost=sum(E(k,3));
 result.diagnostics.junctions=Q;cfg=BenchmarkConfig();
 result.path=cp.PathFromArcs(q0,arcs,c.vehicle,cfg.output.path_spacing_max_m);
-result.status=struct('success',true,'code','solved','message','Found a conservative multiresolution interval path.');
+result.status=struct('success',true,'code','solved','message','Found a path using numerically screened roadmap intervals.');
 result.solver.success=true;
 end
 

@@ -2,6 +2,8 @@
 
 Safe travel corridors constrain the optimized maneuver. *Maneuver Planning for Automatic Parking with Safe Travel Corridors*, ECC, 2020.
 
+At each of 400 nodes, eight discs on a four-by-two grid cover the vehicle. Each corridor expands in 0.03 m steps up to 3 m per side. If the initial disc center is obstructed, the builder can shift the center used to construct the corridor. This operation leaves the simulated vehicle state unchanged. Eleven tasks used such adjustments, with a largest recorded shift of 0.26 m.
+
 In a [configured MATLAB session](../../SETUP.md#run-one-planner), run from the repository root.
 
 ~~~matlab

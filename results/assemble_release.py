@@ -1,6 +1,7 @@
 """Assemble an independently verifiable checkout from a completed staged run.
 
-Use a separate, new directory. No prior data, replay, binary or figure is copied.
+Use a separate, new directory. Only the independent candidate study is shared
+across releases. No ranked results or command archives are taken from the checkout.
 No git operations are performed.
 """
 import argparse
@@ -41,6 +42,11 @@ def sources():
             continue
         if not path.is_file():
             continue
+        if rel.as_posix() in ('figures/frontiers/README.md', 'figures/frontiers/reconstruct.py',
+                              'figures/frontiers/candidates.csv.gz'):
+            demand(not path.is_symlink() and path.resolve().is_relative_to(ROOT), str(rel))
+            yield rel
+            continue
         if rel.parts[0] in ('figures','results') and not (
                 len(rel.parts)==2 and (path.suffix=='.py' or rel.as_posix()=='results/methods.json')):
             continue
@@ -79,7 +85,7 @@ def build(stage, destination, evidence=None):
     actual = {f.relative_to(stage).as_posix() for f in stage.rglob('*') if f.is_file()}
     demand(actual==set(payload)|{'RELEASE.json'}, 'Untracked or missing staging files')
     expected = {'results/'+s+'.json' for s in ('completeness','initial_states','direction_audit',
-                'input_checks','stage_audit','solver_flags','release_manifest','summary','trials400')}
+                'input_checks','stage_audit','solver_flags','release_manifest','summary','trials400','interpretation')}
     expected.update('figures/data/HA_CG_%02d_01.npz'%i for i in range(1,13))
     expected.update(('results/CommonParking.xlsx','sheetdata.json','result_tables.md'))
     demand(expected <= set(payload), 'Missing new data or workbook')
@@ -112,6 +118,19 @@ def build(stage, destination, evidence=None):
     for doc in (pending/'README.md',pending/'scoring/README.md'):
         doc.write_bytes(doc.read_bytes().replace(b'results/examples/HA_CG_01_01.mat',
                 ('results/examples/'+example.name).encode()))
+    # A full new measurement has a single group. Avoid inheriting observations
+    # specific to the archived timing study in the generated measurement guide.
+    notes = pending / 'protocol' / 'measurements.md'
+    if notes.exists() and 'batches' not in detail:
+        notes.write_bytes((
+            '# Measurement inputs\n\n'
+            'The [manifest](../results/release_manifest.json) records the source and evaluator hashes '
+            'for this campaign. Every planner contributes its entire registered trial set. '
+            'Run `python verify_release.py --replay` to check the publication.\n\n'
+            'Use `python results/interpretation.py` to verify [coverage, terminal pose and reversal counts]'
+            '(../results/interpretation.json). Comparing the final physical pose with the open-loop window '
+            'is descriptive only. Planning success and cost use the [shared rules](../scoring/README.md).\n'
+        ).encode())
     # A local campaign can be inspected before publishing any raw archives.
     doc = pending / 'README.md'
     public = 'The public [trial archives](results/evidence) contain one ZIP per planner. Each attempt has a MATLAB output and a timing and status record. Each admitted attempt also includes the NMPC commands, including runs with contact. The [archive index](results/evidence/portable_index.json) distinguishes original MAT files from portable copies where local working directories and solver-library paths are replaced by a dot. The TDR-OBCA speed QP settings are stored as fields with their original values, so inspecting the record does not require the MATLAB options class. The recorded hashes in the trial ledger refer to the measurement files. The index supplies the hashes of the distributed copies.'

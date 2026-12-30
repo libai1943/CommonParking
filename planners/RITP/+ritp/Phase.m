@@ -1,6 +1,6 @@
 function phase=Phase(reference,gear,c,o)
-% The author's polynomial family permits increasing degree on a failed fit.
-% Both degrees use the same objective, endpoint and common physical checks.
+% This implementation retries the fit beyond the polynomial degrees 3 to 5.
+% Each degree uses the same objective, endpoint and physical checks.
 cp.Budget('check');
 history={};
 degrees=[o.degree:o.maximumDegree o.degree-1:-1:3];

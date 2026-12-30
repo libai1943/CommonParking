@@ -2,6 +2,8 @@
 
 Bidirectional tree expansion uses hybrid-curvature steering. [Method reference](https://doi.org/10.1109/ITSC.2017.8317757).
 
+Before the first random draw, the planner tries to connect the two roots using its hybrid-curvature steering function. A feasible direct connection starts the refinement clock. Different seeds can therefore produce the same initial path. Deadline returns identify the retained path but can omit final expansion and rewiring counts.
+
 In a [configured MATLAB session](../../SETUP.md#run-one-planner), run from the repository root.
 
 ~~~matlab

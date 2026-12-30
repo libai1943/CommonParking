@@ -2,7 +2,9 @@
 
 A reduced initialization recovers the time step before the full trajectory solve.
 
-Start from a single freshly generated route. Apply the reduced initialization and a triangle-area formulation without enumerating alternative homotopy classes. This benchmark measures the reduced-variable initialization for one supplied homotopy class. It does not evaluate the full homotopy enumeration procedure.
+We apply the reduced initialization and a triangle-area formulation to a single freshly searched route. The experiment excludes the separate enumeration of alternative homotopy classes.
+
+In the full solve, the [area test](../TriangleArea/+triangle/AttachAreaBranches.m) keeps the contributing edges from the initialized geometry. This can restrict a move around a corner even when the path stays in the same route class.
 
 [Source study](https://doi.org/10.1109/TIV.2022.3163335) · [Paper and code index](../../protocol/literature_map.csv) · [Results and evaluation](../../README.md#results-by-case)
 

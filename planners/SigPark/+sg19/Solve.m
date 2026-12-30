@@ -1,5 +1,5 @@
 function [trajectory,solver,native]=Solve(c,initial,o)
-% Triangle21's lifted corner variables, Euler equations and area inequalities.
+% Build the SigPark trajectory problem with fixed area branches.
 cp.Budget('check');
 folder=cp.RuntimeDirectory();
 v=c.vehicle;N=o.nodes;polygons=parking.PolygonData(c);M=polygons.count;

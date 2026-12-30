@@ -1,6 +1,6 @@
 function [path,info]=GeometricPath(c,options)
-% Section III-A expressly permits any collision-free holonomic planner.
-% This implementation uses a bidirectional geometric RRT-Connect in SE(2).
+% Try a fresh hybrid A* search first when commonGuide is enabled.
+% Without a guide, test a direct geometric edge before growing two trees.
 cp.Budget('check');
 clock=tic;t=c.task;start=[t.x0 t.y0 t.theta0];goal=[t.xf t.yf t.thetaf];
 info=struct('success',false,'iterations',0,'nodes',2,'time_s',0);path=zeros(0,3);

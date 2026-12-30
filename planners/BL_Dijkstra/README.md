@@ -2,6 +2,8 @@
 
 A discrete nonholonomic search expands feasible vehicle motions using a Dijkstra queue. Barraquand and Latombe, *Nonholonomic Multibody Mobile Robots: Controllability and Motion Planning in the Presence of Obstacles*, Algorithmica, 1993.
 
+The native search stops at the goal cell and retains the actual endpoint. The common evaluator then tests this pose against the admission tolerances. An admitted plan earns an execution score only if the tracked vehicle avoids contact.
+
 In a [configured MATLAB session](../../SETUP.md#run-one-planner), run from the repository root.
 
 ~~~matlab

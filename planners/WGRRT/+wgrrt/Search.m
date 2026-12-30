@@ -1,10 +1,11 @@
-function [graph,report]=Search(W,c,o,connection)
+function [graph,report]=Search(W,c,o,connection,result)
 % Algorithm 5: retain the accumulated start graph, reset only the next goal tree.
 cp.Budget('check');
 clock=tic;graph=struct('q',W(1,:),'from',zeros(0,1),'to',zeros(0,1),'cost',zeros(0,1), ...
  'primitives',{{}},'start',1,'goal',1);members=1;stages=cell(size(W,1)-1,1);
 polygons=parking.PolygonData(c);points=[W(:,1:2);vertcat(polygons.vertices{:})];lower=min(points)-o.padding;upper=max(points)+o.padding;
 report=struct('success',false,'code','not_connected','stages',{{}},'nodes',1,'edges',0,'time_s',0);
+bestLength=Inf;
 for stage=1:size(W,1)-1
  graph.q(end+1,:)=W(stage+1,:);goal=size(graph.q,1);S=members;G=goal;joined=false;initialCount=size(graph.q,1);tested=0;samples=0;
  delta=W(stage+1,:)-W(stage,:);delta(3)=atan2(sin(delta(3)),cos(delta(3)));
@@ -25,7 +26,11 @@ for stage=1:size(W,1)-1
     if node==0,graph.q(end+1,:)=target;node=size(graph.q,1);G(end+1)=node;else,joined=true;end %#ok<AGROW>
     add(nearG,node,pp);
     if joined&&stage==size(W,1)-1
-     graph.goal=goal;[complete,~]=wgrrt.ValuePath(graph);cp.SaveNativePath(c,'WGRRT',complete);cp.Budget('first');
+     graph.goal=goal;[complete,value]=wgrrt.ValuePath(graph);
+     if value.length<bestLength
+      result.solver.value_iteration=value;result.diagnostics.graph=graph;
+      wgrrt.CommitPath(c,result,complete);bestLength=value.length;
+     end
     end
    end
   end

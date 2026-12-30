@@ -1,8 +1,8 @@
 # HuaTunnel
 
-Circular tunnels bound the trajectory during exterior-penalty optimization.
+We substitute a fresh hybrid A* search for the paper’s graph search. The resulting route initializes the circular tunnels. At each node the planner probes eight rays for each of the eight covering discs. A blocked disc receives zero tunnel radius. The sampled radii constrain the optimization but cannot certify clearance between nodes.
 
-Substitute a freshly searched route for the paper's graph search. Accumulate the tunnel residuals of the eight covering discs.
+The penalty loop allows up to three solves. Each retry starts from the preceding iterate of the same call. The planner checks the resulting vehicle footprint separately.
 
 [Source study](https://doi.org/10.1109/TITS.2024.3358380) · [Paper and code index](../../protocol/literature_map.csv) · [Results and evaluation](../../README.md#results-by-case)
 

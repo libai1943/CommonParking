@@ -2,6 +2,8 @@
 
 Lightweight iterative optimization updates the trajectory and its collision constraints. [Method reference](https://doi.org/10.1109/TITS.2021.3109011).
 
+The optimizer builds corridors for eight discs on a four-by-two grid at 400 nodes. If hybrid A* search returns an explicit partial path with a valid frontier, a two-dimensional A* search can supply the tail. A complete path rejected by the swept-body check is ineligible for this step. None of the twelve recorded calls used tail completion.
+
 In a [configured MATLAB session](../../SETUP.md#run-one-planner), run from the repository root.
 
 ~~~matlab

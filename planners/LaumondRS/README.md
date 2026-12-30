@@ -1,6 +1,10 @@
 # LaumondRS
 
-Nonholonomic local connections use Reeds-Shepp motions. [Method reference](https://doi.org/10.1109/70.326564).
+Nonholonomic local connections use Reeds–Shepp motions. [Method reference](https://doi.org/10.1109/70.326564).
+
+The registered front end samples a fresh hybrid A* search path at intervals of at most 0.3 m. If that search fails, it tries a direct geometric edge and then a bidirectional tree. The local planner tests the shortest Reeds–Shepp motion between the guide endpoints. When blocked, it bisects the guide and repeats this test on each half.
+
+The remaining time limits randomized shortening. On a deadline return, the local diagnostics can omit the guide source and subdivision statistics. The stage evidence still records the initial search.
 
 In a [configured MATLAB session](../../SETUP.md#run-one-planner), run from the repository root.
 

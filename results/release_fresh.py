@@ -20,6 +20,7 @@ from local_tracking import evaluate, reference_matrix, ENGINE
 from evaluate import verify_case, replay, OPT
 from submission import submitted
 from direction_audit import summarize
+from interpretation import summarize as coverage_diagnostics
 from render_tables import render_tables
 from workbook_data import sheet_data
 import numpy as np
@@ -128,7 +129,8 @@ def audits(rows, totals):
     flags = {trial_key(row):dict(native_success=row['native_success'],native_code=row['native_code'],
              admitted=row['success'],**row['solver_evidence']) for row in rows if row['solver_evidence']}
     return dict(completeness=status,input_checks=inputs,initial_states=starts,
-                direction_audit=summarize(rows),stage_audit=clock,solver_flags=flags)
+                direction_audit=summarize(rows),stage_audit=clock,solver_flags=flags,
+                interpretation=coverage_diagnostics(rows))
 
 
 def examples(run, output, rows):

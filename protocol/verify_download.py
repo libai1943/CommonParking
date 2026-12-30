@@ -38,3 +38,22 @@ if archives.is_dir():
     subprocess.run([sys.executable,'-B',str(root/'results/trial_evidence.py'),'--verify','--archives',str(archives)],check=True)
 else:
     print('Local checkout without archived runs. No archive replay or verification performed.')
+
+# The lightweight launcher can audit source identities without MATLAB, NumPy or SciPy.
+report = json.loads((root / 'results/release_manifest.json').read_bytes())
+if 'batches' in report:
+    from source_manifest import source_manifest
+    from measurement_sources import validate_batches
+    live = source_manifest()
+    check(report['sources'] == live, 'Unexpected source tree')
+    files = report['published_evaluator_files']
+    check(all((root / n).resolve().is_relative_to(root) and
+              hashlib.sha256((root / n).read_bytes()).hexdigest() == sha
+              for n,sha in files.items()), 'Evaluator files')
+    by_planner = validate_batches(report, live, files, trials)
+    for row in trials:
+        policy, stamp, implementation = by_planner[row['planner']]
+        check(row['run_sha256'] == stamp and row['planner_source_sha256'] == implementation and
+              row['configuration_id'] == policy['configuration_id'] and
+              row['frozen_manifest_sha256'] == policy['frozen_manifest_sha256'], 'Trial source mismatch')
+    print('All trial, planner and measurement source identities verified.')

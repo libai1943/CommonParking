@@ -21,6 +21,20 @@ A planner must return a complete motion within each applicable stage deadline, r
 * Only a geometric path needs a clock. Its forward and reverse runs receive separate acceleration-limited speed profiles. Direction changes require rest. A curvature jump within one run can change the geometric steering reference without inserting a stop. The chassis always obeys the steering-rate bound. A timed reference retains its clock, including explicit steering at rest.
 * Planning wall time includes the solver and all task-specific initialization. Each charged interval is counted once. A single-stage call has 100 s. In a two-stage call, task-specific initialization and the downstream solver each have 100 s. For example, 75 s of search followed by 80 s of refinement is allowed. The charged time is 155 s. Each invocation performs its own task-dependent computation, including any applicable search and swept-body check. Compilation and feedback simulation are excluded from planning time.
 
+### Limits of the sample checks
+
+Admission bounds recorded samples and their increments. It does not certify that a continuous bicycle trajectory can pass through every recorded state at its assigned time. The following checks use the submitted states directly. They leave the tracking reference and scores unchanged.
+
+| Archived trial | Check on the reference | Tracked execution |
+|---|---|---|
+| TDR_OBCA, task 8 | All 400 poses clear. At 19.953733 s, linear pose interpolation between samples 335 and 336 overlaps obstacle 5. | Zero contact frames |
+| TDR_OBCA, task 11 | All 400 poses clear. At 2.460557 s, interpolation between samples 43 and 44 overlaps obstacle 4. | Zero contact frames |
+| LIOM, task 7 | Samples 239 and 240 are 49.17 mm apart. With their two recorded speeds and an acceleration bound of 1.001 m/s², the maximum travel is 33.77 mm. | Zero contact frames |
+
+The first two checks concern the reference geometry. The third assumes exact endpoint velocities. The common controller can deviate from the reference. These selected examples illustrate what the tests establish and give no estimate of the prevalence of such differences. From the repository root, run `python tests/check_reference_witnesses.py` against the public MAT archives.
+
+For a larger set of examples, supply the `receipts/references` directory from a full archive replay using `--references PATH --examples`. The script checks 17 examples of reference overlap (four at timed reference samples and thirteen between samples) and 18 examples of displacement exceeding a two-speed acceleration bound by more than 2 mm. One record appears in both lists. These are selected examples from the published archive. They do not reconstruct motion from interpolated control signals.
+
 ## Gear-by-gear feedback
 
 **Path directions.** Each native `gear` entry gives the direction (+1 or −1) of one path edge. Consecutive edges of the same sign form a run. The first pose, every sign change and the last pose give the one-based breakpoints. The [schedule builder](gear_segments.py) checks any supplied `cusp_indices` against them and stores `leg_signs`, `native_cusp_indices` and `native_cusp_poses`. A separately sampled collision mesh leaves these breakpoints unchanged. The timed speed signs, after ignoring magnitudes up to 10⁻¹⁰ m/s, must reproduce the entire native sequence. Timed breakpoints must match the submitted poses within 5 cm in planar distance and 1° in wrapped heading.
@@ -80,6 +94,10 @@ Every attempt contributes its planning time. For a scored run the endpoint error
 * **Tracking** contributes 10,000 (A + G) (1 + 10,000 r²). A sums unsigned triangle areas between corresponding reference and executed segments. G is the time mean of Δx² + Δy² + (2.8 wrap(Δθ))². Here r is the untraveled fraction of reference mileage at the last match.
 
 The total J is the sum of these five contributions. The controller's prediction objective guides the simulated drive. The evaluator computes J only after screening the full drive.
+
+The remaining-distance fraction uses the last match on the reference. It does not accumulate distance left unmatched at earlier reversals. The controller carries the actual stopped vehicle state into the next run.
+
+The [direction audit](../results/direction_audit.json) counts physical reversals over all simulated runs in `executed_reversals`. For the same set of scored runs, compare `executed_reversals_scored` with `charged_reversals`. The two counters use different speed thresholds.
 
 **Reading the tracking cost.** If the vehicle stops with 1% of the reference distance left, the factor 1 + 10,000 r² doubles the tracking term for the same A and G. At 2% it multiplies that term by five. The [trial ledger](../results/trials400.json) lists the measured gaps, remaining fraction and cost components for each scored execution.
 

@@ -175,6 +175,8 @@ def check_meta(raw, row, tag):
     meta = json.loads(raw)
     require(all(meta[k]==row[k] for k in ('planner','case_id','trial','seed','planner_source_sha256',
                                           'configuration_id','frozen_manifest_sha256')),tag+' metadata identity')
+    if 'serialized_mat_sha256' in meta:
+        require(meta['serialized_mat_sha256']==row['source_sha256'],tag+' serialized source hash')
     require(not PRIVATE.search(json.dumps(meta,ensure_ascii=False).replace('\\\\','\\')),tag+' private metadata')
     require(set(meta) <= {'planner','case_id','trial','seed','planner_source_sha256','configuration_id',
            'frozen_manifest_sha256','stage_kind','budget_ms','solver_stage_s','seed_search_s','guidance_s',

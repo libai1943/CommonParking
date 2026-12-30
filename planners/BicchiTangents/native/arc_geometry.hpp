@@ -1,5 +1,5 @@
 #pragma once
-// Exact convex-body arc geometry, shared mathematical construction with DPGrid.
+// Convex-body geometry for collision checks along circular arcs.
 // Own source; no external code. This copy keeps the planner self-contained.
 #include "mex.h"
 #include <algorithm>

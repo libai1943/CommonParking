@@ -77,7 +77,7 @@
     "citation": "Fernando Gómez-Bravo et al., “Continuous curvature path generation based on β-spline curves for parking manoeuvres,” Robotics and Autonomous Systems, 2008.",
     "doi": "10.1016/j.robot.2007.08.004",
     "trials": 1,
-    "adaptation": "Supply a freshly generated arc chain to the spline stage and preserve direction changes. Check the resulting trajectory at its native samples.",
+    "adaptation": "Supply a freshly generated arc chain to the spline stage and preserve direction changes. Check the resulting trajectory at its native samples. If a run permits no positive spline spacing above the numerical cutoff, report a fit failure.",
     "source_key": "A0080"
   },
   {
@@ -181,7 +181,7 @@
     "citation": "Bai Li et al., “Mixed-Integer and Conditional Trajectory Planning for an Autonomous Mining Truck in Loading/Dumping Scenarios: A Global Optimization Approach,” IEEE Transactions on Intelligent Vehicles, 2023.",
     "doi": "10.1109/TIV.2022.3214777",
     "trials": 1,
-    "adaptation": "Apply the truck model to the benchmark passenger car. Evaluate up to 200 target candidates with distinct forward and reverse actions, then refine only the selected candidate on the common mesh. The search alone adds 0.096 m per side.",
+    "adaptation": "Apply the truck model to the benchmark passenger car. Evaluate up to 200 target candidates with distinct forward and reverse actions, then refine only the selected candidate on the common mesh. The search adds 0.096 m per side and penalizes intermediate gear runs below 0.6 m. The optimizer imposes no minimum run length.",
     "source_key": "A0174"
   },
   {
@@ -543,7 +543,7 @@
     "category": "Numerical Optimization-Based Motion Planning",
     "in_narrative": true,
     "in_corpus": true,
-    "description": "Virtual protection frames and corner connectors bound the swept vehicle footprint between adjacent trajectory samples.",
+    "description": "Virtual protection frames and corner connectors approximate the swept vehicle footprint between adjacent trajectory samples.",
     "citation": "Zhiming Zhang et al., “A guaranteed collision-free trajectory planning method for autonomous parking,” IET Intelligent Transport Systems, 2021.",
     "doi": "10.1049/itr2.12028",
     "trials": 1,
@@ -558,7 +558,7 @@
     "citation": "Yebin Wang, Devesh K. Jha, and Yukiyasu Akemi, “A two-stage RRT path planner for automated parking,” IEEE International Conference on Automation Science and Engineering, 2017.",
     "doi": "10.1109/COASE.2017.8256153",
     "trials": 30,
-    "adaptation": "Add 100 nodes per stage up to 500, using an 8 m neighborhood for the waypoint graph. Time the resulting circular primitives by direction run."
+    "adaptation": "Add 100 nodes per stage up to 500, using an 8 m neighborhood for the waypoint graph. Check the full swept path and terminal pose before saving an improvement. Time the resulting circular primitives by direction run."
   },
   {
     "planner": "WadaPPR",

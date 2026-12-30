@@ -1,6 +1,6 @@
 # Sinusoid_RTR
 
-The connector applies sinusoidal steering for nonholonomic motion. [Method reference](https://doi.org/10.1109/CDC.1990.203994).
+The [global rotation–translation planner](https://doi.org/10.1155/2017/2521638) searches for a route around the obstacles on each call. The [sinusoidal steering law](https://doi.org/10.1109/CDC.1990.203994) connects local configurations. The connector tests both signs and reduced amplitudes, compares feasible connections by length and subdivides the guide when a local connection fails.
 
 In a [configured MATLAB session](../../SETUP.md#run-one-planner), run from the repository root.
 

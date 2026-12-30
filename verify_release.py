@@ -172,16 +172,7 @@ def verify_manifest(rows):
     sources=source_manifest()
     assert m['sources']==sources, 'Planner sources, cases or live protocol differ from the run'
     assert m['methods_sha256']==digest(root/'results/methods.json')
-    policy, complete=m['evaluator'],m['complete']
-    assert policy['controller']==cfg and policy['engine_sha256']==ENGINE
-    measured=m.get('measurement')
-    if measured is None:
-        measured_id=sources['manifest']
-    else:
-        measured_id=measurement_id(measured, policy, sources)
-    assert policy['frozen_manifest_sha256']==measured_id
-    assert policy['configuration_id'].strip() and is_sha(policy['nmpc_binary_sha256'])
-    for k in ('python','numpy','scipy','platform'):assert policy[k].strip()
+    complete=m['complete']
     # Check the shipped source files. A verification host need not have the
     # same binary or Python build as the computer that produced the ledger.
     names={'scoring/'+s for s in (
@@ -194,25 +185,43 @@ def verify_manifest(rows):
     names.update(p.relative_to(root).as_posix() for p in (root/'scoring/evaluation_timing').rglob('*.m'))
     names.update(p.relative_to(root).as_posix() for p in (root/'cases').glob('Case*.mat'))
     shipped={n:digest(root/n) for n in names}
-    if measured is None:
-        assert policy['files']==shipped, 'Evaluator provenance differs'
+    if 'batches' in m:
+        from measurement_sources import validate_batches
+        identities = validate_batches(m, sources, shipped, rows)
+        assert 'run_sha256' not in complete
+        policies = [g['evaluator'] for g in m['batches'].values()]
     else:
-        assert m['published_evaluator_files']==shipped, 'Current evaluation files differ'
+        policy = m['evaluator']
+        measured = m.get('measurement')
+        if measured is None:
+            measured_id = sources['manifest']
+            assert policy['files']==shipped, 'Evaluator provenance differs'
+        else:
+            measured_id = measurement_id(measured, policy, sources)
+            assert m['published_evaluator_files']==shipped, 'Current evaluation files differ'
+        assert policy['frozen_manifest_sha256']==measured_id
+        stamp=hashlib.sha256(encode(policy)).hexdigest()
+        assert stamp==complete['run_sha256']
+        identities={p:(policy,stamp,value) for p,value in sources['planners'].items()}
+        policies=[policy]
+    for policy in policies:
+        assert policy['controller']==cfg and policy['engine_sha256']==ENGINE
+        assert policy['configuration_id'].strip() and is_sha(policy['nmpc_binary_sha256'])
+        for k in ('python','numpy','scipy','platform'):assert policy[k].strip()
         assert set(policy['files'])==names
-        # The task geometry, controller and physical model must agree exactly.
         for n in names:
             if n.startswith('cases/') or n in ('BenchmarkConfig.m','LoadCase.m','scoring/tracker_settings.json'):
                 assert policy['files'][n]==shipped[n], ('Changed evaluation input',n)
-    stamp=hashlib.sha256(encode(policy)).hexdigest()
-    assert stamp==complete['run_sha256'] and not complete['planner_exceptions']
+    assert not complete['planner_exceptions']
     assert complete['attempts']==complete['expected']==len(rows)==len(registry())
     assert complete['trials_sha256']==digest(root/'results/trials400.json')
     assert complete['summary_sha256']==digest(root/'results/summary.json')
     assert Counter(r['disposition'] for r in rows)==complete['outcomes']
     for r in rows:
+        policy, stamp, implementation = identities[r['planner']]
         assert r['configuration_id']==policy['configuration_id']
-        assert r['frozen_manifest_sha256']==measured_id and r['run_sha256']==stamp
-        assert r['planner_source_sha256']==sources['planners'][r['planner']]
+        assert r['frozen_manifest_sha256']==policy['frozen_manifest_sha256'] and r['run_sha256']==stamp
+        assert r['planner_source_sha256']==implementation
         for field in ('source_sha256','metadata_sha256','receipt_sha256'):
             assert is_sha(r[field]),(trial_key(r),field)
         if 'reference_sha256' in r:assert is_sha(r['reference_sha256'])

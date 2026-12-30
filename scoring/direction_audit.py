@@ -23,6 +23,9 @@ def summarize(rows):
             largest_opposite_speed_mps=max(r['direction_violation_mps'] for r in group),
             executed_reversals=sum(r['executed_reversals'] for r in group),
             scored=sum(r['scored'] for r in group),
+            executed_reversals_scored=sum(r['executed_reversals'] for r in group if r['scored']),
+            scored_with_different_counts=sum(r['executed_reversals'] != r['gear_changes']
+                                             for r in group if r['scored']),
             charged_reversals=sum(r['gear_changes'] for r in group if r['scored']),
             trials_with_clock_release=sum(bool(r['fixed_point_releases']) for r in group),
             clock_releases=sum(len(r['fixed_point_releases']) for r in group),

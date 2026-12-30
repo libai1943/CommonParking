@@ -1,8 +1,6 @@
 # PointGap
 
-Two parallel planes bound a separating gap at each configuration.
-
-Fit an independent plane direction and midpoint for each pose and obstacle. Check all vehicle corners and polygon vertices.
+For each vehicle pose and obstacle, the optimizer fits a unit normal and a midpoint offset. The two supports are 0.025 m apart, with half the gap on either side of the midpoint. This clearance applies at the nodes. The objective weights time, squared acceleration and squared steering rate by 1, 1 and 2, respectively.
 
 [Source study](https://doi.org/10.1109/TTE.2024.3480141) · [Paper and code index](../../protocol/literature_map.csv) · [Results and evaluation](../../README.md#results-by-case)
 

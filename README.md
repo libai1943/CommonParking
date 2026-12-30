@@ -6,7 +6,7 @@
 
 CommonParking tests 50 planners on the same twelve static parking tasks. **Success** measures whether the planner returned an admissible open-loop solution. **Cost and loss** compare contact-free executions under a common controller. **Planning time** is reported separately for every attempt.
 
-The [survey subset](survey/README.md) contains 38 planners drawn from the 167 studies reviewed in detail. Twelve other planners come from the wider collection of 805 studies. The [workbook](results/CommonParking.xlsx?raw=true) contains all 50 planners, with individual attempts below each case table.
+The [survey subset](survey/README.md) contains the 38 planners that cite at least one of the 167 studies reviewed in detail. The other 12 draw exclusively on studies from the broader collection of 805. The [paper-to-code index](protocol/literature_map.csv) lists every source for methods drawing on multiple studies. The [workbook](results/CommonParking.xlsx?raw=true) contains all 50 planners, with individual attempts below each case table.
 
 **Windows quick start**  ·  [Installation and commands](SETUP.md#quick-start-on-windows)
 
@@ -52,8 +52,10 @@ The evaluator admits a plan, simulates its execution and scores the resulting dr
 
 **Success = admitted calls ÷ all calls.** Each deterministic planner runs once per task. Each randomized planner runs 30 times per task with recorded seeds. Missing, late and invalid outputs count as unsuccessful calls. Rejected calls have no execution time, cost or loss.
 
+An admitted plan can lead to contact during tracking. An execution without contact can still finish outside the open-loop pose tolerances. The score charges final pose errors continuously. Read mean loss together with the number of tasks that contributed scores.
+
 1. **Finish each planning stage within 100 s.** The planner must report a complete result that meets the applicable termination or progress criterion. A failed solver iterate alone cannot qualify. The [output adapter](scoring/ExportSceneReferences.m) checks the selected candidate, and the [solver report](results/solver_flags.json) records the outcomes.
-2. **Connect the prescribed poses.** The submitted start pose and the timed reference must match the task start within 10⁻⁶ in metres and radians, with starting speed within 10⁻⁶ m/s of zero. At the open-loop goal the absolute error must be at most 5 cm in each coordinate and at most 1° in wrapped heading. The final speed must be within 0.01 m/s of rest. The [validity checks](scoring/local_tracking.py) reject malformed samples, disconnected segments, impossible travel times and motion limits exceeded beyond the common numerical tolerance of 0.001 in each quantity’s SI units. The initial state has the stricter tolerances given here.
+2. **Connect the prescribed poses.** The submitted start pose and the timed reference must match the task start within 10⁻⁶ in metres and radians, with starting speed within 10⁻⁶ m/s of zero. At the open-loop goal the absolute error must be at most 5 cm in each coordinate and at most 1° in wrapped heading. The final speed must be within 0.01 m/s of rest. The [validity checks](scoring/local_tracking.py) check sample integrity, adjacent increments, a lower bound on travel time and motion limits. The numerical tolerance on physical bounds is 0.001 in each quantity’s SI units. The initial state has the stricter tolerances given here.
 3. **Check the start and the submitted footprints.** The timed reference must start with the front wheels straight (numerical tolerance 10⁻⁶ rad). Any contact at a submitted configuration disqualifies the plan. A rejected trial contributes its planning time and receives no execution cost or loss.
 
 The vehicle has a 2.8 m wheelbase, 0.96 m front overhang, 0.929 m rear overhang and 1.942 m width. Speed is bounded by 2.5 m/s in either direction, acceleration by 1 m/s², steering angle by 0.7 rad and steering rate by 0.5 rad/s. The base planning envelope extends each side by 1 cm. Some planners use additional internal search margins. Both collision tests use the uninflated physical rectangle.
@@ -68,7 +70,7 @@ The vehicle has a 2.8 m wheelbase, 0.96 m front overhang, 0.929 m rear overhang 
 | Closed loop · q | The simulated bicycle advances in steps of at most 1 ms during both feedback updates and the final stopping sequence. The contact fraction q counts executed frames in contact divided by all executed frames, including the first and last. |
 | Contact | The [separating-axis test](scoring/scene_geometry.py) checks each vehicle rectangle against the obstacle polygons. Touching counts as contact. A sample touching two obstacles counts once. Both p and q lie between zero and one. |
 
-Only the submitted configurations enter the open-loop check. The execution check covers the entire simulated motion.
+Only the submitted configurations enter the open-loop collision test. The timed tracking reference can differ from these samples or cross an obstacle between them. The tracked vehicle can still clear that obstacle. Execution contact is checked separately at every simulated frame. [Three worked examples](scoring/README.md#limits-of-the-sample-checks) illustrate these distinctions.
 
 ### Timing a path
 
@@ -133,7 +135,13 @@ The [runner](RunPlanner.m) records the first interval in **seed_search_s** or **
 
 The seed is `261210000 + 100 × case_id + trial`, with indices starting at one. A randomized planner may connect directly before its first draw, or select the same path after different searches. The [trial records](results/trials400.json) expose action, search and shortcut counts where the planner provides them. For methods using the anytime clock, first_solution_s and current_deadline_s refer to the active stage alone. Run [the repeat audit](tests/audit_repeats.py) to compare seeds, control hashes and scored outcomes. Each implementation uses the same [settings](protocol/selected_settings.json) across all cases. These settings were adapted on the twelve cases. The figures and scores describe this benchmark and the recorded implementations.
 
+A seed fixes the pseudorandom stream. A time limit can stop two runs at different points in that stream. Parallel completion order can also change the candidates available at the deadline. The archived path or trajectory identifies the outcome of that call.
+
 [Scoring code](scoring/local_tracking.py) · [Tracker weights](scoring/tracker_settings.json) · [Reference construction](evaluation/+cpe/MakeReference.m) · [Aggregation code](scoring/aggregate.py) · [Protocol details](scoring/README.md)
+
+### Cost improvements within a call
+
+The [candidate records and plotting code for Figure 10](figures/frontiers/README.md) come from a separate timed experiment. The curves follow the best scored candidate within each call. The comparison tables below use final outputs only.
 
 ## Results by case
 
@@ -178,7 +186,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |CaoNeighbor|Numerical optimization|83.52|2,018.276|1/1|100.0%|1.104|18.909|1,890.857|17.165|0|0|0|6.113|1.396|102.744|
 |WadaPPR|Geometric|86.54|2,051.504|1/1|100.0%|0.062|19.914|1,991.408|27.130|0|0|0|0.796|0.168|32.001|
 |TDR_OBCA|Numerical optimization|99.92|2,198.622|1/1|100.0%|3.153|17.463|1,746.283|27.650|0|0|0|18.300|111.314|295.076|
-|BetaPark|Geometric|104.72|2,251.434|1/1|100.0%|0.174|22.186|2,218.576|26.521|0|0|0|3.002|0.479|2.857|
+|BetaPark|Geometric|104.72|2,251.434|1/1|100.0%|1.801|22.186|2,218.576|26.521|0|0|0|3.002|0.479|2.857|
 |TEB|Sampling and search|109.70|2,306.193|30/30|100.0%|4.778|22.751|2,275.128|26.807|0|0|0|0.530|0.012|3.717|
 |IPDDP|Numerical optimization|112.68|2,338.939|1/1|100.0%|1.262|21.894|2,189.357|21.252|0|0|0|19.180|7.673|101.477|
 |HA&#42;+CG|Sampling and search|113.04|2,342.888|1/1|100.0%|2.024|23.125|2,312.479|27.991|0|0|0|0.969|0.169|1.281|
@@ -201,7 +209,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |RRTStarConnect|Sampling and search|1,233.23|14,662.144|30/30|100.0%|0.067|22.283|2,228.308|38.668|0|20|0|975.428|649.417|10,770.322|
 |PrAC|Sampling and search|1,353.72|15,987.314|1/1|100.0%|0.160|19.978|1,997.781|32.463|0|0|0|1,633.707|646.072|11,677.290|
 |LaumondRS|Geometric|16,314.62|180,519.676|30/30|100.0%|0.166|17.332|1,733.184|24.699|0|5|0|2,197.903|3,935.150|172,628.739|
-|WGRRT|Sampling and search|17,522.37|193,801.868|30/30|100.0%|0.238|40.849|4,084.875|66.445|0|19|0|3,533.704|3,709.136|182,407.708|
+|WGRRT|Sampling and search|16,807.26|185,937.474|30/30|100.0%|0.351|41.918|4,191.829|68.329|0|20|0|3,786.438|3,560.302|174,330.576|
 |H_OBCA|Numerical optimization|—|—|1/1|100.0%|2.426|—|—|—|0|1|0|—|—|—|
 |BOMP|Numerical optimization|—|—|1/1|100.0%|8.158|—|—|—|0|1|0|—|—|—|
 |OSEHS|Sampling and search|—|—|1/1|100.0%|16.610|—|—|—|0|1|0|—|—|—|
@@ -240,7 +248,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |LIOM|Numerical optimization|105.64|2,723.146|1/1|100.0%|8.864|25.541|2,554.093|53.282|0|0|0|30.493|8.141|77.137|
 |HA&#42;+CG|Sampling and search|106.33|2,732.212|1/1|100.0%|7.183|26.880|2,688.007|35.793|0|0|0|1.650|0.037|6.724|
 |IPDDP|Numerical optimization|107.92|2,753.320|1/1|100.0%|6.418|25.662|2,566.169|21.295|0|0|0|41.074|13.005|111.776|
-|BetaPark|Geometric|107.97|2,753.958|1/1|100.0%|6.036|27.097|2,709.730|34.268|0|0|0|5.006|1.281|3.673|
+|BetaPark|Geometric|107.97|2,753.958|1/1|100.0%|11.423|27.097|2,709.730|34.268|0|0|0|5.006|1.281|3.673|
 |HuaTunnel|Numerical optimization|136.45|3,131.113|1/1|100.0%|12.944|28.766|2,876.555|45.940|0|0|0|26.084|13.084|169.450|
 |BackCC|Sampling and search|137.26|3,141.886|1/1|100.0%|6.007|30.854|3,085.431|50.114|0|0|0|2.701|1.392|2.247|
 |GearQP|Sampling and search|190.56|3,847.667|1/1|100.0%|8.481|35.573|3,557.345|25.308|0|0|0|41.237|11.325|212.452|
@@ -256,7 +264,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |RTR_TTS|Geometric|2,097.51|29,099.750|24/30|80.0%|2.776|288.038|28,803.759|253.976|0|0|0|2.326|1.015|38.674|
 |LaumondRS|Geometric|3,806.99|51,736.868|30/30|100.0%|6.208|26.184|2,618.400|40.638|0|27|0|1,161.866|2,206.135|45,709.829|
 |HJBA|Sampling and search|4,409.64|59,717.324|30/30|100.0%|43.200|23.058|2,305.847|35.759|0|24|0|1,045.409|2,182.915|54,147.394|
-|WGRRT|Sampling and search|10,188.28|136,238.835|27/30|90.0%|1.769|55.832|5,583.199|87.379|0|26|0|1,146.448|4,808.495|124,613.314|
+|WGRRT|Sampling and search|10,188.28|136,238.835|27/30|90.0%|1.982|55.832|5,583.199|87.379|0|26|0|1,146.448|4,808.495|124,613.314|
 |H_OBCA|Numerical optimization|—|—|1/1|100.0%|8.112|—|—|—|0|1|0|—|—|—|
 |BOMP|Numerical optimization|—|—|1/1|100.0%|15.004|—|—|—|0|1|0|—|—|—|
 |TDR_OBCA|Numerical optimization|—|—|1/1|100.0%|15.377|—|—|—|0|1|0|—|—|—|
@@ -306,7 +314,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |WadaPPR|Geometric|86.87|1,849.894|1/1|100.0%|0.030|18.141|1,814.113|21.016|0|0|0|7.026|2.69e-05|7.739|
 |LIOM|Numerical optimization|89.23|1,873.195|1/1|100.0%|7.619|17.000|1,700.000|18.529|0|0|0|66.053|13.043|75.571|
 |TEB|Sampling and search|97.80|1,958.102|30/30|100.0%|4.660|19.298|1,929.821|20.220|0|0|0|0.230|0.105|7.727|
-|BetaPark|Geometric|99.56|1,975.468|1/1|100.0%|0.104|19.431|1,943.144|20.576|0|0|0|3.087|0.701|7.960|
+|BetaPark|Geometric|99.56|1,975.468|1/1|100.0%|0.164|19.431|1,943.144|20.576|0|0|0|3.087|0.701|7.960|
 |HA&#42;+CG|Sampling and search|105.67|2,035.984|1/1|100.0%|2.932|19.670|1,966.966|20.463|0|0|0|4.047|0.320|44.188|
 |IPDDP|Numerical optimization|109.81|2,076.975|1/1|100.0%|0.984|19.961|1,996.057|8.800|0|0|0|19.965|1.702|50.450|
 |VPF|Numerical optimization|129.29|2,269.818|1/1|100.0%|3.075|22.350|2,235.037|14.394|0|0|0|2.489|4.306|13.591|
@@ -329,7 +337,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |IMPlanner|Sampling and search|754.09|8,454.752|1/1|100.0%|0.122|22.266|2,226.551|44.730|0|0|0|1,290.650|638.074|4,254.747|
 |HJBA|Sampling and search|815.12|9,058.908|30/30|100.0%|22.702|17.264|1,726.448|26.362|0|1|0|103.066|139.574|7,063.457|
 |LaumondRS|Geometric|1,336.37|14,218.831|30/30|100.0%|0.113|13.656|1,365.600|19.660|0|5|0|389.921|1,116.752|11,326.897|
-|WGRRT|Sampling and search|1,600.77|16,836.206|30/30|100.0%|2.109|44.947|4,494.729|74.959|0|24|0|120.156|227.891|11,918.471|
+|WGRRT|Sampling and search|1,600.77|16,836.206|30/30|100.0%|2.291|44.947|4,494.729|74.959|0|24|0|120.156|227.891|11,918.471|
 |BL_Dijkstra|Sampling and search|—|—|1/1|100.0%|10.109|—|—|—|0|1|0|—|—|—|
 |STC|Numerical optimization|—|—|0/1|0.0%|4.111|—|—|—|0|—|—|—|—|—|
 |OSEHS|Sampling and search|—|—|0/1|0.0%|97.149|—|—|—|0|—|—|—|—|—|
@@ -368,7 +376,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |JuniorCG|Sampling and search|71.22|1,784.714|1/1|100.0%|0.064|17.589|1,758.885|20.004|0|0|0|0.206|0.193|5.426|
 |HuaTunnel|Numerical optimization|76.68|1,841.617|1/1|100.0%|5.744|16.940|1,693.996|12.369|0|0|0|19.952|23.552|91.749|
 |CaoNeighbor|Numerical optimization|79.76|1,873.656|1/1|100.0%|0.944|17.459|1,745.903|12.081|0|0|0|13.165|6.495|96.011|
-|BetaPark|Geometric|86.76|1,946.634|1/1|100.0%|0.056|19.174|1,917.394|21.544|0|0|0|2.270|0.579|4.847|
+|BetaPark|Geometric|86.76|1,946.634|1/1|100.0%|0.179|19.174|1,917.394|21.544|0|0|0|2.270|0.579|4.847|
 |TEB|Sampling and search|91.73|1,998.447|30/30|100.0%|5.646|19.686|1,968.588|21.414|0|0|0|0.688|0.244|7.512|
 |HA&#42;+CG|Sampling and search|93.29|2,014.751|1/1|100.0%|2.814|19.855|1,985.472|21.293|0|0|0|0.134|0.045|7.807|
 |WadaPPR|Geometric|93.55|2,017.407|1/1|100.0%|0.025|19.874|1,987.415|22.508|0|0|0|6.148|7.64e-05|1.336|
@@ -392,7 +400,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |HJBA|Sampling and search|1,451.81|16,174.954|30/30|100.0%|20.970|15.654|1,565.369|23.555|0|12|0|535.822|646.158|13,404.050|
 |BicchiTangents|Sampling and search|1,485.32|16,524.248|1/1|100.0%|0.174|13.549|1,354.944|19.258|0|0|0|844.245|2,980.373|11,325.429|
 |RRTStarConnect|Sampling and search|1,996.26|21,849.821|30/30|100.0%|0.043|21.106|2,110.639|34.019|0|3|0|503.395|728.237|18,473.531|
-|WGRRT|Sampling and search|7,284.69|76,972.575|30/30|100.0%|1.935|47.361|4,736.116|83.828|0|23|0|1,530.890|2,388.175|68,233.566|
+|WGRRT|Sampling and search|7,284.69|76,972.575|30/30|100.0%|2.056|47.361|4,736.116|83.828|0|23|0|1,530.890|2,388.175|68,233.566|
 |LaumondRS|Geometric|9,132.88|96,236.679|30/30|100.0%|0.065|14.295|1,429.515|19.701|0|14|0|942.285|3,067.973|90,777.205|
 |TDR_OBCA|Numerical optimization|—|—|1/1|100.0%|1.873|—|—|—|0|1|0|—|—|—|
 |OSEHS|Sampling and search|—|—|1/1|100.0%|4.966|—|—|—|0|1|0|—|—|—|
@@ -434,7 +442,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |CaoNeighbor|Numerical optimization|103.84|1,947.030|1/1|100.0%|1.020|18.425|1,842.498|11.072|0|0|0|12.024|6.940|74.497|
 |BackCC|Sampling and search|105.04|1,958.538|1/1|100.0%|0.222|19.377|1,937.717|17.738|0|0|0|1.648|0.104|1.331|
 |BicchiTangents|Sampling and search|127.97|2,177.554|1/1|100.0%|0.169|12.939|1,293.949|18.878|0|0|0|27.534|163.553|673.641|
-|BetaPark|Geometric|129.17|2,188.980|1/1|100.0%|0.221|21.516|2,151.630|20.903|0|0|0|3.234|0.723|12.491|
+|BetaPark|Geometric|129.17|2,188.980|1/1|100.0%|0.625|21.516|2,151.630|20.903|0|0|0|3.234|0.723|12.491|
 |IPDDP|Numerical optimization|131.63|2,212.449|1/1|100.0%|0.751|20.816|2,081.592|19.534|0|0|0|15.061|9.705|86.557|
 |HuaTunnel|Numerical optimization|136.76|2,261.516|1/1|100.0%|6.629|21.181|2,118.100|18.214|0|0|0|15.952|8.427|100.823|
 |TEB|Sampling and search|138.77|2,280.683|30/30|100.0%|5.981|22.534|2,253.362|21.001|0|0|0|0.814|0.316|5.189|
@@ -457,7 +465,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |RRTStarConnect|Sampling and search|703.93|7,679.033|30/30|100.0%|0.048|16.687|1,668.720|27.500|0|4|0|71.682|218.128|5,693.003|
 |BL_Dijkstra|Sampling and search|875.79|9,320.535|1/1|100.0%|16.701|13.074|1,307.370|19.681|0|0|0|708.088|189.521|7,095.875|
 |Sinusoid_RTR|Geometric|1,253.61|12,929.469|8/30|26.7%|5.036|123.897|12,389.716|337.267|0|0|0|1.747|2.209|198.530|
-|WGRRT|Sampling and search|1,516.15|15,437.181|30/30|100.0%|2.517|42.580|4,258.021|75.513|0|18|0|551.257|802.449|9,749.941|
+|WGRRT|Sampling and search|1,516.15|15,437.181|30/30|100.0%|2.646|42.580|4,258.021|75.513|0|18|0|551.257|802.449|9,749.941|
 |RTR_TTS|Geometric|2,278.25|22,716.588|27/30|90.0%|2.000|224.674|22,467.384|211.149|0|0|0|1.240|0.062|36.752|
 
 [Case data](cases/Case05.mat) · [Plot data](figures/data/HA_CG_05_01.npz) · [Cost key](#cost-of-a-contact-free-execution) · [Overall results](#overall-results) · [All scenes](#parking-scenes) · [Next case](#case-06)
@@ -497,7 +505,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |IPDDP|Numerical optimization|152.29|2,684.079|1/1|100.0%|3.915|25.576|2,557.579|19.442|0|0|0|13.067|0.174|93.818|
 |GHATarget|Sampling and search|152.97|2,691.399|1/1|100.0%|2.333|25.620|2,561.999|11.533|0|0|0|5.560|1.431|110.875|
 |HA&#42;+CG|Sampling and search|162.70|2,794.843|1/1|100.0%|4.379|27.532|2,753.174|30.963|0|0|0|1.402|0.155|9.150|
-|BetaPark|Geometric|170.98|2,882.989|1/1|100.0%|2.923|28.441|2,844.095|28.865|0|0|0|4.275|0.678|5.077|
+|BetaPark|Geometric|170.98|2,882.989|1/1|100.0%|4.874|28.441|2,844.095|28.865|0|0|0|4.275|0.678|5.077|
 |TEB|Sampling and search|176.34|2,940.019|30/30|100.0%|10.173|29.001|2,900.106|28.777|0|0|0|3.398|0.497|7.241|
 |LIOM|Numerical optimization|192.28|3,109.576|1/1|100.0%|5.716|29.335|2,933.460|29.027|0|0|0|40.965|6.143|99.982|
 |BackCC|Sampling and search|193.96|3,127.471|1/1|100.0%|2.921|30.908|3,090.757|32.976|0|0|0|1.084|0.093|2.562|
@@ -517,7 +525,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |AntiY|Sampling and search|1,840.88|20,649.145|1/1|100.0%|0.154|31.491|3,149.067|44.478|0|0|0|4.818|1.87e-05|17,450.782|
 |IMPlanner|Sampling and search|1,986.56|22,199.048|1/1|100.0%|0.133|24.854|2,485.362|49.510|0|0|0|626.647|352.738|18,684.790|
 |HJBA|Sampling and search|2,008.37|22,431.023|30/30|100.0%|22.531|21.838|2,183.835|35.103|0|25|0|596.679|1,720.618|17,894.788|
-|WGRRT|Sampling and search|2,029.30|22,653.692|30/30|100.0%|2.444|46.212|4,621.211|79.473|0|22|0|183.592|677.461|17,091.955|
+|WGRRT|Sampling and search|2,029.30|22,653.692|30/30|100.0%|2.593|46.212|4,621.211|79.473|0|22|0|183.592|677.461|17,091.955|
 |BOMP|Numerical optimization|—|—|1/1|100.0%|14.788|—|—|—|0|1|0|—|—|—|
 |IndirectOCP|Numerical optimization|—|—|0/1|0.0%|6.814|—|—|—|0|—|—|—|—|—|
 |STC|Numerical optimization|—|—|0/1|0.0%|23.175|—|—|—|0|—|—|—|—|—|
@@ -559,7 +567,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |TEB|Sampling and search|72.19|1,543.488|30/30|100.0%|8.005|15.134|1,513.433|17.457|0|0|0|3.207|0.509|8.881|
 |TDR_OBCA|Numerical optimization|75.50|1,573.144|1/1|100.0%|16.365|13.688|1,368.751|24.075|0|0|0|12.189|0.703|167.425|
 |HA&#42;+CG|Sampling and search|76.05|1,578.072|1/1|100.0%|2.879|15.342|1,534.237|17.719|0|0|0|2.830|0.399|22.887|
-|BetaPark|Geometric|77.31|1,589.382|1/1|100.0%|0.043|15.536|1,553.589|17.892|0|0|0|4.411|0.757|12.733|
+|BetaPark|Geometric|77.31|1,589.382|1/1|100.0%|0.070|15.536|1,553.589|17.892|0|0|0|4.411|0.757|12.733|
 |CaoNeighbor|Numerical optimization|78.92|1,603.803|1/1|100.0%|1.004|15.429|1,542.939|10.245|0|0|0|4.470|1.042|45.107|
 |WadaPPR|Geometric|88.09|1,685.998|1/1|100.0%|0.011|16.498|1,649.792|19.608|0|0|0|1.156|0.014|15.428|
 |IPDDP|Numerical optimization|111.14|1,892.569|1/1|100.0%|0.379|17.802|1,780.227|9.509|0|0|0|37.601|8.962|56.270|
@@ -581,7 +589,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |RRTStarConnect|Sampling and search|506.27|5,434.420|30/30|100.0%|0.053|21.938|2,193.807|35.121|0|4|0|56.671|62.551|3,086.270|
 |Sinusoid_RTR|Geometric|613.42|6,394.880|30/30|100.0%|1.037|62.634|6,263.435|92.142|0|0|0|17.022|2.62e-05|22.280|
 |LamirauxSmooth|Geometric|681.46|7,004.765|30/30|100.0%|0.280|68.659|6,865.917|131.209|0|0|0|0.200|0.335|7.105|
-|WGRRT|Sampling and search|696.70|7,141.372|30/30|100.0%|2.575|24.160|2,415.988|39.814|0|2|0|166.957|164.073|4,354.540|
+|WGRRT|Sampling and search|790.10|7,978.604|30/30|100.0%|2.711|26.242|2,624.189|43.520|0|2|0|186.428|176.557|4,947.911|
 |LIOM|Numerical optimization|880.12|8,785.500|1/1|100.0%|15.199|71.305|7,130.480|146.435|0|0|0|111.205|57.343|1,340.036|
 |AntiY|Sampling and search|5,852.40|53,355.549|1/1|100.0%|0.027|17.223|1,722.330|25.928|0|0|0|154.344|135.340|51,317.608|
 |BL_Dijkstra|Sampling and search|—|—|1/1|100.0%|23.581|—|—|—|0|1|0|—|—|—|
@@ -618,7 +626,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |WadaPPR|Geometric|64.79|2,212.274|1/1|100.0%|0.021|21.699|2,169.943|29.892|0|0|0|0.186|0.017|12.234|
 |LIOM|Numerical optimization|70.15|2,284.245|1/1|100.0%|6.375|21.163|2,116.260|32.232|0|0|0|38.175|11.560|86.019|
 |TEB|Sampling and search|82.70|2,452.738|30/30|100.0%|8.223|23.973|2,397.272|35.932|0|0|0|0.697|0.412|18.425|
-|BetaPark|Geometric|84.20|2,472.848|1/1|100.0%|0.179|24.241|2,424.071|36.108|0|0|0|1.419|0.583|10.668|
+|BetaPark|Geometric|84.20|2,472.848|1/1|100.0%|0.234|24.241|2,424.071|36.108|0|0|0|1.419|0.583|10.668|
 |HA&#42;+CG|Sampling and search|89.23|2,540.419|1/1|100.0%|1.864|24.556|2,455.609|36.352|0|0|0|2.628|0.410|45.420|
 |GuoStrategy|Sampling and search|103.81|2,736.212|1/1|100.0%|0.278|26.866|2,686.603|36.535|0|0|0|1.142|0.011|11.921|
 |CaoNeighbor|Numerical optimization|105.02|2,752.341|1/1|100.0%|1.491|25.512|2,551.162|24.658|0|0|0|10.766|4.445|161.311|
@@ -645,7 +653,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |OSEHS|Sampling and search|1,794.94|25,439.511|1/1|100.0%|10.970|18.316|1,831.562|28.180|0|0|0|436.823|2,479.524|20,663.423|
 |LaumondRS|Geometric|3,825.57|52,700.753|30/30|100.0%|0.195|19.221|1,922.084|28.492|0|0|0|1,356.026|3,004.841|46,389.310|
 |RRTStarConnect|Sampling and search|4,212.40|57,893.823|30/30|100.0%|0.064|26.583|2,658.273|44.344|0|3|0|1,182.473|2,251.105|51,757.629|
-|WGRRT|Sampling and search|8,268.52|112,347.161|30/30|100.0%|0.109|32.200|3,219.974|51.625|0|4|0|2,306.480|3,550.902|103,218.179|
+|WGRRT|Sampling and search|8,268.52|112,347.161|30/30|100.0%|0.117|32.200|3,219.974|51.625|0|4|0|2,306.480|3,550.902|103,218.179|
 |H_OBCA|Numerical optimization|—|—|1/1|100.0%|4.420|—|—|—|0|1|0|—|—|—|
 |BL_Dijkstra|Sampling and search|—|—|1/1|100.0%|11.790|—|—|—|0|1|0|—|—|—|
 
@@ -678,7 +686,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |STC|Numerical optimization|161.05|3,908.728|1/1|100.0%|11.525|33.620|3,362.020|87.062|0|0|0|33.490|17.524|408.632|
 |HA&#42;+CG|Sampling and search|166.69|3,993.178|1/1|100.0%|11.032|39.321|3,932.077|52.558|0|0|0|0.224|0.102|8.217|
 |BiRRT_HC|Geometric|167.18|4,000.474|30/30|100.0%|0.051|39.157|3,915.745|64.227|0|0|0|1.012|0.631|18.860|
-|BetaPark|Geometric|169.03|4,028.209|1/1|100.0%|9.880|39.713|3,971.299|51.535|0|0|0|1.194|0.634|3.547|
+|BetaPark|Geometric|169.03|4,028.209|1/1|100.0%|12.791|39.713|3,971.299|51.535|0|0|0|1.194|0.634|3.547|
 |TEB|Sampling and search|171.02|4,058.022|30/30|100.0%|17.682|39.847|3,984.660|51.093|0|0|0|5.028|0.433|16.809|
 |LamirauxSmooth|Geometric|200.91|4,505.468|30/30|100.0%|25.533|44.367|4,436.731|60.745|0|0|0|2.050|0.956|4.986|
 |LIOM|Numerical optimization|201.50|4,514.402|1/1|100.0%|27.010|38.865|3,886.540|99.478|0|0|0|78.251|11.295|438.837|
@@ -697,7 +705,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |RTR_TTS|Geometric|1,262.13|20,395.149|20/30|66.7%|6.735|201.328|20,132.776|219.719|0|0|0|1.337|0.415|40.901|
 |RRTStarConnect|Sampling and search|1,523.25|24,304.913|30/30|100.0%|0.088|33.340|3,333.983|56.895|0|23|0|211.362|582.752|20,119.921|
 |AntiY|Sampling and search|2,289.79|35,782.400|1/1|100.0%|0.123|23.188|2,318.758|38.379|0|0|0|3.904|7.594|33,413.765|
-|WGRRT|Sampling and search|12,782.40|192,888.384|30/30|100.0%|0.764|45.228|4,522.838|77.794|0|27|0|2,602.977|3,777.013|181,907.763|
+|WGRRT|Sampling and search|12,782.40|192,888.384|30/30|100.0%|0.823|45.228|4,522.838|77.794|0|27|0|2,602.977|3,777.013|181,907.763|
 |OSEHS|Sampling and search|—|—|1/1|100.0%|4.544|—|—|—|0|1|0|—|—|—|
 |TriangleArea|Numerical optimization|—|—|1/1|100.0%|11.200|—|—|—|0|1|0|—|—|—|
 |ReducedSeed|Numerical optimization|—|—|1/1|100.0%|11.436|—|—|—|0|1|0|—|—|—|
@@ -747,7 +755,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |WadaPPR|Geometric|166.77|3,077.532|1/1|100.0%|3.101|29.616|2,961.634|37.827|0|0|0|0.084|0.018|77.969|
 |BackCC|Sampling and search|168.97|3,102.838|1/1|100.0%|6.872|30.646|3,064.562|33.819|0|0|0|2.533|0.051|1.873|
 |IPDDP|Numerical optimization|195.92|3,413.798|1/1|100.0%|7.383|32.607|3,260.679|24.529|0|0|0|17.233|4.417|106.939|
-|BetaPark|Geometric|199.65|3,456.801|1/1|100.0%|6.882|34.077|3,407.714|36.104|0|0|0|6.692|1.730|4.561|
+|BetaPark|Geometric|199.65|3,456.801|1/1|100.0%|7.860|34.077|3,407.714|36.104|0|0|0|6.692|1.730|4.561|
 |TEB|Sampling and search|199.81|3,458.660|30/30|100.0%|13.796|34.129|3,412.921|35.564|0|0|0|3.350|0.148|6.678|
 |HA&#42;+CG|Sampling and search|239.94|3,921.570|1/1|100.0%|10.641|38.650|3,864.968|39.424|0|0|0|2.521|0.378|14.279|
 |RITP|Numerical optimization|262.52|4,182.069|1/1|100.0%|6.886|41.578|4,157.840|23.298|0|0|0|0.218|0.065|0.648|
@@ -756,7 +764,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |CC_PRM|Geometric|357.78|5,281.052|30/30|100.0%|0.446|52.082|5,208.222|61.291|0|0|0|2.145|0.189|9.205|
 |BiRRT_HC|Geometric|390.86|5,662.717|30/30|100.0%|0.054|55.308|5,530.778|92.855|0|0|0|2.974|0.656|35.455|
 |ArtRef|Numerical optimization|397.36|5,737.648|1/1|100.0%|9.587|56.705|5,670.483|24.537|0|0|0|0.739|8.939|32.950|
-|WGRRT|Sampling and search|419.69|5,995.206|29/30|96.7%|3.510|37.675|3,767.547|63.456|0|23|0|143.204|343.534|1,677.465|
+|WGRRT|Sampling and search|419.69|5,995.206|29/30|96.7%|3.750|37.675|3,767.547|63.456|0|23|0|143.204|343.534|1,677.465|
 |RTR_TTS|Geometric|425.57|6,063.046|30/30|100.0%|0.038|60.272|6,027.205|25.158|0|0|0|5.175|3.87e-10|5.509|
 |BiRRT_HCR|Geometric|522.70|7,183.631|30/30|100.0%|0.178|70.729|7,072.879|92.017|0|0|0|2.059|0.154|16.522|
 |LIOM|Numerical optimization|582.84|7,877.420|1/1|100.0%|16.835|71.928|7,192.800|111.432|0|0|0|41.548|1.802|529.839|
@@ -812,7 +820,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |RTR_TTS|Geometric|145.77|2,241.815|30/30|100.0%|0.064|22.005|2,200.503|25.764|0|0|0|4.672|4.38e-08|10.876|
 |StateRoadmap|Sampling and search|151.35|2,292.704|1/1|100.0%|2.460|16.017|1,601.724|27.389|0|0|0|44.598|0.605|618.388|
 |IPDDP|Numerical optimization|153.89|2,315.894|1/1|100.0%|0.753|21.861|2,186.123|14.762|0|0|0|33.796|8.636|72.578|
-|BetaPark|Geometric|157.18|2,345.850|1/1|100.0%|0.316|23.127|2,312.714|24.190|0|0|0|5.826|1.397|1.723|
+|BetaPark|Geometric|157.18|2,345.850|1/1|100.0%|0.350|23.127|2,312.714|24.190|0|0|0|5.826|1.397|1.723|
 |GuoStrategy|Sampling and search|161.37|2,384.073|1/1|100.0%|0.265|23.493|2,349.303|32.783|0|0|0|0.407|0.003|1.577|
 |WadaPPR|Geometric|176.77|2,524.546|1/1|100.0%|0.502|24.388|2,438.792|31.456|0|0|0|9.086|1.02e-04|45.212|
 |Sinusoid_RTR|Geometric|180.02|2,554.169|30/30|100.0%|0.330|24.892|2,489.172|35.401|0|0|0|1.309|0.704|27.583|
@@ -827,7 +835,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |BiRRT_HC|Geometric|386.72|4,439.611|30/30|100.0%|0.051|43.443|4,344.300|75.920|0|0|0|1.323|1.010|17.058|
 |GHATarget|Sampling and search|387.10|4,443.043|1/1|100.0%|2.466|39.440|3,944.007|14.658|0|0|0|33.706|33.952|416.721|
 |CC_PRM|Geometric|395.68|4,521.309|30/30|100.0%|0.150|44.528|4,452.775|58.455|0|0|0|2.047|0.326|7.706|
-|WGRRT|Sampling and search|414.12|4,689.543|28/30|93.3%|5.714|41.629|4,162.857|68.142|0|26|0|195.276|188.633|74.635|
+|WGRRT|Sampling and search|414.12|4,689.543|28/30|93.3%|6.106|41.629|4,162.857|68.142|0|26|0|195.276|188.633|74.635|
 |BiRRT_HCR|Geometric|550.93|5,937.457|30/30|100.0%|0.108|58.462|5,846.176|76.422|0|0|0|3.015|0.282|11.563|
 |LIOM|Numerical optimization|551.84|5,945.710|1/1|100.0%|21.096|50.675|5,067.505|141.176|0|0|0|31.563|1.519|703.946|
 |PrAC|Sampling and search|563.36|6,050.787|1/1|100.0%|0.098|30.425|3,042.495|50.381|0|0|0|99.131|3.336|2,855.444|
@@ -873,7 +881,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |IPDDP|Numerical optimization|130.43|2,650.423|1/1|100.0%|5.750|24.408|2,440.784|16.465|0|0|0|26.177|4.173|162.824|
 |GHATarget|Sampling and search|130.91|2,656.022|1/1|100.0%|2.730|24.636|2,463.570|17.688|0|0|0|15.307|9.393|150.064|
 |AntiY|Sampling and search|146.58|2,836.190|1/1|100.0%|0.121|20.308|2,030.776|35.991|0|0|0|0.989|0.489|767.946|
-|BetaPark|Geometric|159.32|2,982.772|1/1|100.0%|5.250|29.355|2,935.509|30.678|0|0|0|9.135|3.893|3.556|
+|BetaPark|Geometric|159.32|2,982.772|1/1|100.0%|6.044|29.355|2,935.509|30.678|0|0|0|9.135|3.893|3.556|
 |BiRRT_HC|Geometric|174.80|3,160.802|30/30|100.0%|0.051|30.895|3,089.467|50.170|0|0|0|1.095|0.460|19.610|
 |TEB|Sampling and search|183.69|3,263.075|30/30|100.0%|13.323|32.148|3,214.820|31.383|0|0|0|5.627|0.680|10.566|
 |HA&#42;+CG|Sampling and search|188.78|3,321.586|1/1|100.0%|7.663|32.752|3,275.239|32.697|0|0|0|4.869|0.932|7.849|
@@ -893,7 +901,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 |HJBA|Sampling and search|3,908.90|46,111.365|30/30|100.0%|23.157|15.628|1,562.756|22.975|0|19|0|896.260|1,461.150|42,168.224|
 |RTR_TTS|Geometric|6,152.51|71,917.949|19/30|63.3%|8.605|711.283|71,128.283|742.017|0|0|0|1.438|0.226|45.985|
 |BicchiTangents|Sampling and search|—|—|1/1|100.0%|0.181|—|—|—|0|1|0|—|—|—|
-|WGRRT|Sampling and search|—|—|30/30|100.0%|3.923|—|—|—|0|30|0|—|—|—|
+|WGRRT|Sampling and search|—|—|30/30|100.0%|4.205|—|—|—|0|30|0|—|—|—|
 |LaumondRS|Geometric|—|—|30/30|100.0%|12.380|—|—|—|0|30|0|—|—|—|
 |OSEHS|Sampling and search|—|—|1/1|100.0%|14.768|—|—|—|0|1|0|—|—|—|
 |BL_Dijkstra|Sampling and search|—|—|1/1|100.0%|26.145|—|—|—|0|1|0|—|—|—|
@@ -905,7 +913,7 @@ The footprints and signed speeds use **HA&#42;+CG, trial 1** throughout. The pat
 
 ## Overall results
 
-**4,180 of 4,428 calls passed the open-loop checks.** Among those accepted plans, **3,402** ran without contact. Every admitted execution ran through its final stop. [Starting states](results/initial_states.json) · [Submitted poses](results/input_checks.json) · [Gear changes and stops](results/direction_audit.json)
+**4,180 of 4,428 calls passed the open-loop checks.** Among those accepted plans, **3,401** ran without contact. Every admitted execution ran through its final stop. [Starting states](results/initial_states.json) · [Submitted poses](results/input_checks.json) · [Gear changes and stops](results/direction_audit.json)
 
 Read **[Loss %](scoring/README.md#ranking-and-coverage)** alongside **Success**, **Cases** and **Clear**. Each case contributes the mean over its contact-free executions. These case means receive equal weight. Each loss uses the reference for that case. A low loss based on a few tasks can rank ahead of a result covering all twelve.
 
@@ -943,7 +951,7 @@ Read **[Loss %](scoring/README.md#ranking-and-coverage)** alongside **Success**,
 |[CaoNeighbor](planners/CaoNeighbor)|Numerical optimization|○|103.65|2,293.152|12/12|100.0%|12/12|12/12|0|3.657|21.559|
 |[WadaPPR](planners/WadaPPR)|Geometric|○|107.23|2,265.493|11/12|91.7%|11/12|11/11|0|0.479|22.042|
 |[GHATarget](planners/GHATarget)|Sampling and search|×|109.64|2,287.252|12/12|100.0%|12/12|12/12|0|2.171|20.648|
-|[BetaPark](planners/BetaPark)|Geometric|○|128.82|2,572.944|12/12|100.0%|12/12|12/12|0|2.672|25.325|
+|[BetaPark](planners/BetaPark)|Geometric|○|128.82|2,572.944|12/12|100.0%|12/12|12/12|0|3.868|25.325|
 |[TEB](planners/TEB)|Sampling and search|○|130.59|2,593.289|360/360|100.0%|12/12|360/360|0|9.269|25.532|
 |[IPDDP](planners/IPDDP)|Numerical optimization|○|131.45|2,511.485|11/12|91.7%|11/12|11/11|0|3.412|23.678|
 |[HA&#42;+CG](planners/HA_CG)|Sampling and search|○|136.55|2,659.742|12/12|100.0%|12/12|12/12|0|4.670|26.112|
@@ -971,7 +979,7 @@ Read **[Loss %](scoring/README.md#ranking-and-coverage)** alongside **Success**,
 |[HJBA](planners/HJBA)|Sampling and search|○|1,499.15|18,277.708|360/360|100.0%|11/12|162/360|0|26.026|20.526|
 |[RRTStarConnect](planners/RRTStarConnect)|Sampling and search|○|1,692.96|20,527.809|360/360|100.0%|12/12|228/360|0|0.353|25.022|
 |[LaumondRS](planners/LaumondRS)|Geometric|○|3,630.19|41,928.186|360/360|100.0%|10/12|189/360|0|4.421|16.564|
-|[WGRRT](planners/WGRRT)|Sampling and search|○|5,702.09|71,363.820|354/360|98.3%|11/12|110/354|0|2.301|41.698|
+|[WGRRT](planners/WGRRT)|Sampling and search|○|5,645.57|70,724.987|354/360|98.3%|11/12|109/354|0|2.469|41.984|
 
 [Back to scenes](#parking-scenes) · [Case tables](#results-by-case) · [Evaluator](#evaluator)
 
@@ -1048,7 +1056,7 @@ Each row identifies the motion-generation mechanism and links to the source by D
 |[SuGlobal](planners/SuGlobal)|○|Path smoothing by direction precedes a global trajectory optimization with triangle-area constraints.|[Dongxu Su et al., “Hierarchical optimal planning and real-time tracking of parking trajectories based on risk field,” Control Engineering Practice, 2025.](https://doi.org/10.1016/j.conengprac.2025.106423)|
 |[TDR_OBCA](planners/TDR_OBCA)|○|A time profile and distance-based dual initialization seed a nonlinear trajectory optimization with dual collision constraints.|[Runxin He et al., “TDR-OBCA: A reliable planner for autonomous driving in free-space environment,” American Control Conference, 2021.](https://doi.org/10.23919/ACC50511.2021.9483020)|
 |[TriangleArea](planners/TriangleArea)|○|A minimum-time optimal control problem uses triangle-area inequalities to separate vehicle and obstacle polygons.|[Bai Li and Zhijiang Shao, “A unified motion planning method for parking an autonomous vehicle in the presence of irregularly placed obstacles,” Knowledge-Based Systems, 2015.](https://doi.org/10.1016/j.knosys.2015.04.016)|
-|[VPF](planners/VPF)|○|Virtual protection frames and corner connectors bound the swept vehicle footprint between adjacent trajectory samples.|[Zhiming Zhang et al., “A guaranteed collision-free trajectory planning method for autonomous parking,” IET Intelligent Transport Systems, 2021.](https://doi.org/10.1049/itr2.12028)|
+|[VPF](planners/VPF)|○|Virtual protection frames and corner connectors approximate the swept vehicle footprint between adjacent trajectory samples.|[Zhiming Zhang et al., “A guaranteed collision-free trajectory planning method for autonomous parking,” IET Intelligent Transport Systems, 2021.](https://doi.org/10.1049/itr2.12028)|
 
 ## Implementation adaptations
 
@@ -1056,11 +1064,13 @@ The [configuration guide](protocol/README.md#settings-and-adaptations-by-planner
 
 The [source papers](#methods-and-publications) describe the planning mechanisms. The table below records how each implementation handles these tasks. Each row links to the executable planner. The same vehicle limits, physical footprint and 1 cm planning allowance apply on every map. Settings were chosen on these twelve tasks to help the methods return usable motions and then held fixed across the maps. These results measure the implementations under those settings.
 
+Each planner directory describes the source mechanism, the steps used to adapt it to these tasks and the stopping rules. The links below open those directories.
+
 **HA&#42; front end** identifies methods that run hybrid A* search separately for each call, including the swept-body check for a complete route. **400 poses** identifies the uniform time mesh used to check optimization outputs. Other methods submit their own discrete poses. See the [settings](protocol/selected_settings.json), [search settings](protocol/shared_search.json) and [mesh registry](scoring/mesh_methods.json).
 
 |Planner|Survey|HA&#42; front end|400 poses|Implementation on these tasks|
 |---|:---:|:---:|:---:|---|
-|[BetaPark](planners/BetaPark)|○|Yes|No|Supply a freshly generated arc chain to the spline stage and preserve direction changes. Check the resulting trajectory at its native samples.|
+|[BetaPark](planners/BetaPark)|○|Yes|No|Supply a freshly generated arc chain to the spline stage and preserve direction changes. Check the resulting trajectory at its native samples. If a run permits no positive spline spacing above the numerical cutoff, report a fit failure.|
 |[BiRRT_HC](planners/BiRRT_HC)|○|No|No|Use a curvature-rate parameter of 0.17857 and retain native curvature for path timing. Apply the common body allowance once.|
 |[BiRRT_HCR](planners/BiRRT_HCR)|×|No|No|Use a curvature-rate parameter of 1.5 and check collisions every 0.04 m. Evaluate the native curvature law when assigning speed.|
 |[CC_PRM](planners/CC_PRM)|○|No|No|Use up to 30,000 roadmap nodes, 24 neighbors and an endpoint sampling bias of 0.35. Pass native curvature to the timing stage.|
@@ -1075,7 +1085,7 @@ The [source papers](#methods-and-publications) describe the planning mechanisms.
 |[BL_Dijkstra](planners/BL_Dijkstra)|○|No|No|Use the benchmark rear axle and steering bounds when propagating the six actions. Export the resulting poses in gear order for path timing.|
 |[DirectMap](planners/DirectMap)|○|No|No|Build the action tables from the rear-axle bicycle model. Index seven steering levels at 0.25 m and 5 degrees and refine the terminal connection. The search adds 0.13 m per side to the common planning envelope.|
 |[GearQP](planners/GearQP)|○|Yes|Yes|Replace the mining truck with the benchmark car and supply a freshly searched route to the speed and gear stages.|
-|[GHATarget](planners/GHATarget)|×|No|Yes|Apply the truck model to the benchmark passenger car. Evaluate up to 200 target candidates with distinct forward and reverse actions, then refine only the selected candidate on the common mesh. The search alone adds 0.096 m per side.|
+|[GHATarget](planners/GHATarget)|×|No|Yes|Apply the truck model to the benchmark passenger car. Evaluate up to 200 target candidates with distinct forward and reverse actions, then refine only the selected candidate on the common mesh. The search adds 0.096 m per side and penalizes intermediate gear runs below 0.6 m. The optimizer imposes no minimum run length.|
 |[GuoStrategy](planners/GuoStrategy)|○|No|No|Fix the target bay and evaluate static maneuvers within the first feasible strategy. Moving-obstacle prediction and waiting fall outside these tasks. The internal clearance margin is 0.077 m beyond the planning envelope.|
 |[HA&#42;+CG](planners/HA_CG)|○|Yes|Yes|Smooth a coarse path with conjugate gradients. Refine between the coarse anchors on a 400-vertex mesh, fixing endpoints and reversals. Retain the search path if neither pass supplies an accepted change. Native success means a path is available. Construct the time profile from the returned geometry.|
 |[HJBA](planners/HJBA)|○|No|No|Construct the task-specific reachable set and draw safe candidates in the prescribed quadrant. Parallel bays use both approach phases. Run bidirectional branches with up to 12 workers.|
@@ -1086,7 +1096,7 @@ The [source papers](#methods-and-publications) describe the planning mechanisms.
 |[RRTStarConnect](planners/RRTStarConnect)|○|No|No|Use the shared vehicle turning radius and body footprint for tree connections. Retain the original arc joins within each direction run.|
 |[StateRoadmap](planners/StateRoadmap)|○|No|No|Construct a common guide layout in start and goal coordinates. Estimate feasible intervals numerically and allow the search to choose their order.|
 |[TEB](planners/TEB)|○|Yes|Yes|Build an initial finite-rate band from the search arcs, with stops at reversals. Use weights of 100,000,000 for actuator limits, 1,000,000 for dynamics and 100,000 for obstacles, with ten LM iterations per configured stage. The band update uses a bounded Levenberg–Marquardt iteration. An incumbent denotes a feasible band, with no claim of stationary convergence.|
-|[WGRRT](planners/WGRRT)|○|No|No|Add 100 nodes per stage up to 500, using an 8 m neighborhood for the waypoint graph. Time the resulting circular primitives by direction run.|
+|[WGRRT](planners/WGRRT)|○|No|No|Add 100 nodes per stage up to 500, using an 8 m neighborhood for the waypoint graph. Check the full swept path and terminal pose before saving an improvement. Time the resulting circular primitives by direction run.|
 |[AnytimePSRO](planners/AnytimePSRO)|×|Yes|Yes|Use 400 poses and a minimum interval of 0.001 s. Allow ten outer updates, retaining a completed incumbent during refinement.|
 |[ArtRef](planners/ArtRef)|○|Yes|Yes|Initialize from a freshly computed coarse route. Submit the planner's simulated motion on the 400-point mesh for separate execution by the common tracker.|
 |[BOMP](planners/BOMP)|○|Yes|Yes|Warm-start both the trajectory and separation variables. Keep 31 pseudospectral nodes and interpolate to 400 uniformly timed obstacle checks.|
@@ -1116,6 +1126,8 @@ The [source papers](#methods-and-publications) describe the planning mechanisms.
 ### Evidence for each attempt
 
 The public [trial archives](results/evidence) contain one ZIP per planner. Each attempt has a MATLAB output and a timing and status record. Each admitted attempt also includes the NMPC commands, including runs with contact. The [archive index](results/evidence/portable_index.json) distinguishes original MAT files from portable copies where local working directories and solver-library paths are replaced by a dot. The TDR-OBCA speed QP settings are stored as fields with their original values, so inspecting the record does not require the MATLAB options class. The recorded hashes in the trial ledger refer to the measurement files. The index supplies the hashes of the distributed copies.
+
+Use [all trial records](results/trials400.json) as the denominator for planning success. The solver flag file includes only calls with a recorded diagnostic. Missing counters or flags cannot establish how many steps ran. The [measurement notes](protocol/measurements.md) explain the source hashes, deadline returns and the [coverage diagnostics](results/interpretation.json). Replay uses the archived outputs. Start a fresh run in a separate directory for new timings and file receipts.
 
 Follow [the replay instructions](SETUP.md#replay-the-recorded-trials) to inspect a planner or check the full set. Replaying a recorded drive checks what the vehicle did under those commands. Running the planner again measures a new wall time and can change the number of iterations completed before a deadline.
 

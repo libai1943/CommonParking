@@ -10,7 +10,7 @@ if strcmp(result.kind,'path')
  elseif isfield(p,'geometry')&&strcmp(p.geometry.type,'piecewise_circular')
   local=c;local.task.x0=p.geometry.start(1);local.task.y0=p.geometry.start(2);local.task.theta0=p.geometry.start(3);
   arcs=struct('primitives',p.geometry.primitives);
-  if any(strcmp(result.planner,{'LIOM_initial_path','VPF_seed','TPCKC_seed','SLiFS_initial_path','SE2_NMPC_seed','DFTPAV_seed','H_OBCA_initial_path','PSRO_seed'}))
+  if any(strcmp(result.planner,{'LIOM_initial_path','VPF_seed','PSRO_seed'}))
    q=cp.GearRunTiming(local,arcs,30001,false);
   else
    q=cpe.CircularPathClock(local,arcs,30001);

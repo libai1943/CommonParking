@@ -1,5 +1,5 @@
 function o=Config()
-% Triangle21 settings; vehicle and task data come from CommonParking.
+% TriangleArea settings for the CommonParking vehicle and task.
 o.nodes=400;o.areaMargin=.01;
 o.maxTime=100;o.maxIterations=3000;o.maxCpuSeconds=60;
 o.search=struct('xyResolution',.2,'thetaResolution',.2,'step',.7, ...

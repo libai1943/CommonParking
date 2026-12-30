@@ -2,6 +2,8 @@
 
 The roadmap connects sampled vehicle poses with continuous-curvature steering. [Method reference](https://doi.org/10.1109/TRO.2004.833789).
 
+We use the continuous-curvature steering law as a local connector in a directed probabilistic roadmap. Its edges can include reverse motion. The source paper illustrates its roadmap with forward motion and uses Ariadne’s Clew Algorithm for reversing maneuvers. Combining this steering law with a reversible roadmap is our adaptation.
+
 In a [configured MATLAB session](../../SETUP.md#run-one-planner), run from the repository root.
 
 ~~~matlab
