@@ -19,6 +19,9 @@ def check(condition, message):
         raise ValueError(message)
 
 def verify(work, ledger, report, planner=None):
+    if ledger.resolve() == (ROOT/'results'/'trials400.json').resolve():
+        from replay_inputs import verify_inputs
+        verify_inputs(work, planner or '')
     rows = json.loads(ledger.read_bytes())
     registered = registry()
     checks = {key(r['planner'],r['case_id'],r['trial']): r for r in rows}
@@ -66,7 +69,8 @@ def verify(work, ledger, report, planner=None):
             writer=csv.writer(f)
             writer.writerow(('trial','public_native_sha256','source_sha256','admitted','contact_frames','total_cost'))
             writer.writerows(records)
-    print('Verified',len(records),'calls and',sum(q[3] for q in records),'executions.')
+    print('Verified',len(records),'calls,',sum(q[3] for q in records),'executions and',
+          sum(q[-1] != '' for q in records),'scores.')
 
 if __name__=='__main__':
     args=argparse.ArgumentParser(description=__doc__)

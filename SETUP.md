@@ -130,11 +130,13 @@ The public checkout includes ZIPs under `results/evidence`. Use the first comman
 ~~~powershell
 python -B results/trial_evidence.py --verify --archives results/evidence
 python -B results/trial_evidence.py --verify --archives results/evidence --unpack-to ../parking-replay
-& (Join-Path $options.MatlabRoot 'bin\matlab.exe') -wait -singleCompThread -batch "ExportBatch('../parking-replay')"
+& (Join-Path $options.MatlabRoot 'bin\matlab.exe') -wait -singleCompThread -batch "addpath('scoring');ExportPublishedReceipts('../parking-replay')"
 python -B results/replay_portable.py --work ../parking-replay
 ~~~
 
-For one planner, add `--planner TriangleArea` to the unpack and replay commands. MATLAB recreates the reference for each admitted plan. The last command checks the native outcomes and stage times, then applies the recorded controls on the simulator, counts contacts, and compares the stops, terminal errors and score components. The simulator never calls a planner during this check. On a new machine, floating-point differences can affect equality tests.
+For one planner, add `--planner TriangleArea` to the unpack and replay commands and call `ExportPublishedReceipts('../parking-replay','TriangleArea')` in MATLAB. Set `COMMONPARKING_PYTHON` to the same Python executable before starting MATLAB if it is not on PATH. The launcher sets this variable automatically.
+
+The public exporter verifies the exact selected trial set against the release manifest, checking each planner's measurement group, source hashes, seed, native metadata and public MAT bytes. It starts with a new receipt directory. `ExportBatch` is for fresh runs and resumes within one campaign only. MATLAB recreates the reference for each admitted plan. The last command checks the native outcomes and stage times, then applies the recorded controls on the simulator, counts contacts, and compares the stops, terminal errors and score components. The simulator never calls a planner during this check. On a new machine, floating-point differences can affect equality tests.
 
 ## Share a new run
 

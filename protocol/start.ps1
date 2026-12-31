@@ -132,6 +132,7 @@ if ($Replay) {
     $env:ZIG_GLOBAL_CACHE_DIR=Join-Path $Output 'zig-cache'
     $env:ZIG_LOCAL_CACHE_DIR=Join-Path $Output 'zig-local-cache'
     $env:OMP_NUM_THREADS='1';$env:OPENBLAS_NUM_THREADS='1';$env:MKL_NUM_THREADS='1'
+    $env:CP_PUBLIC_PLANNER=[string]$Planner
     $pick=@()
     if ($Planner) {$pick=@('--planner',$Planner)}
     Push-Location -LiteralPath $root
@@ -142,7 +143,7 @@ if ($Replay) {
         & $Python -B scoring/build_nmpc.py --cc $Zig --output $env:COMMONPARKING_NMPC_LIB
         if ($LASTEXITCODE){throw 'Controller build failed.'}
         $log=Join-Path $Output 'export.log'
-        $batch='"BuildNativeModules(getenv(''COMMONPARKING_ZIG''));ExportBatch(getenv(''COMMONPARKING_RUN''))"'
+        $batch='"BuildNativeModules(getenv(''COMMONPARKING_ZIG''));addpath(''scoring'');ExportPublishedReceipts(getenv(''COMMONPARKING_RUN''),getenv(''CP_PUBLIC_PLANNER''))"'
         $proc=Start-Process -FilePath (Join-Path $MatlabRoot 'bin\matlab.exe') -Wait -WindowStyle Hidden -PassThru -WorkingDirectory $root -ArgumentList @('-wait','-singleCompThread','-logfile',('"'+$log+'"'),'-batch',$batch)
         if ($proc.ExitCode){throw "MATLAB export failed. Read $log"}
         & $Python -B results/replay_portable.py --work $run --report (Join-Path $Output 'replayed.csv') @pick
