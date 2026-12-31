@@ -190,7 +190,7 @@ def draw(folder, summaries, curves, final):
     import matplotlib.pyplot as plt
     from matplotlib.ticker import MaxNLocator
 
-    # Reserve dashes for quartiles. Markers distinguish solid median curves.
+    # Use unoutlined quartile bands and distinct markers for the medians.
     palette = ["#005A9C", "#BD4A00", "#00765E", "#8F4B91", "#996914",
                "#344358", "#497EB4", "#A33555", "#007F8A", "#604CAD",
                "#815136", "#47682F", "#277290", "#675047", "#892D66", "#56642C"]
@@ -232,7 +232,6 @@ def draw(folder, summaries, curves, final):
                    labelsize=7.35, pad=2.6)
     ax.grid(color="#DDE2E5", lw=.4, zorder=-1)
     ax.set_axisbelow(True)
-    ax.axhline(1, color="#76828B", lw=.6, ls=(0, (3, 2)), zorder=1)
     for i, name in enumerate(names):
         if name not in curves:
             continue
@@ -241,11 +240,8 @@ def draw(folder, summaries, curves, final):
         observed = np.isfinite(low) & np.isfinite(high)
         if np.any((high > low) & observed):
             x = t[observed]
-            ax.fill_between(x, low[observed], high[observed], color=color, alpha=.085,
-                            lw=0, step="post", zorder=1.1)
-            for bound in (low, high):
-                ax.step(x, bound[observed], where="post", color=color, lw=.51,
-                        ls=(0, (3, 2.4)), alpha=.82, zorder=1.3)
+            ax.fill_between(x, low[observed], high[observed], facecolor=color,
+                            edgecolor="none", linewidth=0, alpha=.13, step="post", zorder=1.1)
         idx = np.flatnonzero(np.diff(med) < 0)
         marker_idx = int(idx[-1] + 1) if len(idx) else 0
         ax.step(t, med, where="post", label=name.replace("_", "-"), lw=1.04,
@@ -266,7 +262,7 @@ def draw(folder, summaries, curves, final):
     else:
         ax.text(.5, .47, "No completed call with a score", transform=ax.transAxes,
                 ha="center", va="center", color=text, fontsize=8)
-    fig.text(.50, .083 / height, "1 = no improvement yet     ·     Dashed bounds = 25th and 75th percentiles",
+    fig.text(.50, .083 / height, "1 = no improvement yet     ·     Shading = 25th–75th percentiles",
              ha="center", va="center", fontsize=7, color="#44545F")
     fig.savefig(folder / "fullbudget.pdf", metadata={"CreationDate": None})
     fig.savefig(folder / "fullbudget.png", dpi=360)

@@ -68,8 +68,8 @@ planner,case_id,trial,status,candidate,stage_s,admitted,contact_frames,J
    geometric mean across tasks separately for each statistic. This uses all
    scored calls and gives each task the same weight regardless of its trial
    count. The solid line is the geometric mean of the task medians.
-5. Thin dashed lines in the same color bound the shaded region. They show
-   the geometric means of the within-task quartiles. With a single eligible
+5. The shading spans the geometric means of the within-task lower and
+   upper quartiles. With a single eligible
    trial a task contributes that same ratio to all three statistics. Until
    two trials in a task have scores, its contribution to each boundary
    equals its median. Bounds stay blank until at least one task has two
