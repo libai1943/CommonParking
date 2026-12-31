@@ -2,7 +2,7 @@
 
 **50 planners · 12 parking tasks · 4,428 timed attempts**
 
-[Scenes](#parking-scenes) · [Evaluator](#evaluator) · [Cost](#cost-of-a-contact-free-execution) · [Timing](#timing-and-repeatability) · [12 case tables](#results-by-case) · [Overall results](#overall-results) · [Methods and publications](#methods-and-publications) · [Adaptations](#implementation-adaptations) · [Run and verify](#run-and-verify) · [Download Excel](results/CommonParking.xlsx?raw=true)
+[Scenes](#parking-scenes) · [Evaluator](#evaluator) · [Cost](#cost-of-a-contact-free-execution) · [Timing](#timing-and-repeatability) · [Figure 10](#cost-improvements-within-a-call) · [12 case tables](#results-by-case) · [Overall results](#overall-results) · [Methods and publications](#methods-and-publications) · [Adaptations](#implementation-adaptations) · [Run and verify](#run-and-verify) · [Download Excel](results/CommonParking.xlsx?raw=true)
 
 CommonParking tests 50 planners on the same twelve static parking tasks. **Success** measures whether the planner returned an admissible open-loop solution. **Cost and loss** compare contact-free executions under a common controller. **Planning time** is reported separately for every attempt.
 
@@ -127,7 +127,7 @@ The [segment manager](scoring/gear_segments.py) follows one forward or reverse r
 
 For example, a 20 s search followed by 99 s of optimization contributes 119 s to the planning-time mean. A single 101 s stage exceeds its limit. Unused seconds cannot transfer between stages. The clock stops at return and includes failed attempts.
 
-The [runner](RunPlanner.m) records the first interval in **seed_search_s** or **guidance_s**, and the final or only interval in **solver_stage_s**. Their sum is **planning_s**. For a single stage the first interval is zero. Each two-stage call recomputes its own initialization. Every hybrid A* search starts afresh. For complete routes from [the common initializer](+cp/SearchSeed.m), the first stage also checks the swept vehicle body. Each stage has its own 100 s limit. The first solution time is recorded without changing the deadline. A method can return earlier when its search ends or its convergence criterion is met. A regular call includes the time to return the result. If either stage exceeds 100 s the call fails admission. See [measurement sources](protocol/measurements.md) for the exact clocks behind the published tables.
+The [runner](RunPlanner.m) records the first interval in **seed_search_s** or **guidance_s**, and the final or only interval in **solver_stage_s**. Their sum is **planning_s**. For a single stage the first interval is zero. Each two-stage call recomputes its own initialization. Every hybrid A* search starts afresh. For complete routes from [the common initializer](+cp/SearchSeed.m), the first stage also checks the swept vehicle body. Each stage has its own 100 s limit. In a fresh run, the first solution time is recorded without changing the deadline. A method can return earlier when its search ends or its convergence criterion is met. A regular call includes the time to return the result. If either stage exceeds 100 s the call fails admission. For the published comparison tables, including Table II, methods with a first-solution cutoff could spend at most as long refining a solution as finding it, within the stage budget. The [measured sources](protocol/measurements.md) preserve those clocks. Figure 10 allows refinement through the full stage budget.
 
 **Task preparation.** The clock includes case-specific maps, candidate generation, all search work and any solver setup for the task. Software installation and compilation take place before the batch. One trial runs at a time. HJBA recomputes task-specific guidance on every call and uses parallel workers for its branches. The elapsed time depends on the host and load.
 
@@ -141,9 +141,11 @@ A seed fixes the pseudorandom stream. A time limit can stop two runs at differen
 
 ### Cost improvements within a call
 
-The [100 s frontier plot](figures/frontiers/fullbudget/PLOT.md) covers 13 planners drawn from the 167 studies reviewed in detail. Its eight randomized and five deterministic methods account for 2,940 calls across the 12 tasks. The [experiment](experiments/anytime/README.md) records the first complete candidate and each strict improvement in the planner's own objective. The clock starts at the beginning of the active stage and includes the time to the first solution. After the call, the evaluator screens and tracks the candidates. Only scored executions can improve the time–cost frontier. For randomized methods, shading shows the middle half of the repeated-run ratios within tasks. See the [axis and aggregation definitions](figures/frontiers/fullbudget/PLOT.md).
+[Figure 10](figures/frontiers/README.md) follows **12 survey planners over 2,580 calls** on the twelve tasks. Seven randomized planners run 30 times per task and five deterministic planners run once. The horizontal axis starts with the search or refinement stage and includes the time to find the first solution. The stage budget is 100 s.
 
-The [Figure 10 data](figures/frontiers/README.md) have their own recorded deadlines. The comparison tables below use final outputs only.
+<a href="figures/frontiers/figure10.pdf"><img src="figures/frontiers/figure10.png" width="510" alt="Figure 10. Best execution cost relative to the first score over 100 seconds."></a>
+
+The [planners](experiments/anytime/roster.json) record their own improvements. The evaluator scores the candidates afterward. Of 1,686 calls with multiple scores, 1,201 (71%) ended with a higher **last scored cost** than the lowest earlier cost. The curves retain the lowest cost available so far. [Reconstruct the curves](figures/frontiers/README.md) or [run the experiment](experiments/anytime/README.md). The tables below use final outputs from separate calls.
 
 ## Results by case
 

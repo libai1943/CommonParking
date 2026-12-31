@@ -15,32 +15,35 @@ FIELDS = "planner case_id trial status candidate stage_s admitted contact_frames
 STATES = {"complete", "pending", "running", "error"}
 
 
-# Source IDs checked against the representative-paper list, independent of scores.
-PAPER_IDS = frozenset("A0007 A0064 A0188 A0073 A0036 A0140 A0145 A0028 A0016 A0130 A0279 A0254 A0298".split())
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def paper_registry():
-    root = Path(__file__).resolve().parents[3]
-    methods = {m["planner"]: m for m in json.loads((root / "results/methods.json").read_bytes())}
+    """Use the same call design as the launcher and check its survey provenance."""
+    scope = json.loads((ROOT / "experiments/anytime/roster.json").read_bytes())
+    survey = json.loads((ROOT / "survey/roster.json").read_bytes())
+    methods = {m["planner"]: m for m in json.loads((ROOT / "results/methods.json").read_bytes())}
     registered = {m["planner"]: m["trials"] for m in
-                  json.loads((root / "protocol/evaluated_methods.json").read_bytes())}
-    selected = {}
+                  json.loads((ROOT / "protocol/evaluated_methods.json").read_bytes())}
+    if Counter(scope.values()) != {1: 5, 30: 7} or not set(scope) <= set(survey):
+        raise ValueError("Figure 10 requires five deterministic and seven randomized survey methods")
     seen = set()
-    with (root / "protocol/literature_map.csv").open(encoding="utf-8-sig", newline="") as src:
+    with (ROOT / "protocol/literature_map.csv").open(encoding="utf-8-sig", newline="") as src:
         for row in csv.DictReader(src):
             paper, name = row["source_ids"], row["planner"]
-            if paper not in PAPER_IDS:
+            if name not in scope:
                 continue
             method = methods[name]
-            if (paper in seen or name in selected or method["in_narrative"] is not True
+            if (name in seen or paper != survey[name]["source_key"]
+                    or method["in_narrative"] is not True
                     or not row["dois"] or row["dois"].casefold() != method["doi"].casefold()
-                    or method["trials"] != registered[name]):
+                    or not (method["trials"] == registered[name] == scope[name]
+                            == survey[name]["repetitions"])):
                 raise ValueError(f"Inconsistent source or registration for {name} ({paper})")
-            selected[name] = registered[name]
-            seen.add(paper)
-    if seen != PAPER_IDS or Counter(selected.values()) != {1: 5, 30: 8}:
-        raise ValueError("Expected five deterministic and eight randomized survey methods")
-    return selected
+            seen.add(name)
+    if seen != set(scope):
+        raise ValueError("Incomplete source coverage for Figure 10")
+    return scope
 
 
 def load_calls(src, final=False, scope=None):
@@ -56,10 +59,12 @@ def load_calls(src, final=False, scope=None):
         row = {k: v.strip() for k, v in row.items()}
         name = row["planner"]
         if scope is not None and name not in scope:
-            continue
+            raise ValueError(f"Unregistered planner on row {reader.line_num}")
         case, trial = int(row["case_id"]), int(row["trial"])
         if not name or not 1 <= case <= 12 or trial < 1 or row["status"] not in STATES:
             raise ValueError(f"Invalid call identifier or status on row {reader.line_num}")
+        if "seed" in row and row["seed"] != str(261210000 + 100 * case + trial):
+            raise ValueError(f"Incorrect trial seed on row {reader.line_num}")
         if row.get("expected_trials"):
             n = int(row["expected_trials"])
             if n != declared.setdefault(name, n) or trial > n:
@@ -220,109 +225,67 @@ def write_tables(folder, summaries, curves, points):
           ([name, *row] for name, line in curves.items() for row in line))
 
 
-def draw(folder, summaries, curves, final):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib.ticker import MaxNLocator
+def write_groups(folder, calls):
+    """Compare the last scored candidate to the best *earlier* score in the same call."""
+    registry = json.loads((ROOT / "survey/roster.json").read_bytes())
+    groups = defaultdict(Counter)
+    for (name, _, _), rows in calls.items():
+        family = registry[name]["family"][0]
+        if family not in ("G", "S"):
+            raise ValueError(f"Unexpected family for {name}")
+        scored = sorted((float(r["stage_s"]), int(r["candidate"]), float(r["J"]))
+                        for r in rows if r["J"] and float(r["stage_s"]) <= LIMIT)
+        costs = [r[2] for r in scored]
+        for group in ("all", family, name):
+            counts = groups[group]
+            counts["runs"] += 1
+            if not costs:
+                continue
+            counts["scores"] += len(costs)
+            counts["with_score"] += 1
+            counts["improved"] += min(costs) < costs[0]
+            if len(costs) > 1:
+                counts["multiple"] += 1
+                ratio = costs[-1] / min(costs[:-1])
+                counts["last_worse"] += ratio > 1
+                counts["last_over_1pct"] += ratio > 1.01
+    fields = "runs scores with_score multiple improved last_worse last_over_1pct".split()
+    with (folder / "frontier_groups.csv").open("w", encoding="utf-8-sig", newline="") as dst:
+        table = csv.writer(dst)
+        table.writerow(["group", *fields])
+        for key in ["all", "G", "S"] + sorted(set(groups) - {"all", "G", "S"}):
+            table.writerow([key] + [groups[key][f] for f in fields])
+    return groups
 
-    # Use unoutlined quartile bands and distinct markers for the medians.
-    palette = ["#005A9C", "#BD4A00", "#00765E", "#8F4B91", "#996914",
-               "#344358", "#497EB4", "#A33555", "#007F8A", "#604CAD",
-               "#815136", "#47682F", "#277290", "#675047", "#892D66", "#56642C"]
-    markers = "o^sDvXP<>hp*dH8."
-    text = "#1A2C39"
-    plt.rcParams.update({"font.family": "serif",
-                         "font.serif": ["Times New Roman", "Liberation Serif", "DejaVu Serif"],
-                         "font.size": 8, "pdf.fonttype": 42, "axes.linewidth": .52,
-                         "axes.edgecolor": text, "axes.labelcolor": text,
-                         "text.color": text, "xtick.color": text, "ytick.color": text,
-                         "path.simplify": False, "axes.unicode_minus": False})
-    names = [s[0] for s in summaries]
-    cols = 2 if max(map(len, curves), default=0) > 14 else 3
-    legend_height = .16 * math.ceil(len(curves) / cols)
-    top = .10 if final else .28
-    height = 2.38 + legend_height + top
-    fig = plt.figure(figsize=(3.50, height), facecolor="white")
-    ax = fig.add_axes([.137, (.59 + legend_height) / height, .822, 1.79 / height])
-    if not final:
-        completed = sum(s[2] for s in summaries)
-        total = sum(s[1] for s in summaries)
-        fig.text(.51, 1 - .115 / height,
-                 f"PRELIMINARY     {completed:,} of {total:,} survey calls complete",
-                 ha="center", va="center", fontsize=7.6, weight="bold", color="#933A11")
-    # Plot input and tick labels are elapsed seconds. Only the display is nonlinear.
-    ax.set_xscale("function", functions=(lambda t: np.log1p(np.maximum(t, 0) / .01),
-                                          lambda x: .01 * np.expm1(x)))
-    ticks = [0, .02, .1, .3, 1, 3, 10, 30, 100]
-    ax.set_xticks(ticks, [f"{v:g}" for v in ticks])
-    ax.set_xlim(0, LIMIT)
-    floor = min((row[3] if row[3] is not None else row[4]
-                 for line in curves.values() for row in line), default=1)
-    span = max(.08, 1 - floor)
-    ax.set_ylim(max(0, 1 - 1.065 * span), 1 + .055 * span)
-    ax.yaxis.set_major_locator(MaxNLocator(nbins=6, steps=[1, 2, 2.5, 5, 10]))
-    ax.set_xlabel("Elapsed search time (s)", labelpad=2)
-    ax.set_ylabel("Best cost relative to first score", labelpad=3)
-    ax.tick_params(direction="in", top=True, right=True, length=2.2, width=.48,
-                   labelsize=7.35, pad=2.6)
-    ax.grid(color="#DDE2E5", lw=.4, zorder=-1)
-    ax.set_axisbelow(True)
-    # Keep colors and markers stable across previews.
-    styles = dict(zip(sorted(paper_registry()), (1, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15)))
-    for i, name in enumerate(names):
-        i = styles.get(name, i)
-        if name not in curves:
-            continue
-        t, covered, size, low, med, high, repeated = np.asarray(curves[name], dtype=float).T
-        color = palette[i % len(palette)]
-        observed = np.isfinite(low) & np.isfinite(high)
-        if np.any((high > low) & observed):
-            x = t[observed]
-            ax.fill_between(x, low[observed], high[observed], facecolor=color,
-                            edgecolor="none", linewidth=0, alpha=.13, step="post", zorder=1.1)
-        idx = np.flatnonzero(np.diff(med) < 0)
-        marker_idx = int(idx[-1] + 1) if len(idx) else 0
-        ax.step(t, med, where="post", label=name.replace("_", "-"), lw=1.04,
-                marker=markers[i % len(markers)], color=color, markersize=3.5,
-                markevery=[marker_idx], markeredgewidth=.35, markeredgecolor="white",
-                linestyle="-", zorder=2.5)
+
+def draw(folder, curves):
     if curves:
-        legend = ax.legend(loc="upper center", bbox_to_anchor=(.50, (.21 + legend_height) / height),
-                  bbox_transform=fig.transFigure, frameon=False, handlelength=2.0,
-                  columnspacing=1.22, borderaxespad=0, borderpad=0, handletextpad=.42,
-                  labelspacing=.56, ncol=min(cols, len(curves)), fontsize=7.2)
-        if legend.get_window_extent().width > .97 * fig.bbox.width:
-            legend.remove()
-            ax.legend(loc="upper center", bbox_to_anchor=(.50, (.21 + legend_height) / height),
-                      bbox_transform=fig.transFigure, frameon=False, handlelength=1.65,
-                      columnspacing=.7, borderaxespad=0, borderpad=0, handletextpad=.30,
-                      labelspacing=.56, ncol=min(cols, len(curves)), fontsize=6.9)
-    else:
-        ax.text(.5, .47, "No completed call with a score", transform=ax.transAxes,
-                ha="center", va="center", color=text, fontsize=8)
-    fig.text(.50, .083 / height, "1 = no improvement yet     ·     Shading = 25th–75th percentiles",
-             ha="center", va="center", fontsize=7, color="#44545F")
-    fig.savefig(folder / "fullbudget.pdf", metadata={"CreationDate": None})
-    fig.savefig(folder / "fullbudget.png", dpi=360)
-    plt.close(fig)
+        from draw import draw as render
+        render(curves, folder)
+
+
+def run(source, output, final, plot=True):
+    opener = gzip.open if source.suffix == ".gz" else open
+    with opener(source, "rt", encoding="utf-8-sig", newline="") as src:
+        calls = load_calls(src, final, paper_registry())
+    summaries, curves, points = summarize(calls)
+    output.mkdir(parents=True, exist_ok=True)
+    write_tables(output, summaries, curves, points)
+    groups = write_groups(output, calls) if final else None
+    if plot:
+        draw(output, curves)
+    print(f"{len(calls)} survey calls, {sum(s[2] for s in summaries)} complete, "
+          f"{sum(s[7] for s in summaries)} scored, {len(curves)} curves.")
+    return groups
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="candidate CSV or CSV.gz")
     parser.add_argument("output", type=Path, help="directory for tables and figures")
-    parser.add_argument("--final", action="store_true", help="require complete coverage of all 13 survey methods")
+    parser.add_argument("--final", action="store_true", help="require all 2,580 calls to be complete")
     args = parser.parse_args()
-    opener = gzip.open if args.input.suffix == ".gz" else open
-    with opener(args.input, "rt", encoding="utf-8-sig", newline="") as src:
-        calls = load_calls(src, args.final, paper_registry())
-    summaries, curves, points = summarize(calls)
-    args.output.mkdir(parents=True, exist_ok=True)
-    write_tables(args.output, summaries, curves, points)
-    draw(args.output, summaries, curves, args.final)
-    print(f"{len(calls)} survey calls, {sum(s[2] for s in summaries)} complete, "
-          f"{sum(s[7] for s in summaries)} scored, {len(curves)} curves.")
+    run(args.input, args.output, args.final)
 
 
 if __name__ == "__main__":

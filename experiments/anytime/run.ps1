@@ -16,20 +16,23 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$methods = @('BiRRT_HC','BiRRT_HCR','CC_PRM','RRTStarConnect','LaumondRS','LamirauxSmooth',
-             'TEB','WGRRT','HJBA','AnytimePSRO','DirectMap','GuoStrategy','StateRoadmap',
-             'PrAC','OSEHS','JuniorCG')
+$roster = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'roster.json') | ConvertFrom-Json
+$methods = @($roster.PSObject.Properties.Name)
 $registry = Get-Content -Raw -LiteralPath (Join-Path $root 'protocol\evaluated_methods.json') | ConvertFrom-Json
+$survey = Get-Content -Raw -LiteralPath (Join-Path $root 'survey\roster.json') | ConvertFrom-Json
 $repeats = @{}
 foreach ($entry in $registry) {
     if ($entry.planner -cnotin $methods) { continue }
-    if ($repeats.ContainsKey($entry.planner) -or $entry.trials -notin 1,30) { throw 'Invalid trial registry.' }
+    if ($repeats.ContainsKey($entry.planner) -or $entry.trials -notin 1,30 -or
+        $roster.($entry.planner) -ne $entry.trials -or $survey.($entry.planner).repetitions -ne $entry.trials) {
+        throw "Unregistered survey planner or trial count mismatch for $($entry.planner)."
+    }
     $repeats[$entry.planner] = $entry.trials
 }
-if ($repeats.Count -ne 16 -or ($repeats.Values | Measure-Object -Sum).Sum * 12 -ne 3324) {
-    throw 'The design requires 16 methods and 3324 calls.'
+if ($methods.Count -ne 12 -or $repeats.Count -ne $methods.Count -or ($repeats.Values | Measure-Object -Sum).Sum * 12 -ne 2580) {
+    throw 'The design requires 12 methods and 2580 calls.'
 }
-if ($Planner -and !$repeats.ContainsKey($Planner)) { throw "Choose one planner from $($methods -join ', ')." }
+if ($Planner -and $Planner -cnotin $methods) { throw "Choose one planner from $($methods -join ', ')." }
 if ($CaseId -and !$Planner) { throw 'Use -CaseId with -Planner.' }
 if ($Trial -and (!$CaseId -or $Trial -gt $repeats[$Planner])) { throw 'Choose a registered trial with -Planner and -CaseId.' }
 if ($Resume -and !$Output) { throw 'Specify the existing directory with -Output when resuming.' }
@@ -47,6 +50,7 @@ $tasks = @(foreach ($r in 1..30) {
 })
 Write-Host "Selected $($tasks.Count) calls."
 if ($ListOnly) { $tasks; return }
+if ($env:COMMONPARKING_TUNING) { throw 'Clear COMMONPARKING_TUNING to use the registered settings.' }
 
 if (!$Output) { $Output = Join-Path (Split-Path $root) ('CommonParking-anytime-' + (Get-Date -Format 'yyyyMMdd-HHmmss')) }
 $outDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
@@ -72,9 +76,10 @@ from pathlib import Path
 import json, sys
 sys.path.insert(0, 'protocol')
 from source_manifest import digest, source_manifest
-from experiments.anytime.score import METHODS
+from experiments.anytime.score import METHODS, registry
 if tuple(sys.argv[1:]) != METHODS:
     raise SystemExit('Planner list differs from score.py')
+registry()
 data = source_manifest()
 data['experiment'] = digest(p for sub in ('experiments/anytime','scoring','evaluation')
                             for p in Path(sub).resolve().rglob('*') if p.suffix in ('.m','.py','.c','.h','.json'))

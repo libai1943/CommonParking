@@ -1,5 +1,8 @@
 """Numerical unit tests. Small in-memory fixtures are never benchmark records."""
 import io
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 from pathlib import Path
 import unittest
 from uuid import uuid4
@@ -21,21 +24,34 @@ def event(case, t, j, candidate=1, trial=1):
 class TestElapsedTime(unittest.TestCase):
     def test_survey_scope(self):
         scope = paper_registry()
-        self.assertEqual(len(scope), 13)
-        self.assertEqual(12 * sum(scope.values()), 2940)
+        self.assertEqual(len(scope), 12)
+        self.assertEqual(12 * sum(scope.values()), 2580)
         self.assertIn("BiRRT_HC", scope)
-        self.assertIn("TEB", scope)
-        outer = ("BiRRT_HCR", "AnytimePSRO", "JuniorCG")
-        self.assertTrue(set(outer).isdisjoint(scope))
+        self.assertEqual(list(scope.values()).count(30), 7)
+        self.assertEqual(list(scope.values()).count(1), 5)
         head = ",".join(FIELDS)
         records = [f"{p},{c},{r},complete,,,,," for p, n in scope.items()
                    for c in range(1, 13) for r in range(1, n+1)]
-        other = [f"{p},1,1,pending,,,,," for p in outer]
-        calls = load_calls(io.StringIO("\n".join([head]+records+other)), True, scope)
-        self.assertEqual(len(calls), 2940)
+        calls = load_calls(io.StringIO("\n".join([head]+records)), True, scope)
+        self.assertEqual(len(calls), 2580)
         self.assertEqual(set(p for p, _, _ in calls), set(scope))
         with self.assertRaises(ValueError):
-            load_calls(io.StringIO("\n".join([head]+records[:-1]+other)), True, scope)
+            load_calls(io.StringIO("\n".join([head]+records[:-1])), True, scope)
+
+        for bad in ["Other,1,1,complete,,,,,", records[0]]:
+            with self.assertRaises(ValueError):
+                summarize(load_calls(io.StringIO("\n".join([head, *records, bad])), True, scope))
+        with self.assertRaisesRegex(ValueError, "seed"):
+            load_calls(io.StringIO(head + ",seed\n" + records[0] + ",1"), True, scope)
+
+    def test_published_figure(self):
+        script = Path(__file__).resolve().parents[1] / "reconstruct.py"
+        with TemporaryDirectory() as output:
+            subprocess.run([sys.executable, "-B", str(script), output, "--tables-only"], check=True)
+            for name, count in (("summary", 12), ("curves", 8481), ("frontier", 8470),
+                                ("frontier_groups", 15)):
+                content = (Path(output) / (name + ".csv")).read_text(encoding="utf-8-sig")
+                self.assertEqual(len(content.splitlines()), count + 1)
 
     def test_strict_front_and_cutoff(self):
         data = [event(1, 2, 100), event(1, 4, 102, 2), event(1, 5, 90, 3),
@@ -116,12 +132,12 @@ class TestElapsedTime(unittest.TestCase):
         path.mkdir()
         try:
             write_tables(path, summary, curves, points)
-            draw(path, summary, curves, True)
-            self.assertTrue((path / "fullbudget.pdf").read_bytes().startswith(b"%PDF-"))
-            self.assertTrue((path / "fullbudget.png").read_bytes().startswith(b"\x89PNG"))
+            draw(path, {"DirectMap": curves["P"]})
+            self.assertTrue((path / "cost-frontiers.pdf").read_bytes().startswith(b"%PDF-"))
+            self.assertTrue((path / "cost-frontiers.png").read_bytes().startswith(b"\x89PNG"))
             self.assertEqual(len((path / "frontier.csv").read_text().splitlines()), 13)
         finally:
-            for name in ("fullbudget.pdf", "fullbudget.png", "frontier.csv",
+            for name in ("cost-frontiers.pdf", "cost-frontiers.png", "frontier.csv",
                          "summary.csv", "curves.csv"):
                 (path / name).unlink(missing_ok=True)
             path.rmdir()

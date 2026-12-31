@@ -26,7 +26,7 @@ The [source map](clock_sources.json) binds the current tree to the measured sour
 | `scoring/evaluate.py`, `scoring/mesh_methods.json`, `scoring/spatial.py`, `scoring/submission.py` | The distributed adapters handle the registered meshes and search certificates. The measurement files include additional mesh extractors and a separate multi-leg timing branch. |
 | `evaluation/+cpe/MakeReference.m` | Three internal arc-chain tags select the initializer clock. Other submitted circular paths use the execution reference clock. The measured adapter also recognizes tags unused by the released planners. |
 
-The [Figure 10 experiment](../figures/frontiers/README.md) records successive candidates within a call. Its clocks, solver outputs and denominator are separate from both groups above.
+The [Figure 10 experiment](../figures/frontiers/README.md) records successive candidates in 2,580 independent calls by 12 survey planners. Its 100 s clock starts with the active search or refinement stage. The first solution does not shorten that budget. The published comparison charges any separate preparation to planning time. Figure 10 uses the first scored candidate in each call as its reference, while Table II uses a task minimum from the benchmark tables.
 
 ## What a deadline return records
 

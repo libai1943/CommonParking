@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import csv
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 import json
 from pathlib import Path
@@ -15,10 +16,8 @@ from scipy.io import loadmat
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scoring'))
 from evaluate import score_record
-from fresh_batch import registry
+from fresh_batch import registry as protocol_registry
 
-METHODS = ('BiRRT_HC','BiRRT_HCR','CC_PRM','RRTStarConnect','LaumondRS','LamirauxSmooth',
-           'TEB','WGRRT','HJBA','AnytimePSRO','DirectMap','GuoStrategy','StateRoadmap','PrAC','OSEHS','JuniorCG')
 FIELDS = ('planner case_id trial status candidate stage_s admitted contact_frames J expected_trials '
           'seed native_value preparation_s return_stage_s return_wall_s stage source_sha256').split()
 
@@ -27,23 +26,46 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
+REPEATS = read(Path(__file__).with_name('roster.json'))
+METHODS = tuple(REPEATS)
+
+
+def registry():
+    """Keep the benchmark's actual case, repeat and seed, restricted to the frontier roster."""
+    survey=read(ROOT/'survey/roster.json')
+    if len(REPEATS)!=12 or any(type(n) is not int or n not in (1,30)
+                               or survey.get(p,{}).get('repetitions')!=n for p,n in REPEATS.items()):
+        raise ValueError('Invalid survey planner or repeat count in the frontier roster')
+    calls={k:job for k,job in protocol_registry().items() if job[0] in REPEATS}
+    if len(calls)!=2580 or Counter(job[0] for job in calls.values())!={p:12*n for p,n in REPEATS.items()}:
+        raise ValueError('Frontier calls disagree with the registered design')
+    return calls
+
+
 def save(path,data):
     temp=path.with_suffix('.tmp')
     temp.write_text(json.dumps(data,allow_nan=False),encoding='utf8')
     temp.replace(path)
 
 
-def score(folder,job,pool):
+def checked_capture(folder,job):
     record=read(folder/'ready.json')
     assert record==read(folder/'capture.json')
     assert tuple(record[k] for k in ('planner','case_id','trial','seed'))==job
+    assert record['expected_trials']==REPEATS[job[0]] and record['return_status']!='planner_exception'
     assert record['limit_s']==100 and record['preparation_s']>=0
     assert abs(record['preparation_s']+record['return_stage_s']-record['return_wall_s'])<1e-7
     n=record['candidates']
+    assert not n or record['preparation_s']<=record['limit_s']
     stamps=np.atleast_1d(record['stage_s'])
     costs=np.atleast_1d(record['native_value'])
     assert len(stamps)==n==len(costs) and np.all(np.diff(stamps)>=0) and np.all(np.diff(costs)<0)
     assert len(list(folder.glob('*_c*.mat')))==n
+    return record,stamps,costs
+
+
+def score(folder,job,pool):
+    record,stamps,costs=checked_capture(folder,job)
     jobs=[(folder,job,record,i,stamp,cost) for i,(stamp,cost) in enumerate(zip(stamps,costs),1)]
     values=list(pool.map(candidate,jobs,chunksize=2))
     save(folder/'scores.json',values)
@@ -69,14 +91,9 @@ def candidate(args):
 
 
 def check_cached(folder,job):
-    record=read(folder/'ready.json')
-    assert record==read(folder/'capture.json')
-    assert tuple(record[k] for k in ('planner','case_id','trial','seed'))==job
+    record,times,costs=checked_capture(folder,job)
     scores=read(folder/'scores.json')
-    times=np.atleast_1d(record['stage_s'])
-    costs=np.atleast_1d(record['native_value'])
-    assert len(scores)==record['candidates']==len(times)==len(costs)==len(list(folder.glob('*_c*.mat')))
-    assert np.all(np.diff(times)>=0) and np.all(np.diff(costs)<0) and record['limit_s']==100
+    assert len(scores)==record['candidates']
     for i,r in enumerate(scores,1):
         key=f'{folder.name}_c{i:06d}'
         meta=read(folder/'receipts'/(key+'.json'))
@@ -93,7 +110,8 @@ def check_cached(folder,job):
 
 def gather(folder,dest,selected=METHODS):
     calls=registry()
-    reps={m['planner']:m['trials'] for m in read(ROOT/'protocol/evaluated_methods.json')}
+    if not set(selected)<=REPEATS.keys():
+        raise ValueError('Unknown planner in frontier selection')
     done=0
     count=0
     rows=[]
@@ -101,10 +119,11 @@ def gather(folder,dest,selected=METHODS):
         if p not in selected:continue
         count+=1
         f=folder/tag
-        base=dict(planner=p,case_id=c,trial=n,seed=seed,expected_trials=reps[p])
+        base=dict(planner=p,case_id=c,trial=n,seed=seed,expected_trials=REPEATS[p])
         if (f/'scores.json').is_file():
             results=read(f/'scores.json')
             call=read(f/'ready.json')
+            assert tuple(call[k] for k in ('planner','case_id','trial','seed','expected_trials'))==(p,c,n,seed,REPEATS[p])
             assert len(results)==call['candidates']
             base.update({k:call[k] for k in ('preparation_s','return_stage_s','return_wall_s','stage')})
             base['status']='complete'
@@ -152,13 +171,14 @@ def process(args,pool):
         # Prefer earlier repeats across methods and tasks on a partial run.
         for f in sorted(folder.iterdir(),key=lambda p:(p.name[-2:],p.name[-5:-3],p.name)):
             if f.name in checked:continue
+            if f.is_dir() and f.name not in calls:
+                raise ValueError(f'Unregistered frontier call: {f.name}')
             if (f/'scores.json').exists():
                 check_cached(f,calls[f.name])
                 checked.add(f.name)
                 continue
             if not (f/'ready.json').is_file():continue
             if (f/'evaluation_error.txt').exists() and args.watch:continue
-            if f.name not in calls or calls[f.name][0] not in METHODS:raise ValueError(f.name)
             try:
                 score(f,calls[f.name],pool)
                 checked.add(f.name)

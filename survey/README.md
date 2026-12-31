@@ -4,12 +4,15 @@
 
 The [survey roster](roster.json) lists the planners in this benchmark associated with the 167 studies reviewed in detail. It gives the study key, primary family and repetition count for each planner. All registered planners can set a task's reference cost.
 
+The 38 planners in Table II made 3,588 calls. Of the 3,405 admitted plans, 775 led to contact and 2,630 received scores. The [Figure 10 experiment](../figures/frontiers/README.md) uses separate calls by 12 of these planners. Its candidates have no effect on Table II.
+
 ## Reproduce the tables
 
-Run the following commands from the repository root with Python 3.12. Both scripts use the standard library.
+Run the following commands from the repository root with Python 3.12. These scripts use the standard library.
 
 ~~~sh
 python survey/audit.py
+python survey/paper_metrics.py
 python survey/contrasts.py
 python survey/contrasts.py --json
 ~~~
@@ -17,6 +20,30 @@ python survey/contrasts.py --json
 [The audit](audit.py) checks every trial key, repetition seed, planning clock and scoring decision. It recomputes the five cost terms, the reference for each task and every reported loss. It then compares the survey table, task means and coverage counts against [the unrounded results](results.json). To write a separate copy, run `python survey/audit.py my-results.json`.
 
 [The comparisons](contrasts.py) report coverage for the represented families and task-level contrasts between geometric methods, sampling and search, and numerical optimization. If a family lacks observations for a task, the corresponding comparison is marked unavailable. The JSON output includes the contributing planners, unrounded medians, pairwise counts and the result of omitting each planner in turn.
+
+## Family comparisons in Section IX-D
+
+[Reproduce the paper metrics](paper_metrics.py) from the audited trials. Planning time and success are means of planner means, so a randomized method has the same weight as a deterministic method. For execution quality, average each planner's scored repetitions within each task first. Compute control effort and Loss as medians across the contributing planners on a task, then average the 12 task medians.
+
+| Family | Planners | Mean planning time (s) | Mean success | Mean of task medians for effort | Without reversal term |
+|---|---:|---:|---:|---:|---:|
+| Geometric construction | 7 | 2.63 | 92.4% | 51.8 | 27.4 |
+| Sampling and search | 14 | 7.51 | 94.5% | 32.1 | 19.6 |
+| Numerical optimization | 17 | 6.86 | 97.1% | 21.8 | 11.4 |
+
+The script evaluates all 38 single omissions and 703 pair omissions. The shortest mean planning time and the lowest average task-median effort remain with the same families in all 741 comparisons. The ordering by success rate can change.
+
+### Maneuver duration and coverage
+
+The duration comparison that changes order uses **arithmetic means across planners within a task**. The table shows both statistics in seconds, averaged equally across the twelve tasks. The figures in each cell are the mean of task means followed by the mean of task medians.
+
+| Coverage | Planners | Geometric construction | Sampling and search | Numerical optimization |
+|---|---:|---:|---:|---:|
+| Available scores on each task | 38 | 49.13 / 35.26 | 25.05 / 24.07 | 21.12 / 17.32 |
+| A score on every task | 18 | 58.20 / 43.50 | 26.00 / 25.49 | 26.87 / 20.96 |
+| A score on every call | 15 | 51.25 / 43.31 | 26.20 / 25.43 | 26.87 / 20.96 |
+
+The 15 planners scored on every call also finished without a watchdog stop. Their membership coincides with `all_clear` in this dataset. Compare `duration_mean_s` with `duration_median_s` in the script output.
 
 ## Read the survey results
 

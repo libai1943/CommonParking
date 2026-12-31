@@ -1,12 +1,20 @@
 function CaptureCall(folder,name,cid,trial)
 % Call from the checkout root. Complete the search before writing any candidate.
 folder=char(java.io.File(char(folder)).getCanonicalPath());name=char(name);
+assert(isempty(getenv('COMMONPARKING_TUNING')),'Use the registered settings for capture.');
+roster=jsondecode(fileread(fullfile(fileparts(mfilename('fullpath')),'roster.json')));
+assert(isfield(roster,name),'Unknown frontier planner.');
+validateattributes(cid,{'numeric'},{'scalar','integer','>=',1,'<=',12});
+validateattributes(trial,{'numeric'},{'scalar','integer','>=',1,'<=',roster.(name)});
 root=SetupCommonParking();addpath(fullfile(root,'scoring'));
 registry=jsondecode(fileread(fullfile(root,'protocol','evaluated_methods.json')));
-rep=registry(strcmp({registry.planner},name)).trials;assert(ismember(trial,1:rep));
+survey=jsondecode(fileread(fullfile(root,'survey','roster.json')));
+rep=roster.(name);entry=registry(strcmp({registry.planner},name));
+assert(isscalar(entry)&&entry.trials==rep&&survey.(name).repetitions==rep,'Trial registration mismatch.');
 assert(~isfolder(folder),'Use a new per-call directory.');mkdir(folder);
 cp.Snapshots('begin',name);cleanup=onCleanup(@()cp.Snapshots('clear')); %#ok<NASGU>
 done=RunPlanner(name,cid,trial);
+assert(done.trial_seed==261210000+100*cid+trial,'Unexpected trial seed.');
 snap=cp.Snapshots('read');cp.Snapshots('clear');
 if strcmp(done.status.code,'planner_exception')||isfield(done.diagnostics,'status_before_budget')&&strcmp(done.diagnostics.status_before_budget.code,'planner_exception')
  error('Capture:Planner','%s',jsonencode(done.diagnostics));
@@ -46,7 +54,7 @@ row=struct('planner',name,'case_id',cid,'trial',trial,'seed',done.trial_seed, ..
  'candidates',numel(snap),'stage_s',progress(:,1),'native_value',progress(:,2));
 writeFile(fullfile(folder,'capture.json'),row);
 fprintf('%s actual %.4f + %.4f, %d snapshots, %s\n',tag,actual.first_s,actual.solver_s,numel(items),done.status.code);
-if ~isempty(items),ExportSceneReferences(items,fullfile(folder,'receipts'));end
+if ~isempty(items),ExportTimedCandidates(items,fullfile(folder,'receipts'));end
 writeFile(fullfile(folder,'ready.json'),row);
 end
 

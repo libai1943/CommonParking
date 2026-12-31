@@ -23,7 +23,7 @@ For unattended use, set the paths described in [SETUP.md](../../SETUP.md) or pas
 .\experiments\anytime\run.ps1 -Output ..\parking-test -Resume -Workers 2
 ~~~
 
-The [registry](../../protocol/evaluated_methods.json) specifies 30 trials per case for nine randomized methods and one for seven deterministic methods. The 16 methods in [score.py](score.py) therefore require **3,324 calls** over 12 cases. For one-based case and trial indices the seed is `261210000 + 100 × case_id + trial`.
+The [Figure 10 roster](roster.json) specifies 30 calls per task for each of seven randomized planners and one for each of five deterministic planners. The twelve planners make **2,580 calls** over 12 tasks. The queue checks the [benchmark registry](../../protocol/evaluated_methods.json) and [survey roster](../../survey/roster.json). For one-based case and trial indices the seed is `261210000 + 100 × case_id + trial`.
 
 To pause after the current call, create an empty `calls\STOP` file in the output directory. Completed calls still go through offline evaluation. Remove the file before resuming. Keep the output in place because receipts reference the raw files by absolute path. Use the same checkout and toolchain with `-Resume`. Repeat the selection flags to resume a subset, or omit them to run every outstanding call.
 
@@ -44,4 +44,6 @@ The capture clock measures when the client has a complete candidate ready for ev
 
 The [plotter](../../figures/frontiers/fullbudget/plot.py) computes the median and quartiles across eligible trials within each case, then takes an equal-weight geometric mean across cases. Before its first score, an eligible trial contributes a ratio of one. Calls with no score appear in the coverage counts only. Shading spans the 25th to 75th percentiles where repeated observations are available.
 
-See `calls/` for native MAT files, receipts and scores, `candidates.csv` for all recorded candidates and call statuses, and `figure/` for the PDF, PNG and CSV tables. A subset produces a progress figure. The full archive contains 3,324 calls. The survey figure and its three CSV tables use only the 13 planners whose papers belong to the 167 studies reviewed in detail. These account for 2,940 calls (8 × 12 × 30 plus 5 × 12). The remaining records stay in the archive and do not enter the plot, reference costs, repeat distributions or coverage counts.
+[ExportTimedCandidates](ExportTimedCandidates.m) uses the [candidate reference clock](timing/+cpe/CircularPathClock.m) only after planning. For a circular motion phase with zero speed at both ends and no interior time sample, this clock adds a midpoint so the direction of travel is observable. All other samples are preserved. The ordinary planner and evaluator paths are restored before the next call.
+
+The output directory contains native MAT files, receipts and scores under `calls/`, the candidate ledger in `candidates.csv`, and the curves and tables under `figure/`. A partial run includes the pending call keys and plots completed calls with scores. For the [published Figure 10](../../figures/frontiers/README.md), reconstruct the figure directly from the archived ledger.

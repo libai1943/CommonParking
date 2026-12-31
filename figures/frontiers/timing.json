@@ -1,0 +1,50 @@
+[
+  {
+    "candidate": "WGRRT_01_11_c000070",
+    "original_reference": "6daed5334c0aa192241bf1399e87af4ca8c00bf91c3288b3d9a25600aece399c",
+    "updated_reference": "2c2272d17e27dca546122e9078d9aa081468fd419f6cae204d75d0753664a5d7",
+    "added_times": [
+      9.453814082052947
+    ],
+    "added_speeds": [
+      -0.00042254482436086696
+    ],
+    "gear_runs": 26
+  },
+  {
+    "candidate": "WGRRT_09_23_c000030",
+    "original_reference": "fb2fe6c57038ed77fd0be3af6725bfa64be5f71f449ce66641d465790518a5d2",
+    "updated_reference": "6c7e8475e8768d91f0a388f5bae936cc68a3bf95ea181344091475c64933fd0f",
+    "added_times": [
+      1.4002460286257334
+    ],
+    "added_speeds": [
+      -0.00024602862573358465
+    ],
+    "gear_runs": 10
+  },
+  {
+    "candidate": "WGRRT_09_23_c000031",
+    "original_reference": "dd118d74ef961657e9f9e039988ad26603d9bd5ba3bc800ca04794da3017ac8c",
+    "updated_reference": "6bc2cdb134f14d48d98983ef667ea24f0074cf7ff7af917acf2c1f34e714163c",
+    "added_times": [
+      1.4002460286257334
+    ],
+    "added_speeds": [
+      -0.00024602862573358465
+    ],
+    "gear_runs": 10
+  },
+  {
+    "candidate": "WGRRT_09_23_c000032",
+    "original_reference": "02e65e7031f43f5a5589094e75562a6ecbb7e45a3fdebe268486aaa0c10c1ab1",
+    "updated_reference": "242f9884b0f08f5fecdcbf3a45ffc1e0c1159c702f487769aedcd19edbdf571c",
+    "added_times": [
+      1.4002460286257334
+    ],
+    "added_speeds": [
+      -0.00024602862573358465
+    ],
+    "gear_runs": 10
+  }
+]

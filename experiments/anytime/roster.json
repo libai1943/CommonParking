@@ -1,0 +1,14 @@
+{
+  "BiRRT_HC": 30,
+  "CC_PRM": 30,
+  "DirectMap": 1,
+  "GuoStrategy": 1,
+  "HJBA": 30,
+  "LamirauxSmooth": 30,
+  "LaumondRS": 30,
+  "OSEHS": 1,
+  "PrAC": 1,
+  "RRTStarConnect": 30,
+  "StateRoadmap": 1,
+  "WGRRT": 30
+}
