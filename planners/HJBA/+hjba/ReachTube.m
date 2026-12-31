@@ -9,7 +9,8 @@ rate=max(abs(vx)/h(1)+abs(vy)/h(2)+omegaMax/h(3),[],'all');
 steps=max(1,ceil(horizon*rate/cfl));dt=horizon/steps;value=target;
 accelerated=~forceMatlab&&exist('hjba_hj_mex','file')==3;
 if accelerated
- value=hjba_hj_mex(target,h(1:2),grid.theta,speed,omegaMax,horizon,cfl,max(.001,cp.Budget('remaining')-.8));
+ reserve=.8;if cp.Budget('full'),reserve=0;end
+ value=hjba_hj_mex(target,h(1:2),grid.theta,speed,omegaMax,horizon,cfl,max(.001,cp.Budget('remaining')-reserve));
 else
 for iteration=1:steps
  cp.Budget('check');

@@ -8,7 +8,12 @@ polygons=parking.PolygonData(c);points=[route.q(:,1:2);vertcat(polygons.vertices
 Q=zeros(o.maximumNodes,3);G=inf(o.maximumNodes,1);parent=zeros(o.maximumNodes,1);primitive=zeros(o.maximumNodes,2);gear=zeros(o.maximumNodes,1);
 Q(1,:)=start;G(1)=0;count=1;expanded=0;open=1;[~,priority]=osehs.Map(start,route,k);closed=cell(size(route.q,1),1);
 goalCost=inf;finish=0;tail=zeros(0,2);pp=zeros(0,2);queries=0;minH=inf;closest=start;
-while ~isempty(open)&&expanded<o.maximumExpanded&&toc(clock)<seconds&&count+6<o.maximumNodes
+% Before a connection, leave time for finer step factors. Once connected,
+% this search owns the rest of the capture stage, subject to its native bounds.
+capture=cp.Budget('full');
+while ~isempty(open)&&expanded<o.maximumExpanded&&count+6<o.maximumNodes
+ if capture&&cp.Budget('expired'),break;end
+ if toc(clock)>=seconds&&~(capture&&finish>0),break;end
  [f,index]=min(priority);if goalCost<f,break;end
  cur=open(index);open(index)=[];priority(index)=[];q=Q(cur,:);[circle,h]=osehs.Map(q,route,k);bucket=closed{circle};
  if h<minH,minH=h;closest=q;end

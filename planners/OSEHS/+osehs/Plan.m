@@ -9,7 +9,8 @@ clock=tic;attempts=cell(numel(o.stepFactors),1);pp=zeros(0,2);
 notify=[];
 if cp.Budget('full'),notify=@(arcs,cost)retain(c,route,o,arcs,cost);end
 for j=1:numel(o.stepFactors)
- remaining=o.searchSeconds-toc(clock);if remaining<=0,break;end
+ if cp.Budget('full'),remaining=cp.Budget('remaining');else,remaining=o.searchSeconds-toc(clock);end
+ if remaining<=0,break;end
  [trial,attempts{j}]=osehs.Search(route,c,o,o.stepFactors(j),remaining/(numel(o.stepFactors)-j+1),notify);
  if attempts{j}.success,pp=trial;break;end
 end

@@ -5,6 +5,9 @@ previous=maxNumCompThreads(1);restore=onCleanup(@()maxNumCompThreads(previous));
 t=c.task;roots={[t.x0 t.y0 t.theta0],[t.xf t.yf t.thetaf]};res=[o.forwardResolution,o.backwardResolution];
 connection=reedsSheppConnection('MinTurningRadius',1/c.vehicle.kappa_max,'ForwardCost',1,'ReverseCost',1);
 trees={newTree(roots{1}),newTree(roots{2})};found=false(1,2);arcs=cell(1,2);joins=cell(1,2);traces=cell(1,2);expanded=zeros(1,2);reverseFallbacks=0;clock=tic;
+if isfield(o,'stageEndMs')
+ o.branchSeconds=max(0,min(o.branchSeconds,(o.stageEndMs-double(java.lang.System.currentTimeMillis()))/1000));
+end
 while ~all(found)&&sum(expanded)<o.maximumExpanded&&toc(clock)<o.branchSeconds
  if any(cellfun(@(a)~any(isfinite(a.f)),trees)&~found),break;end
  for side=1:2

@@ -33,6 +33,13 @@ To pause after the current call, create an empty `calls\STOP` file in the output
 
 The horizontal axis measures elapsed wall time in the active search or refinement stage, including the time to obtain the first plan. Its limit is **100 s**. If the method has a separate preparatory stage, that stage has its own 100 s limit. The record reports this time as `preparation_s`. Add it to `stage_s` for the total planning time to a particular candidate. Finite branches can run out and solvers can converge early. The plot carries the last best value to the time limit without making the planner wait.
 
+The first complete path does not change the deadline. The following rules apply when capturing improvements.
+
+* OSEHS reserves time for finer step factors until it finds a connection. After a connection, the active search can use all remaining stage time. It can finish earlier if the queue empties, its best open priority exceeds the incumbent cost, or it reaches a node or expansion limit.
+* HJBA sends at most 20 connected states to the local pool. All branches share the same 100 s search deadline, including time spent waiting for a worker. The capture run removes the separate 60 s and 15,000-expansion cutoffs. Search ends once all branches have finished or the stage expires. The guidance stage has its own 100 s budget.
+
+The capture clock measures when the client has a complete candidate ready for evaluation. Only candidates available by 100 s are eligible. The recorded return time includes any subsequent cancellation and cleanup. A flat tail records the last eligible cost and does not establish that the solver was active at every later time.
+
 [CaptureCall](CaptureCall.m) saves each complete native improvement and its timestamp. The [standard evaluator](../../scoring/README.md) screens each output and simulates tracking of admitted plans. Rejected plans and executions with contact retain their records but have no score. For each call with a score, the frontier keeps only strictly lower costs as time advances. The vertical value is the best cost so far divided by that call's first eligible cost. A ratio of 0.9 represents a 10% reduction.
 
 The [plotter](../../figures/frontiers/fullbudget/plot.py) computes the median and quartiles across eligible trials within each case, then takes an equal-weight geometric mean across cases. Before its first score, an eligible trial contributes a ratio of one. Calls with no score appear in the coverage counts only. Shading spans the 25th to 75th percentiles where repeated observations are available.

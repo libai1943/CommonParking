@@ -8,14 +8,25 @@ count=size(samples,1);branches=cell(count,1);pool=gcp('nocreate');startupAttempt
 assert(~isempty(pool)&&pool.NumWorkers<=o.maximumWorkers,'Unexpected pool size.');
 workers=min(o.maximumWorkers,pool.NumWorkers);
 start=[c.task.x0 c.task.y0 c.task.theta0];
-o.branchSeconds=max(.001,min(o.branchSeconds,cp.Budget('remaining')-.3));
+% In capture mode all unfinished branches compete under one stage clock.
+% Queueing a branch does not give it a fresh planning stage.
+if cp.Budget('full')
+ o.branchSeconds=cp.Budget('remaining');reserve=0;
+ % Worker processes have separate persistent clocks. Include queueing time.
+ o.stageEndMs=double(java.lang.System.currentTimeMillis())+1000*cp.Budget('remaining');
+ o.maximumExpanded=Inf;
+else
+ o.branchSeconds=max(.001,min(o.branchSeconds,cp.Budget('remaining')-.3));reserve=.25;
+end
 futures=parallel.FevalFuture.empty;
 for k=1:count
  futures(k)=parfeval(pool,@hjba.Branch,1,c,samples(k,:),guidance.bounds,o);
 end
 cancelPending=onCleanup(@()cancel(futures)); %#ok<NASGU>
-while cp.Budget('remaining')>.25
- [index,value]=fetchNext(futures,max(.001,cp.Budget('remaining')-.25));
+while true
+ waitSeconds=cp.Budget('remaining')-reserve;
+ if waitSeconds<=0,break;end
+ [index,value]=fetchNext(futures,waitSeconds);
  if isempty(index)||index==0,break;end
  branches{index}=value;
  if isfinite(value.cost)
@@ -43,6 +54,12 @@ while cp.Budget('remaining')>.25
 end
 completed=find(~cellfun(@isempty,branches));
 cancel(futures);
+if cp.Budget('full')
+ % Each recorded incumbent has already passed the endpoint and arc checks.
+ best=cp.Incumbent('get');
+ if ~isempty(best),result=best;else,result.status.code='search_budget_exhausted';end
+ return
+end
 for k=1:count
  if isempty(branches{k}),branches{k}=struct('cost',Inf,'primitives',zeros(0,2));end
 end
