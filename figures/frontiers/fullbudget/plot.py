@@ -15,7 +15,35 @@ FIELDS = "planner case_id trial status candidate stage_s admitted contact_frames
 STATES = {"complete", "pending", "running", "error"}
 
 
-def load_calls(src, final=False):
+# Source IDs checked against the representative-paper list, independent of scores.
+PAPER_IDS = frozenset("A0007 A0064 A0188 A0073 A0036 A0140 A0145 A0028 A0016 A0130 A0279 A0254 A0298".split())
+
+
+def paper_registry():
+    root = Path(__file__).resolve().parents[3]
+    methods = {m["planner"]: m for m in json.loads((root / "results/methods.json").read_bytes())}
+    registered = {m["planner"]: m["trials"] for m in
+                  json.loads((root / "protocol/evaluated_methods.json").read_bytes())}
+    selected = {}
+    seen = set()
+    with (root / "protocol/literature_map.csv").open(encoding="utf-8-sig", newline="") as src:
+        for row in csv.DictReader(src):
+            paper, name = row["source_ids"], row["planner"]
+            if paper not in PAPER_IDS:
+                continue
+            method = methods[name]
+            if (paper in seen or name in selected or method["in_narrative"] is not True
+                    or not row["dois"] or row["dois"].casefold() != method["doi"].casefold()
+                    or method["trials"] != registered[name]):
+                raise ValueError(f"Inconsistent source or registration for {name} ({paper})")
+            selected[name] = registered[name]
+            seen.add(paper)
+    if seen != PAPER_IDS or Counter(selected.values()) != {1: 5, 30: 8}:
+        raise ValueError("Expected five deterministic and eight randomized survey methods")
+    return selected
+
+
+def load_calls(src, final=False, scope=None):
     """Keep the original event sequence. Never pool candidates across calls."""
     calls = defaultdict(list)
     declared = {}
@@ -26,7 +54,10 @@ def load_calls(src, final=False):
         if None in row or None in row.values():
             raise ValueError(f"Malformed CSV row {reader.line_num}")
         row = {k: v.strip() for k, v in row.items()}
-        name, case, trial = row["planner"], int(row["case_id"]), int(row["trial"])
+        name = row["planner"]
+        if scope is not None and name not in scope:
+            continue
+        case, trial = int(row["case_id"]), int(row["trial"])
         if not name or not 1 <= case <= 12 or trial < 1 or row["status"] not in STATES:
             raise ValueError(f"Invalid call identifier or status on row {reader.line_num}")
         if row.get("expected_trials"):
@@ -36,6 +67,11 @@ def load_calls(src, final=False):
         calls[name, case, trial].append(row)
     if not calls:
         raise ValueError("No experiment records")
+    if scope is not None:
+        expected = {(name, c, t) for name, n in scope.items()
+                    for c in range(1, 13) for t in range(1, n + 1)}
+        if set(calls) != expected or any(n != scope[p] for p, n in declared.items()):
+            raise ValueError("Missing or unexpected survey trials. Include pending calls in previews.")
     for key, rows in calls.items():
         if len({r["status"] for r in rows}) != 1:
             raise ValueError(f"{key} has mixed statuses")
@@ -213,7 +249,7 @@ def draw(folder, summaries, curves, final):
         completed = sum(s[2] for s in summaries)
         total = sum(s[1] for s in summaries)
         fig.text(.51, 1 - .115 / height,
-                 f"PRELIMINARY     {completed:,} of {total:,} listed calls complete",
+                 f"PRELIMINARY     {completed:,} of {total:,} survey calls complete",
                  ha="center", va="center", fontsize=7.6, weight="bold", color="#933A11")
     # Plot input and tick labels are elapsed seconds. Only the display is nonlinear.
     ax.set_xscale("function", functions=(lambda t: np.log1p(np.maximum(t, 0) / .01),
@@ -232,7 +268,10 @@ def draw(folder, summaries, curves, final):
                    labelsize=7.35, pad=2.6)
     ax.grid(color="#DDE2E5", lw=.4, zorder=-1)
     ax.set_axisbelow(True)
+    # Keep colors and markers stable across previews.
+    styles = dict(zip(sorted(paper_registry()), (1, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15)))
     for i, name in enumerate(names):
+        i = styles.get(name, i)
         if name not in curves:
             continue
         t, covered, size, low, med, high, repeated = np.asarray(curves[name], dtype=float).T
@@ -273,16 +312,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="candidate CSV or CSV.gz")
     parser.add_argument("output", type=Path, help="directory for tables and figures")
-    parser.add_argument("--final", action="store_true", help="require complete coverage of listed methods")
+    parser.add_argument("--final", action="store_true", help="require complete coverage of all 13 survey methods")
     args = parser.parse_args()
     opener = gzip.open if args.input.suffix == ".gz" else open
     with opener(args.input, "rt", encoding="utf-8-sig", newline="") as src:
-        calls = load_calls(src, args.final)
+        calls = load_calls(src, args.final, paper_registry())
     summaries, curves, points = summarize(calls)
     args.output.mkdir(parents=True, exist_ok=True)
     write_tables(args.output, summaries, curves, points)
     draw(args.output, summaries, curves, args.final)
-    print(f"{len(calls)} listed calls, {sum(s[2] for s in summaries)} complete, "
+    print(f"{len(calls)} survey calls, {sum(s[2] for s in summaries)} complete, "
           f"{sum(s[7] for s in summaries)} scored, {len(curves)} curves.")
 
 

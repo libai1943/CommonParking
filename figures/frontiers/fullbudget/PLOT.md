@@ -15,12 +15,19 @@ python test_plot.py
 python plot.py candidates.csv output
 ~~~
 
-The script also accepts gzip-compressed CSV files. Its default figure is marked
-**PRELIMINARY** and reports progress over the calls listed in the input.
-Supply one row even for each pending call to show the full denominator.
-Use `--final` only with the full experiment roster. That option checks 12 cases
-and all expected trials of every listed method. A method omitted entirely
-from the input cannot be detected from its rows.
+The plot and all three tables cover **13 planners from the 167 studies reviewed
+in detail**. Eight randomized planners run 30 times per task, and five
+deterministic planners run once. Across 12 tasks this gives **2,940 calls**.
+The plotter checks the paper IDs and DOIs against the
+[literature map](../../../protocol/literature_map.csv) and the
+[survey membership flags](../../../results/methods.json) before aggregation.
+It accepts the full experiment CSV or a CSV containing only the survey calls,
+including gzip-compressed files.
+
+Include a row for each pending survey call. The plotter checks the
+case and trial keys in every preview. Use `--final` when all 2,940 survey
+calls have been evaluated. Calls without an eligible score still count
+toward completion.
 
 ## Input
 

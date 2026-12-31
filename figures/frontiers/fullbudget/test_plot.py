@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import numpy as np
 
-from plot import FIELDS, draw, load_calls, summarize, write_tables
+from plot import FIELDS, draw, load_calls, paper_registry, summarize, write_tables
 
 
 def parse(lines, final=False):
@@ -19,6 +19,24 @@ def event(case, t, j, candidate=1, trial=1):
 
 
 class TestElapsedTime(unittest.TestCase):
+    def test_survey_scope(self):
+        scope = paper_registry()
+        self.assertEqual(len(scope), 13)
+        self.assertEqual(12 * sum(scope.values()), 2940)
+        self.assertIn("BiRRT_HC", scope)
+        self.assertIn("TEB", scope)
+        outer = ("BiRRT_HCR", "AnytimePSRO", "JuniorCG")
+        self.assertTrue(set(outer).isdisjoint(scope))
+        head = ",".join(FIELDS)
+        records = [f"{p},{c},{r},complete,,,,," for p, n in scope.items()
+                   for c in range(1, 13) for r in range(1, n+1)]
+        other = [f"{p},1,1,pending,,,,," for p in outer]
+        calls = load_calls(io.StringIO("\n".join([head]+records+other)), True, scope)
+        self.assertEqual(len(calls), 2940)
+        self.assertEqual(set(p for p, _, _ in calls), set(scope))
+        with self.assertRaises(ValueError):
+            load_calls(io.StringIO("\n".join([head]+records[:-1]+other)), True, scope)
+
     def test_strict_front_and_cutoff(self):
         data = [event(1, 2, 100), event(1, 4, 102, 2), event(1, 5, 90, 3),
                 event(1, 6, 90, 4), event(1, 100, 50, 5), event(1, 100.001, 1, 6)]

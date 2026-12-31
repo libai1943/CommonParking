@@ -141,7 +141,7 @@ A seed fixes the pseudorandom stream. A time limit can stop two runs at differen
 
 ### Cost improvements within a call
 
-The [100 s experiment](experiments/anytime/README.md) records the first complete candidate and each strict improvement in the planner's own objective. The clock starts at the beginning of the active stage and includes the time to the first solution. After the call, the evaluator screens and tracks the candidates. Only scored executions can improve the time–cost frontier. For randomized methods, shading shows the middle half of the repeated-run ratios within tasks. See the [axis and aggregation definitions](figures/frontiers/fullbudget/PLOT.md).
+The [100 s frontier plot](figures/frontiers/fullbudget/PLOT.md) covers 13 planners drawn from the 167 studies reviewed in detail. Its eight randomized and five deterministic methods account for 2,940 calls across the 12 tasks. The [experiment](experiments/anytime/README.md) records the first complete candidate and each strict improvement in the planner's own objective. The clock starts at the beginning of the active stage and includes the time to the first solution. After the call, the evaluator screens and tracks the candidates. Only scored executions can improve the time–cost frontier. For randomized methods, shading shows the middle half of the repeated-run ratios within tasks. See the [axis and aggregation definitions](figures/frontiers/fullbudget/PLOT.md).
 
 The [Figure 10 data](figures/frontiers/README.md) have their own recorded deadlines. The comparison tables below use final outputs only.
 
