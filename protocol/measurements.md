@@ -8,10 +8,12 @@ The [release manifest](../results/release_manifest.json) records the source iden
 
 | Group in `batches` | Inputs | How to check |
 |---|---|---|
-| `current` | All 360 WGRRT calls and all 12 BetaPark calls | The planner hashes, shared code and evaluator files refer to the distributed source tree. |
+| `current` | All 360 WGRRT calls and all 12 BetaPark calls | The planner hashes and shared code refer to [the measured sources](../results/clock_sources.zip). The evaluator is distributed directly. |
 | `archived` | 4,056 calls covering the other 48 planners | `results/measurement_inputs.zip` contains the exact measured files used in the hash checks, including the runner, case files, protocol, evaluation inputs and the 48 planner sources. |
 
-Run `python verify_release.py --replay` in the repository root. [The source check](measurement_sources.py) reads the archived bytes without importing them. It recomputes the original file and directory hashes, checks the common settings, and binds every row to its group's run and planner hashes. For the 48 planners, the executable lines match except for a descriptive success message in StateRoadmap. The distribution also clarifies comments. The archive is evidence for the recorded hashes. Use the main source tree to run a new campaign. A checkout generated entirely from a new campaign has one source identity and one evaluator.
+Run `python verify_release.py --replay` in the repository root. [The source check](measurement_sources.py) reads the archived bytes without importing them. It recomputes the original file and directory hashes, checks the common settings, and binds every row to its group's run and planner hashes. For the 48 planners the two measurement archives agree on the executable planner code apart from a descriptive success message in StateRoadmap.
+
+The [source map](clock_sources.json) binds the current tree to the measured source archive. The archive preserves the exact stage clock, including the first-solution cutoff used for eligible methods in the published comparison. Fresh calls use independent 100 s stage limits. The [full-budget experiment](../experiments/anytime/README.md) retains intermediate candidates and scores them separately. Its observations never replace the final outputs in the trial ledger. A checkout generated entirely from a new campaign has one source identity and one evaluator.
 
 ### Reading the file differences
 
@@ -45,6 +47,7 @@ Run `python tests/check_stage_evidence.py` to check the GHATarget distances, eff
 addpath('tests')
 TestBetaParkSpacing
 TestWGRRTDeadline
+TestStageClock
 ~~~
 
 To check the WGRRT paths in a full measurement, pass the extracted `native` directory to `TestWGRRTDeadline`. This checks the 360 trial identities and all returned paths, including their geometry and endpoints.

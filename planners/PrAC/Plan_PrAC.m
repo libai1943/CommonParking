@@ -16,10 +16,30 @@ result.diagnostics.settings=p;result.diagnostics.search=meta;
 result.diagnostics.lattice=rmfield(L,{'actions','cost','endpoints'});
 if isempty(U),result.status.code='no_connection';return;end
 P=[U;V];result.diagnostics.original_path_vertices=P;
-arcs=pruneDAG(P,link,L.k,p,g);result.diagnostics.arc_count=size(arcs,1);
+notify=[];
+if cp.Budget('full')
+ notify=@(chain)retain(c,world0,cfg.output.path_spacing_max_m,chain);
+ % The two traces and their checked bridge already reach the task goal.
+ notify(vertcat(link{:}));
+end
+arcs=pruneDAG(P,link,L.k,p,g,notify);result.diagnostics.arc_count=size(arcs,1);
 result.path=cp.PathFromArcs(world0,arcs,c.vehicle,cfg.output.path_spacing_max_m);
 result.status=struct('success',true,'code','solved','message','Joined PrAC frontiers and performed deterministic DAG smoothing.');
 result.solver.success=true;
+if ~isempty(notify),result.solver.native_cost=sum(abs(arcs(:,1)));end
+end
+
+function retain(c,start,spacing,arcs)
+if isempty(arcs)||~all(isfinite(arcs),'all'),return;end
+value=sum(abs(arcs(:,1)));previous=cp.Incumbent('get');
+if ~isempty(previous)&&value>=previous.solver.native_cost-1e-9,return;end
+candidate=cp.EmptyResult('PrAC',c.id,'path');
+candidate.path=cp.PathFromArcs(start,arcs,c.vehicle,spacing);
+p=candidate.path;t=c.task;delta=p.theta(end)-t.thetaf;
+if max(abs([p.x(end)-t.xf,p.y(end)-t.yf,atan2(sin(delta),cos(delta))]))>1e-6,return;end
+candidate.status=struct('success',true,'code','solved','message','Complete checked PrAC route.');
+candidate.solver=struct('success',true,'native_cost',value);
+cp.Incumbent('set',candidate);cp.Budget('first');
 end
 
 function T=makeGraph(L)
@@ -122,14 +142,17 @@ v=u;
 while old(v(1),s)~=0,v=[old(v(1),s) v];end
 P=Q(v,:,s);B=reshape(pieces(v(2:end),s),1,[]);
 end
-function A=pruneDAG(P,link,k,p,g)
+function A=pruneDAG(P,link,k,p,g,notify)
 % Algorithm 2; n=0 random samples. Retain the original path edges.
 m=size(P,1);dist=inf(m,1);dist(1)=0;from=zeros(m,1);edges=cell(m,1);
 for i=1:m-1
  for j=i+1:m
   if j==i+1
    b=link{i};c=sum(abs(b(:,1)));
-   if dist(i)+c<dist(j),dist(j)=dist(i)+c;from(j)=i;edges{j}=b;end
+   if dist(i)+c<dist(j)
+    dist(j)=dist(i)+c;from(j)=i;edges{j}=b;
+    if j==m&&~isempty(notify),notify(route(m,edges,from));end
+   end
   end
   if cp.Budget('remaining')<3.5 || dist(i)+norm(P(i,1:2)-P(j,1:2))>=dist(j)-1e-9,continue;end
   [x,d1]=bridge(P(i,:),P(j,:),k);[y,d2]=bridge(P(j,:),P(i,:),k);B={x rev(y)};
@@ -137,10 +160,17 @@ for i=1:m-1
   for r=1:2
    if dist(i)+cost(r)>=dist(j)-1e-9,break;end
    b=B{order(r)};
-   if clearArc(P(i,:),b,g,p),dist(j)=dist(i)+cost(r);from(j)=i;edges{j}=b;break;end
+   if clearArc(P(i,:),b,g,p)
+    dist(j)=dist(i)+cost(r);from(j)=i;edges{j}=b;
+    if j==m&&~isempty(notify),notify(route(m,edges,from));end
+    break
+   end
   end
  end
 end
+A=route(m,edges,from);
+end
+function A=route(m,edges,from)
 A=zeros(0,2);
 while m>1,A=[edges{m};A];m=from(m);end
 end

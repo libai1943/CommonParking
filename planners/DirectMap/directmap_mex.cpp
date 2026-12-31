@@ -7,6 +7,12 @@
 namespace {
 struct Arc{double len,k;};
 using Path=std::vector<Arc>;
+mxArray* commands(const Path& path) {
+ mxArray* a=mxCreateDoubleMatrix(path.size(),2,mxREAL);
+ double* out=mxGetPr(a);
+ for(size_t j=0;j<path.size();++j){out[j]=path[j].len;out[j+path.size()]=path[j].k;}
+ return a;
+}
 Pose advance(Pose q,Arc a){
  const double s=a.len,h=q[2],t=h+s*a.k;
  if(std::abs(a.k)<1.e-10){q[0]+=s*std::cos(h);q[1]+=s*std::sin(h);}
@@ -57,7 +63,7 @@ struct Bin {
 #define D_EXPORT
 #endif
 extern "C" D_EXPORT void mexFunction(int nlhs,mxArray *plhs[],int nrhs,const mxArray *prhs[]){
- need(nrhs==4&&nlhs==2&&mxIsDouble(prhs[0])&&mxIsDouble(prhs[1])&&mxIsCell(prhs[2])&&mxIsDouble(prhs[3]));
+ need((nrhs==4||nrhs==5)&&nlhs==2&&mxIsDouble(prhs[0])&&mxIsDouble(prhs[1])&&mxIsCell(prhs[2])&&mxIsDouble(prhs[3]));
  need(mxGetNumberOfElements(prhs[0])==3&&mxGetNumberOfElements(prhs[1])==3&&mxGetNumberOfElements(prhs[3])==14);
  const double *s=mxGetPr(prhs[0]),*e=mxGetPr(prhs[1]),*p=mxGetPr(prhs[3]);
  Pose root={s[0],s[1],s[2]},target={e[0],e[1],e[2]};
@@ -138,7 +144,15 @@ extern "C" D_EXPORT void mexFunction(int nlhs,mxArray *plhs[],int nrhs,const mxA
     if(std::abs(start[0]-e[0])>.0498||std::abs(start[1]-e[1])>.0498||std::abs(wrap(start[2]-e[2]))>.0174)return;
     ++exact;double J=value+sq(H(start,target,g.front,g.rear,g.half)-ideal);if(J>=best)return;
     Pose z=q;for(int k=cut;k<n;++k){Arc b=chain[k];if(!g.free(z,b.len,b.k))return;z=advance(z,b);}
-    best=J;solution=chain;return;
+    best=J;solution=chain;
+    if(nrhs==5 && secs()<=cap){
+     // Materialize the verified command chain on the live MATLAB clock.
+     mxArray* args[]={const_cast<mxArray*>(prhs[4]),commands(chain),mxCreateDoubleScalar(J)};
+     int status=mexCallMATLAB(0,nullptr,3,args,"feval");
+     mxDestroyArray(args[1]);mxDestroyArray(args[2]);
+     need(status==0);
+    }
+    return;
    }
    for(double k:S2){
     chain[pos].k=k;double v=value+cost(chain[pos]);if(v>=best)continue;
@@ -148,8 +162,7 @@ extern "C" D_EXPORT void mexFunction(int nlhs,mxArray *plhs[],int nrhs,const mxA
   refine(refine,q,cut,base);
  }
  if(timeout)solution.clear();
- plhs[0]=mxCreateDoubleMatrix(solution.size(),2,mxREAL);double* out=mxGetPr(plhs[0]);
- for(size_t j=0;j<solution.size();++j){out[j]=solution[j].len;out[j+solution.size()]=solution[j].k;}
+ plhs[0]=commands(solution);
  double stats[]={double(F.size()),double(B.size()),tableTime,meetTime,nLook,nClose,tests,exact,best,secs(),double(timeout)};
  plhs[1]=mxCreateDoubleMatrix(1,11,mxREAL);std::copy(stats,stats+11,mxGetPr(plhs[1]));
 }

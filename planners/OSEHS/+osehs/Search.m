@@ -1,5 +1,6 @@
-function [pp,info]=Search(route,c,o,factor,seconds)
+function [pp,info]=Search(route,c,o,factor,seconds,notify)
 % Algorithm 2: circle-guided primitives, circle-local continuous clustering.
+if nargin<6,notify=[];end
 cp.Budget('check');
 clock=tic;start=[c.task.x0 c.task.y0 c.task.theta0];goal=[c.task.xf c.task.yf c.task.thetaf];k=c.vehicle.kappa_max;
 rs=reedsSheppConnection('MinTurningRadius',1/k,'ForwardCost',1,'ReverseCost',1);
@@ -25,7 +26,11 @@ while ~isempty(open)&&expanded<o.maximumExpanded&&toc(clock)<seconds&&count+6<o.
    candidatePP=fromRS(paths{candidate},k);value=G(cur)+pathCost(q,candidatePP,gear(cur));
    if value>=goalCost,continue;end
    queries=queries+1;
-   if osehs.ArcsFree(q,candidatePP,c),goalCost=value;finish=cur;tail=candidatePP;end
+   if osehs.ArcsFree(q,candidatePP,c)
+    goalCost=value;finish=cur;tail=candidatePP;
+    % A complete route exists now, even if the frontier has not closed.
+    if ~isempty(notify),notify(traceRoute(finish,tail),goalCost);end
+   end
   end
  end
  for direction=[1 -1]
@@ -39,11 +44,12 @@ while ~isempty(open)&&expanded<o.maximumExpanded&&toc(clock)<seconds&&count+6<o.
   end
  end
 end
-if finish>0
- cur=finish;while parent(cur)>0,pp=[primitive(cur,:);pp];cur=parent(cur);end %#ok<AGROW>
- pp=[pp;tail];
-end
+if finish>0,pp=traceRoute(finish,tail);end
 info=struct('success',finish>0,'expanded',expanded,'generated',count,'collision_queries',queries,'time_s',toc(clock),'step_factor',factor,'objective',goalCost,'minimum_route_heuristic',minH,'closest_route_pose',closest);
+ function arcs=traceRoute(node,last)
+  arcs=last;
+  while parent(node)>0,arcs=[primitive(node,:);arcs];node=parent(node);end %#ok<AGROW>
+ end
  function value=edgeCost(length,direction,previous,circle)
   preferred=route.direction(circle);weight=1;if preferred~=0&&preferred~=direction,weight=o.wrongDirectionFactor;end
   penalty=o.cuspPenalty;if preferred==0,penalty=o.bidirectionalCuspPenalty;end

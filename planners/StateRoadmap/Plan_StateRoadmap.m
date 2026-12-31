@@ -45,8 +45,23 @@ result.diagnostics.refinement=counts;result.diagnostics.edgeCount=size(E,1);
 if isempty(E),result.status.code='roadmap_empty';return;end
 % Keep the cheapest realizable transition for each pair of leaf cells.
 E=sortrows(E,[1 2 3]);[~,keep]=unique(E(:,1:2),'rows','stable');E=E(keep,:);
-[ids,k]=roadBidirectional(E,nodeCount,start(1),start(2));result.diagnostics.nodes=ids;
+notify=[];if cp.Budget('full'),notify=@retain;end
+[ids,k]=roadBidirectional(E,nodeCount,start(1),start(2),notify);result.diagnostics.nodes=ids;
 if isempty(ids),result.status.code='no_interval_path';return;end
+result=roadPath(result,c,q0,G,P,M,E,ids,k);
+
+ function retain(route,edges)
+  cp.Budget('check');
+  saved=roadPath(result,c,q0,G,P,M,E,route,edges);
+  best=cp.Incumbent('get');
+  if isempty(best)||saved.solver.native_cost<best.solver.native_cost
+   cp.Incumbent('set',saved);cp.Budget('first');
+  end
+ end
+end
+
+function result=roadPath(result,c,q0,G,P,M,E,ids,k)
+result.diagnostics.nodes=ids;
 line=ceil(ids(:)/M);u=(mod(ids(:)-1,M)+.5)/M;Q=roadAt(G(line,:),u);
 arcs=[];
 for j=1:numel(k)
@@ -57,7 +72,7 @@ result.diagnostics.transitionTypes=E(k,4);result.diagnostics.boundCost=sum(E(k,3
 result.diagnostics.junctions=Q;cfg=BenchmarkConfig();
 result.path=cp.PathFromArcs(q0,arcs,c.vehicle,cfg.output.path_spacing_max_m);
 result.status=struct('success',true,'code','solved','message','Found a path using numerically screened roadmap intervals.');
-result.solver.success=true;
+result.solver.success=true;result.solver.native_cost=result.diagnostics.boundCost;
 end
 
 function G=roadGuides(q0,qf,P)
@@ -168,7 +183,7 @@ for i=1:numel(g.polygons)
 end
 end
 
-function [ids,rows]=roadBidirectional(E,n,a,b)
+function [ids,rows]=roadBidirectional(E,n,a,b,notify)
 G=sparse([E(:,1);E(:,2)],[E(:,2);E(:,1)],repmat((1:size(E,1))',2,1),n,n);
 d=inf(n,2);d(a,1)=0;d(b,2)=0;done=false(n,2);pred=zeros(n,2);
 best=inf;meet=0;ids=[];rows=[];
@@ -177,12 +192,22 @@ while true
  [~,side]=min(m);p=j(side);done(p,side)=true;[u,~,k]=find(G(:,p));
  z=d(p,side)+E(k,3);improve=z<d(u,side);d(u(improve),side)=z(improve);pred(u(improve),side)=p;
  [candidate,i]=min(sum(d,2));
- if candidate<best,best=candidate;meet=i;end
+ if candidate<best
+  best=candidate;meet=i;
+  if ~isempty(notify)
+   [path,edges]=roadRoute(G,pred,a,b,meet);
+   notify(path,edges);
+  end
+ end
 end
 if meet==0,return;end
+[ids,rows]=roadRoute(G,pred,a,b,meet);
+end
+
+function [ids,rows]=roadRoute(G,pred,a,b,meet)
 ids=meet;
 while ids(1)~=a,ids=[pred(ids(1),1) ids];end %#ok<AGROW>
 while ids(end)~=b,ids=[ids pred(ids(end),2)];end %#ok<AGROW>
-rows=full(G(sub2ind([n n],ids(1:end-1),ids(2:end))));
+rows=full(G(sub2ind(size(G),ids(1:end-1),ids(2:end))));
 end
 

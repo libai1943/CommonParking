@@ -13,10 +13,12 @@ end
 grid=bhcr.FootprintGrid(c,options);
 emptyStats=[0 0 0 0 0 0];trees={newTree(start),newTree(goal)};
 bridges=struct('a',{},'b',{},'controls',{},'stats',{});best=inf;bestControls=zeros(0,4);firstSolution=NaN;rewires=0;iteration=0;clock=tic;
+fullBudget=cp.Budget('full');config=BenchmarkConfig();spacing=config.output.path_spacing_max_m;
 % A direct root connection is the initial bidirectional connection attempt.
 [u,~]=hcr_steer_mex('connect',start,goal,limits);[valid,stats]=edge(start,u{1});
-if valid,bridges(1)=struct('a',1,'b',1,'controls',u{1},'stats',stats);updateBest();end
-while withinBudget()&&iteration<options.maxIterations
+if valid,bridges(1)=struct('a',1,'b',1,'controls',u{1},'stats',stats);updateBest(1);end
+while fullBudget || (withinBudget()&&iteration<options.maxIterations)
+    if fullBudget,cp.Budget('check');end
     iteration=iteration+1;side=1+mod(iteration-1,2);other=3-side;T=trees{side};U=trees{other};
     if rand<options.goalBias,sample=U.q(1,:);sample(4)=0;
     else,sample=[lower+rand(1,2).*(upper-lower),2*pi*rand-pi,0];end
@@ -45,9 +47,14 @@ while withinBudget()&&iteration<options.maxIterations
             T.parent(node)=current;T.controls{node}=reverse;T.edgeStats(node,:)=e;T.stats(node,:)=s;rewires=rewires+1;
             queue=node;
             while ~isempty(queue)
+                if fullBudget,cp.Budget('check');end
                 at=queue(1);queue(1)=[];children=find(T.parent==at)';
                 for child=children,T.stats(child,:)=append(T.stats(at,:),T.edgeStats(child,:));end
                 queue=[queue children]; %#ok<AGROW>
+            end
+            if ~isempty(bridges)
+                trees{side}=T;
+                updateBest(1:numel(bridges));
             end
         end
     end
@@ -63,11 +70,11 @@ while withinBudget()&&iteration<options.maxIterations
             bridge=struct('a',node,'b',current,'controls',candidate{node},'stats',e);
         end
         bridges(end+1)=bridge; %#ok<AGROW>
+        updateBest(numel(bridges));
     end
-    updateBest();
 end
 result.solver=struct('success',isfinite(best),'iterations',iteration,'nodes',[size(trees{1}.q,1),size(trees{2}.q,1)], ...
-    'rewires',rewires,'bridges',numel(bridges),'time_to_first_solution_s',firstSolution,'search_time_s',toc(clock),'cost',best, ...
+    'rewires',rewires,'bridges',numel(bridges),'time_to_first_solution_s',firstSolution,'search_time_s',toc(clock),'cost',best,'native_cost',best, ...
     'seed',trialSeed);
 result.diagnostics=struct('options',options,'sample_bounds',[lower;upper],'controls',bestControls,'start',start,'grid',grid);
 if isfinite(best)
@@ -90,6 +97,7 @@ end
         gap=hcr_steer_mex('clearance',q,body,polygons.vertices,cap);
     end
     function [valid,s]=edge(q,u)
+        if fullBudget,cp.Budget('check');end
         if isempty(u),valid=true;s=emptyStats;return;end
         length=sum(abs(u(:,1)));ends=[0;cumsum(abs(u(:,1)))];
         arc=unique([linspace(0,length,max(1,ceil(length/options.collisionStep))+1)';ends]);
@@ -114,15 +122,32 @@ end
         controls=zeros(0,4);
         while node>1,controls=[T.controls{node};controls];node=T.parent(node);end %#ok<AGROW>
     end
-    function updateBest()
-        if isnan(firstSolution)&&toc(clock)>options.firstSolutionSeconds,return;end
-        for connection=1:numel(bridges)
-            b=bridges(connection);s=append(append(trees{1}.stats(b.a,:),b.stats),reverseStats(trees{2}.stats(b.b,:)));value=cost(s);
-            if value+1e-10<best
-                best=value;bestControls=[branch(trees{1},b.a);b.controls;bhcr.Reverse(branch(trees{2},b.b))];
-                candidate=cp.EmptyResult('BiRRT_HCR',c.id,'path');candidate.path=bhcr.Path(start,bestControls,v,.05);candidate.status=struct('success',true,'code','native_incumbent','message','Native HC/HCR solution retained.');candidate.solver.success=true;candidate.solver.native_cost=best;cp.Incumbent('set',candidate);
-                if isnan(firstSolution),firstSolution=toc(clock);cp.Budget('first');end
-            end
+    function updateBest(indices)
+        % Rewiring changes costs of old bridges as well as future ones.
+        % A direct connection can also be the first candidate before a draw.
+        if ~fullBudget&&isnan(firstSolution)&&toc(clock)>options.firstSolutionSeconds,return;end
+        for connection=indices
+            if fullBudget && mod(connection,64)==0,cp.Budget('check');end
+            b=bridges(connection);
+            combined=append(append(trees{1}.stats(b.a,:),b.stats),reverseStats(trees{2}.stats(b.b,:)));
+            score=cost(combined);
+            if ~isfinite(score)||score+1e-10>=best,continue;end
+            route=[branch(trees{1},b.a);b.controls;bhcr.Reverse(branch(trees{2},b.b))];
+            if isempty(route),continue;end
+            saved=cp.EmptyResult('BiRRT_HCR',c.id,'path');
+            saved.path=bhcr.Path(start,route,v,spacing);
+            err=[saved.path.x(end),saved.path.y(end),saved.path.theta(end)]-goal(1:3);
+            err(3)=atan2(sin(err(3)),cos(err(3)));
+            if ~all(isfinite(err))||max(abs(err))>=1e-5,continue;end
+            if isnan(firstSolution),firstSolution=toc(clock);end
+            saved.status=struct('success',true,'code','native_incumbent','message','Native tree connection retained.');
+            saved.solver=struct('success',true,'native_cost',score,'cost',score, ...
+                'iterations',iteration,'nodes',[size(trees{1}.q,1),size(trees{2}.q,1)], ...
+                'rewires',rewires,'bridges',numel(bridges),'time_to_first_solution_s',firstSolution, ...
+                'search_time_s',toc(clock),'seed',trialSeed);
+            saved.diagnostics=struct('options',options,'controls',route,'start',start);
+            cp.Budget('check');cp.Incumbent('set',saved);cp.Budget('first');
+            best=score;bestControls=route;
         end
     end
 end

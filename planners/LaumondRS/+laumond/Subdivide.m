@@ -12,7 +12,7 @@ end
 info=struct('success',success,'connection_calls',calls,'maximum_depth',deepest,'accepted_pieces',pieces,'time_s',toc(clock));
  function output=split(left,right,depth)
   calls=calls+1;deepest=max(deepest,depth);
-  if calls>options.subdivisionCalls||toc(clock)>options.subdivisionSeconds,error('LaumondRS:SubdivisionBudget','Subdivision resource limit.');end
+  if ~cp.Budget('full') && (calls>options.subdivisionCalls||toc(clock)>options.subdivisionSeconds),error('LaumondRS:SubdivisionBudget','Subdivision resource limit.');end
   a=interp1(parameter,path,left,'linear');b=interp1(parameter,path,right,'linear');
   output=laumond.Shortest(connection,a,b,c.vehicle.kappa_max);
   if laumond.ArcsFree(a,output,c),pieces=pieces+1;return;end

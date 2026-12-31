@@ -96,7 +96,7 @@ Use [RunRawPlanner](../RunRawPlanner.m) for repeatable planner calls. Use [RunAn
 
 
 - HJBA rebuilds [guidance](../planners/HJBA/+hjba/Guidance.m) for each trial, including the reachable set and candidate states. This time is charged separately from the branch search.
-- HJBA draws its candidates from the trial seed on the client. The first feasible branch sets the second-stage deadline to the smaller of 100 s and twice the elapsed time in that stage. The worker pool collects branches until the deadline, allowing 0.25 s for return. A normal return reports collected and outstanding branch counts. If the deadline interrupts collection, the stored solution is marked native_incumbent and the counts are unavailable. Pool size and branch completion order can change the selected branch even with identical candidate samples. The archived trials used an eight-worker pool.
+- HJBA draws its candidates from the trial seed on the client. The first feasible branch supplies a candidate. The second stage keeps its independent 100 s deadline. The worker pool collects branches until the deadline, allowing 0.25 s for return. A normal return reports collected and outstanding branch counts. If the deadline interrupts collection, the stored solution is marked native_incumbent and the counts are unavailable. Pool size and branch completion order can change the selected branch even with identical candidate samples. The archived trials used an eight-worker pool.
 
 ## Reading solver output and runtime
 

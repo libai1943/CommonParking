@@ -1,25 +1,26 @@
 function [primitives,info]=Shorten(start,primitives,c,options,connection)
 b=cp.Budget('info');
 reserve=min(1,.1*b.current_deadline_s);
+fullBudget=cp.Budget('full');
 clock=tic;initialLength=sum(abs(primitives(:,1)));length=initialLength;failures=0;accepted=0;attempts=0;
 cache=arcCache(start,primitives);
 try
-for iteration=1:options.shortcutIterations
- % Reserve a tenth of the active deadline, capped at one second.
- % A millisecond floor can consume the whole allowance after a fast first solution.
- if cp.Budget('remaining')<=reserve,break;end
- if failures>=options.shortcutFailures||toc(clock)>options.shortcutSeconds,break;end
+while fullBudget || attempts<options.shortcutIterations
+ if fullBudget
+  cp.Budget('check');
+ elseif cp.Budget('remaining')<=reserve || failures>=options.shortcutFailures || toc(clock)>options.shortcutSeconds
+  break
+ end
  attempts=attempts+1;events=sort(rand(2,1))*length;q=cachedPose(cache,primitives,events);
  candidate=laumond.Shortest(connection,q(1,:),q(2,:),c.vehicle.kappa_max);newLength=sum(abs(candidate(:,1)));
  if diff(events)-newLength>options.improvementTolerance&&laumond.ArcsFree(q(1,:),candidate,c)
   before=parking.SlicePrimitives(primitives,0,events(1));after=parking.SlicePrimitives(primitives,events(2),length);
   primitives=[before;candidate;after];length=sum(abs(primitives(:,1)));accepted=accepted+1;failures=0;cache=arcCache(start,primitives);
   % Keep the last complete, collision-checked shortcut under a hard stop.
-  cp.SaveNativePath(c,'LaumondRS',primitives);
-  saved=cp.Incumbent('get');saved.diagnostics.primitives=primitives;
-  saved.solver.shortening=struct('attempts',attempts,'accepted_shortcuts',accepted,...
+  saved=cp.Incumbent('get');
+  progress=struct('attempts',attempts,'accepted_shortcuts',accepted,...
    'initial_length',initialLength,'final_length',length,'time_s',toc(clock));
-  cp.Incumbent('set',saved);
+  laumond.CommitPath(c,saved,start,primitives,progress);
  else,failures=failures+1;
  end
 end

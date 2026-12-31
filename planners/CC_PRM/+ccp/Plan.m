@@ -8,7 +8,9 @@ q=[start;goal];A=zeros(0,1);B=A;weights=A;controls=cell(0,1);proposals=0;attempt
 [u,len]=cc_steer_mex('connect',[start;goal],[goal;start],limits);
 for j=1:2,if ccp.Edge(q(j,:),u{j},ob.vertices,body,o),A(end+1,1)=j;B(end+1,1)=3-j;weights(end+1,1)=len(j);controls{end+1,1}=u{j};end,end
 probe();
-while size(q,1)<o.nodes&&toc(clock)<o.seconds&&cp.Budget('remaining')>cp.Budget('reserve')
+fullBudget=cp.Budget('full');
+while fullBudget || (size(q,1)<o.nodes&&toc(clock)<o.seconds&&cp.Budget('remaining')>cp.Budget('reserve'))
+ if fullBudget,cp.Budget('check');end
  sample=[lower+rand(1,2).*(upper-lower),2*pi*rand-pi,0];
  if isfield(o,'endpointBias')&&rand<o.endpointBias
   centre=goal;if rand<.3,centre=start;end
@@ -21,7 +23,7 @@ while size(q,1)<o.nodes&&toc(clock)<o.seconds&&cp.Budget('remaining')>cp.Budget(
  [u,len]=cc_steer_mex('connect',[q(near,:);repmat(sample,n,1)],[repmat(sample,n,1);q(near,:)],limits);
  q(index,:)=sample;
  for k=1:2*n
-  if cp.Budget('remaining')<cp.Budget('reserve'),break;end
+  if fullBudget,cp.Budget('check');elseif cp.Budget('remaining')<cp.Budget('reserve'),break;end
   if k<=n,a=near(k);b=index;else,a=index;b=near(k-n);end
   attempts=attempts+1;if ccp.Edge(q(a,:),u{k},ob.vertices,body,o),A(end+1,1)=a;B(end+1,1)=b;weights(end+1,1)=len(k);controls{end+1,1}=u{k};end %#ok<AGROW>
  end
@@ -35,6 +37,7 @@ for k=1:numel(nodes)-1,edge=find(A==nodes(k)&B==nodes(k+1));assert(isscalar(edge
 result.solver=struct('success',isfinite(distance),'nodes',size(q,1),'edges',numel(A),'proposals',proposals,'connection_attempts',attempts,'search_time_s',toc(clock),'length_m',distance);
 result.diagnostics=struct('options',o,'controls',u,'roadmap_nodes',q,'roadmap_edges',[A B weights],'selected_nodes',nodes,'selected_edges',selected,'start',start);
 if ~isfinite(distance),result.status.code='roadmap_not_connected';result.status.message='No directed roadmap path within the disclosed finite sample/time budget.';return;end
+result.solver.native_cost=distance;
 result.path=ccp.Path(start,u,v,o.outputStep);e=[result.path.x(end),result.path.y(end),result.path.theta(end)]-goal(1:3);e(3)=atan2(sin(e(3)),cos(e(3)));result.diagnostics.endpoint_error=e;
 result.status=struct('success',true,'code','path_found','message','Native directed CC-Steer roadmap candidate returned; its actual endpoint residual is retained for independent scoring.');
  function probe()
@@ -46,6 +49,11 @@ result.status=struct('success',true,'code','path_found','message','Native direct
   for j=1:numel(route)-1,e=find(A==route(j)&B==route(j+1));control=[control;controls{e}];end %#ok<AGROW>
   best=result;best.path=ccp.Path(start,control,v,o.outputStep);
   best.status=struct('success',true,'code','native_incumbent','message','Native directed CC-Steer roadmap connection retained.');
-  best.solver.success=true;best.solver.native_cost=distance;cp.Incumbent('set',best);cp.Budget('first');
+  best.solver=struct('success',true,'native_cost',distance,'nodes',size(q,1), ...
+   'edges',numel(A),'proposals',proposals,'connection_attempts',attempts, ...
+   'search_time_s',toc(clock),'length_m',distance);
+  best.diagnostics=struct('options',o,'controls',control,'selected_nodes',route,'start',start);
+  cp.Budget('check');
+  cp.Incumbent('set',best);cp.Budget('first');
  end
 end

@@ -5,15 +5,18 @@ clock=tic;graph=struct('q',W(1,:),'from',zeros(0,1),'to',zeros(0,1),'cost',zeros
  'primitives',{{}},'start',1,'goal',1);members=1;stages=cell(size(W,1)-1,1);
 polygons=parking.PolygonData(c);points=[W(:,1:2);vertcat(polygons.vertices{:})];lower=min(points)-o.padding;upper=max(points)+o.padding;
 report=struct('success',false,'code','not_connected','stages',{{}},'nodes',1,'edges',0,'time_s',0);
-bestLength=Inf;
+bestLength=Inf;fullBudget=cp.Budget('full');
 for stage=1:size(W,1)-1
  graph.q(end+1,:)=W(stage+1,:);goal=size(graph.q,1);S=members;G=goal;joined=false;initialCount=size(graph.q,1);tested=0;samples=0;
  delta=W(stage+1,:)-W(stage,:);delta(3)=atan2(sin(delta(3)),cos(delta(3)));
  mean=W(stage,:)+o.meanFraction*delta;covariance=o.gaussianWeights*norm((1-o.meanFraction)*delta);
- for sample=1:o.stageSampleLimit
+ while fullBudget || samples<o.stageSampleLimit
+  cp.Budget('check');
   cap=o.addedNodesPerStage;if isfield(o,'maximumStageNodes'),cap=o.maximumStageNodes;end
-  if (joined&&size(graph.q,1)-initialCount>=o.addedNodesPerStage)||size(graph.q,1)-initialCount>=cap||toc(clock)>o.kinematicSeconds,break;end
-  samples=sample;target=mean+randn(1,3).*sqrt(max(covariance,1e-12));target(3)=atan2(sin(target(3)),cos(target(3)));
+  % After a connection, advance to the next waypoint or to path shortening.
+  if joined && size(graph.q,1)-initialCount>=o.addedNodesPerStage,break;end
+  if ~fullBudget && (size(graph.q,1)-initialCount>=cap || toc(clock)>o.kinematicSeconds),break;end
+  samples=samples+1;target=mean+randn(1,3).*sqrt(max(covariance,1e-12));target(3)=atan2(sin(target(3)),cos(target(3)));
   if any(target(1:2)<lower|target(1:2)>upper)||~parking.FootprintClearance(target,c,0),continue;end
   node=0;nearS=nearest(S,target);nearG=nearest(G,target);
   if nearS>0

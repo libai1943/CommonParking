@@ -63,7 +63,7 @@ bool allowed(double l,int gear){
 #define D_EXPORT
 #endif
 extern "C" D_EXPORT void mexFunction(int nlhs,mxArray *plhs[],int nrhs,const mxArray *prhs[]){
- need(nrhs==4&&nlhs==2&&mxIsDouble(prhs[0])&&mxIsDouble(prhs[1])&&mxIsCell(prhs[2])&&mxIsDouble(prhs[3]));
+ need((nrhs==4||nrhs==5)&&nlhs==2&&mxIsDouble(prhs[0])&&mxIsDouble(prhs[1])&&mxIsCell(prhs[2])&&mxIsDouble(prhs[3]));
  need(mxGetNumberOfElements(prhs[0])==3&&mxGetNumberOfElements(prhs[1])==3&&mxGetNumberOfElements(prhs[3])==11);
  const double *s=mxGetPr(prhs[0]),*e=mxGetPr(prhs[1]),*p=mxGetPr(prhs[3]);
  Pose root={s[0],s[1],s[2]},target={e[0],e[1],e[2]};
@@ -94,6 +94,13 @@ extern "C" D_EXPORT void mexFunction(int nlhs,mxArray *plhs[],int nrhs,const mxA
  double best=1.e30,est=0,generated=0,tested=0,nets=0,selR=0,selPhase=0,selPattern=0,selJ=0,selTurns=0,selD=0;
  bool timeout=false; Path solution;std::vector<double> saved;
  auto began=std::chrono::steady_clock::now();auto secs=[&](){return std::chrono::duration<double>(std::chrono::steady_clock::now()-began).count();};
+ auto stats=[&](){
+  std::vector<double> fields={est,generated,tested,nets,selR,selPhase,selPattern,selJ,selTurns,selD,best,secs(),double(timeout)};
+  fields.insert(fields.end(),saved.begin(),saved.end());
+  mxArray* record=mxCreateDoubleMatrix(1,fields.size(),mxREAL);
+  std::copy(fields.begin(),fields.end(),mxGetPr(record));
+  return record;
+ };
  double delta=wrap(e[2]-s[2]);int m=int(std::floor(maxturn/dh+1e-6));
  for(int phase=1;phase<=4&&solution.empty()&&!timeout;++phase)for(int lev=0;lev<levels&&!timeout;++lev){
   double k=kmax/(1+.075*lev);std::vector<Turn> ordinary,finals;
@@ -163,6 +170,13 @@ extern "C" D_EXPORT void mexFunction(int nlhs,mxArray *plhs[],int nrhs,const mxA
      if(free&&std::hypot(q[0]-e[0],q[1]-e[1])<1.e-6&&std::abs(wrap(q[2]-e[2]))<1.e-7){
       best=value;solution=out;selR=1/k;selPhase=phase;selPattern=pattern;selJ=parts;selTurns=nd;selD=L;
       saved.clear();for(int j=0;j<=n;++j){saved.push_back(line[j]);if(j<n){saved.push_back(sp.turns[j]);saved.push_back(A[j]->d);}}
+      if(nrhs==5 && secs()<=cap){
+       // Only MATLAB's corrected continuous-curvature export can be retained.
+       mxArray* args[]={const_cast<mxArray*>(prhs[4]),stats()};
+       int status=mexCallMATLAB(0,nullptr,2,args,"feval");
+       mxDestroyArray(args[1]);
+       need(status==0);
+      }
      }
     }
    };
@@ -172,7 +186,5 @@ extern "C" D_EXPORT void mexFunction(int nlhs,mxArray *plhs[],int nrhs,const mxA
  if(timeout)solution.clear();
  plhs[0]=mxCreateDoubleMatrix(solution.size(),2,mxREAL);double* out=mxGetPr(plhs[0]);
  for(size_t j=0;j<solution.size();++j){out[j]=solution[j].len;out[j+solution.size()]=solution[j].k;}
- std::vector<double> stats={est,generated,tested,nets,selR,selPhase,selPattern,selJ,selTurns,selD,best,secs(),double(timeout)};
- stats.insert(stats.end(),saved.begin(),saved.end());
- plhs[1]=mxCreateDoubleMatrix(1,stats.size(),mxREAL);std::copy(stats.begin(),stats.end(),mxGetPr(plhs[1]));
+ plhs[1]=stats();
 }

@@ -7,6 +7,7 @@ if isempty(samples),result.status.code='empty_guidance';result.status.message='N
 count=size(samples,1);branches=cell(count,1);pool=gcp('nocreate');startupAttempts=0;
 assert(~isempty(pool)&&pool.NumWorkers<=o.maximumWorkers,'Unexpected pool size.');
 workers=min(o.maximumWorkers,pool.NumWorkers);
+start=[c.task.x0 c.task.y0 c.task.theta0];
 o.branchSeconds=max(.001,min(o.branchSeconds,cp.Budget('remaining')-.3));
 futures=parallel.FevalFuture.empty;
 for k=1:count
@@ -20,7 +21,21 @@ while cp.Budget('remaining')>.25
  if isfinite(value.cost)
   best=cp.Incumbent('get');
   if isempty(best)||~isfield(best.solver,'native_cost')||value.cost<best.solver.native_cost
-   cp.SaveNativePath(c,'HJBA',value.primitives);best=cp.Incumbent('get');best.solver.native_cost=value.cost;cp.Incumbent('set',best);
+   saved=result;
+   saved.path=cp.PathFromArcs(start,value.primitives,c.vehicle,o.outputSpacing);
+   if cp.Budget('full')
+    err=[saved.path.x(end)-c.task.xf,saved.path.y(end)-c.task.yf,saved.path.theta(end)-c.task.thetaf];
+    err(3)=atan2(sin(err(3)),cos(err(3)));
+    if max(abs(err))>=1e-6||~laumond.ArcsFree(start,value.primitives,c)
+     branches{index}.cost=Inf;
+     if all(~cellfun(@isempty,branches)),break;end
+     continue
+    end
+   end
+   saved.diagnostics.primitives=value.primitives;
+   saved.solver=struct('success',true,'native_cost',value.cost,'best_branch',index);
+   saved.status=struct('success',true,'code','native_incumbent','message','Complete connected-state branch retained.');
+   cp.Incumbent('set',saved);
   end
   cp.Budget('first');
  end
@@ -35,7 +50,8 @@ costs=cellfun(@(a)a.cost,branches);[cost,best]=min(costs);result.solver=struct('
 result.diagnostics.completed_indices=completed;
 result.diagnostics.branches=branches;
 if ~isfinite(cost),result.status.code='search_budget_exhausted';result.status.message='All connected-state branches failed within their disclosed finite search budgets.';return;end
-p=branches{best}.primitives;start=[c.task.x0 c.task.y0 c.task.theta0];result.path=cp.PathFromArcs(start,p,c.vehicle,o.outputSpacing);result.diagnostics.primitives=p;
+result.solver.native_cost=cost;
+p=branches{best}.primitives;result.path=cp.PathFromArcs(start,p,c.vehicle,o.outputSpacing);result.diagnostics.primitives=p;
 endpoint=[result.path.x(end)-c.task.xf,result.path.y(end)-c.task.yf,atan2(sin(result.path.theta(end)-c.task.thetaf),cos(result.path.theta(end)-c.task.thetaf))];
 assert(max(abs(endpoint))<1e-6&&laumond.ArcsFree(start,p,c));
 result.status=struct('success',true,'code','path_found','message','Numerical HJ guidance and connected-state bidirectional search returned the shortest successful branch; continuous full-body arc checks passed.');

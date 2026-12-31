@@ -17,8 +17,13 @@ for iteration=1:o.maximumOuterIterations
   termination='optimization_failed';if isempty(best),result.solver=solver;end;break;
  end
  gap=psro.PathGap(path,q);history{iteration}.path_gap=gap;
- cp.Budget('first');if solver.objective<bestCost,bestCost=solver.objective;best=struct('q',q,'solver',solver,'native',native,'iteration',iteration);end
- saved=result;saved.trajectory=best.q;saved.solver=best.solver;saved.status=struct('success',true,'code','solved','message','Accepted native PSRO candidate retained.');cp.Incumbent('set',saved);
+ if solver.objective<bestCost
+  bestCost=solver.objective;solver.native_cost=bestCost;solver.selected_iteration=iteration;
+  best=struct('q',q,'solver',solver,'native',native,'iteration',iteration);
+  saved=result;saved.trajectory=q;saved.solver=solver;saved.diagnostics.native=native;
+  saved.status=struct('success',true,'code','solved','message','Accepted native PSRO candidate retained.');
+  cp.Incumbent('set',saved);cp.Budget('first');
+ end
  if gap<o.gapTolerance,termination='path_gap_converged';break;end
  path=psro.Repath(q,c.vehicle);
 end

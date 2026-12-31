@@ -2,9 +2,13 @@ function [primitives,info]=Shorten(start,primitives,c,options,connection,result)
 cp.Budget('check');
 clock=tic;initialLength=sum(abs(primitives(:,1)));length=initialLength;failures=0;accepted=0;attempts=0;
 cache=arcCache(start,primitives);
-for iteration=1:options.shortcutIterations
-    if cp.Budget('remaining')<cp.Budget('reserve'),break;end
- if failures>=options.shortcutFailures||toc(clock)>options.shortcutSeconds,break;end
+fullBudget=cp.Budget('full');
+while fullBudget || attempts<options.shortcutIterations
+ if fullBudget
+  cp.Budget('check');
+ elseif cp.Budget('remaining')<cp.Budget('reserve') || failures>=options.shortcutFailures || toc(clock)>options.shortcutSeconds
+  break
+ end
  attempts=attempts+1;events=sort(rand(2,1))*length;q=cachedPose(cache,primitives,events);
  candidate=wgrrt.Shortest(connection,q(1,:),q(2,:),c.vehicle.kappa_max);newLength=sum(abs(candidate(:,1)));
  if diff(events)-newLength>options.improvementTolerance&&wgrrt.ArcsFree(q(1,:),candidate,c)

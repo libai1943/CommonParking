@@ -1,6 +1,8 @@
-function [b,info]=Optimize(b,env,o)
+function [b,info]=Optimize(b,env,o,notify)
 % Sparse LM: column scaling of the damped normal equations, fixed penalties.
 cp.Budget('check');
+if nargin<4,notify=[];end
+previousAccepted=0;if isfield(b,'solver')&&isfield(b.solver,'total_accepted_steps'),previousAccepted=b.solver.total_accepted_steps;end
 assert(size(b.pose,1)==400 && numel(b.dt)==399);
 b.dt(:)=mean(b.dt);
 z=teb.Pack(b);[pattern,colors]=teb.Pattern(size(b.pose,1),numel(env.polygons));
@@ -23,6 +25,12 @@ for iteration=1:o.lmIterations
    next=teb.Residual(trial,b,env,o);nextCost=next'*next;prediction=-2*g'*step-step'*H*step;
    if isfinite(nextCost)&&nextCost<cost&&prediction>0
     ratio=(cost-nextCost)/prediction;z=trial;r=next;cost=nextCost;accepted=accepted+1;taken=true;
+    if ~isempty(notify)
+     % Publish only accepted steps. Rejected damping trials stay internal.
+     candidate=b;[candidate.pose,candidate.dt]=teb.Unpack(z,b);candidate.cost=cost;
+     candidate.solver=struct('success',true,'total_accepted_steps',accepted+previousAccepted,'converged',false);
+     notify(candidate);
+    end
     mu=max(1e-12,mu*max(1/3,1-(2*ratio-1)^3));break;
    end
   end
@@ -32,7 +40,6 @@ for iteration=1:o.lmIterations
  if ~taken,code='no_descent';break;end
 end
 [b.pose,b.dt]=teb.Unpack(z,b);b.cost=cost;
-previousAccepted=0;if isfield(b,'solver')&&isfield(b.solver,'total_accepted_steps'),previousAccepted=b.solver.total_accepted_steps;end
 converged=ismember(code,{'stationary','small_step'});
 success=isfinite(cost)&&all(isfinite(z))&&all(b.dt>o.minimumDt)&&~strcmp(code,'nonfinite_model')&&(converged||accepted+previousAccepted>0);
 info=struct('success',success,'code',code,'iterations',iteration,'accepted_steps',accepted,'rejected_steps',rejected, ...

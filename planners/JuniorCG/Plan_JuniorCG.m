@@ -19,7 +19,9 @@ if ~ok||any(abs(k)>v.kappa_max)||~hacg.FootprintFree(Q,g,p.clearance)
 end
 [f,w]=objective(k,L,v.lw,p);u=-tangent(w,J);hist=zeros(p.maxIterations+1,3);
 hist(1,:)=[f norm(u,inf) 0];s0=f;stop='fixed_iteration_budget';
-for j=1:p.maxIterations
+extended=cp.Budget('full');j=0;
+while extended||j<p.maxIterations
+ j=j+1;
  cp.Budget('check');w=tangent(w,J);
  if norm(w,inf)<p.tolerance,stop='gradient';break;end
  if dot(w,u)>=-1.e-10*norm(w)^2,u=-w;end
@@ -37,12 +39,29 @@ for j=1:p.maxIterations
  beta=max(0,dot(y,y-w)/max(dot(w,w),eps));
  u=tangent(-y+beta*u,J);w=y;
  hist(j+1,:)=[f norm(y,inf) alpha];
+ if extended&&isfinite(f)&&f<s0&&numel(s)==400
+  % The raw CG mesh is not a deliverable. Use the same reconstruction,
+  % time profile and footprint test as the normal planner on each step.
+  candidate=exportStep(result,c,g,L,k,'accepted_descent');
+  if candidate.status.success
+   candidate.solver.native_cost=f;
+   candidate.solver.accepted_step=j;
+   cp.Incumbent('set',candidate);cp.Budget('first');
+  end
+ end
  if alpha*abs(slope)<p.relativeStep*max(1,f),stop='small_step';break;end
+end
+if extended
+ saved=cp.Incumbent('get');
+ if ~isempty(saved),result=saved;result.status.message=stop;return;end
 end
 hist=hist(hist(:,1)>0,:);r=result.diagnostics;r.traces=hist;r.stop=stop;
 r.final_k=k;r.nodes=Q;r.original_penalty=s0;r.final_penalty=f;r.reduction=1-f/s0;
 result.diagnostics=r;
 if ~(isfinite(f)&&f<s0&&numel(s)==400),result.status.code='no_cg_improvement';return;end
+result=exportStep(result,c,g,L,k,stop);
+end
+function result=exportStep(result,c,g,L,k,stop)
 % Use the shared CG geometry and bounded steering clock. Both the 400
 % optimization positions and final equal-time output are tested below.
 smooth=struct('primitives',[L k]);
@@ -53,7 +72,7 @@ catch ex
 end
 result.diagnostics.optimization_mesh=mesh;
 result.diagnostics.fitted=path;
-result.trajectory=hacg.Profile(path,v,400,false);
+result.trajectory=hacg.Profile(path,c.vehicle,400,false);
 if ~hacg.FootprintFree(mesh.poses,g,0)
  result.status.code='fitted_geometry_blocked';return;end
 result.solver.success=true;result.status=struct('success',true,'code','control_cg','message',stop);

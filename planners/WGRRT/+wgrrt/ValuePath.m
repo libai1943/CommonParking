@@ -1,17 +1,20 @@
 function [primitives,info]=ValuePath(graph)
 % Leaf trimming, finite-graph value iteration, then Bellman policy recovery.
 cp.Budget('check');
-n=size(graph.q,1);active=true(n,1);degree=accumarray([graph.from;graph.to],1,[n 1]);
+fullBudget=cp.Budget('full');n=size(graph.q,1);active=true(n,1);degree=accumarray([graph.from;graph.to],1,[n 1]);
 while true
+ if fullBudget,cp.Budget('check');end
  leaves=find(active&degree<=1);leaves=setdiff(leaves,[graph.start graph.goal]);if isempty(leaves),break;end
  active(leaves)=false;
  for node=leaves'
+  if fullBudget && mod(node,64)==0,cp.Budget('check');end
   edges=find(graph.from==node|graph.to==node);neighbors=graph.from(edges)+graph.to(edges)-node;
   degree=degree-accumarray(neighbors,1,[n 1]);
  end
 end
 edgeActive=active(graph.from)&active(graph.to);value=inf(n,1);value(graph.goal)=0;iterations=0;
 for iteration=1:n
+ if fullBudget,cp.Budget('check');end
  before=value;iterations=iteration;
  for edge=find(edgeActive)'
   a=graph.from(edge);b=graph.to(edge);cost=graph.cost(edge);
@@ -23,6 +26,7 @@ end
 assert(isfinite(value(graph.start)),'The connected graph has no finite value path.');
 node=graph.start;primitives=zeros(0,2);nodes=node;edgesUsed=[];
 for count=1:n
+ if fullBudget,cp.Budget('check');end
  if node==graph.goal,break;end
  edges=find(edgeActive&(graph.from==node|graph.to==node));neighbors=graph.from(edges)+graph.to(edges)-node;
  [~,k]=min(graph.cost(edges)+value(neighbors));edge=edges(k);next=neighbors(k);pp=graph.primitives{edge};

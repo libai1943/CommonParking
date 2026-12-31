@@ -26,27 +26,30 @@ trees = {treeAt(start),treeAt(goal)};
 meet = zeros(0,2);
 firstConnection = [];
 cp.Budget('check');
-for iteration = 1:iterationLimit
-    if toc(clock)>=wallLimit||cp.Budget('expired'),break;end
+fullBudget=cp.Budget('full');retainedCost=Inf;iteration=0;
+while fullBudget || iteration<iterationLimit
+    if fullBudget
+        cp.Budget('check');
+    elseif toc(clock)>=wallLimit||cp.Budget('expired')
+        break
+    end
+    iteration=iteration+1;
     a = 1+mod(iteration-1,2);
     b = 3-a;
     sample = [low+(high-low).*rand(1,2),2*pi*rand-pi];
     if ~parking.FootprintClearance(sample,c,0),continue;end
-    [trees{a},new,~] = extend(trees{a},sample);
+    [trees{a},new,~] = extend(trees{a},sample,a);
     if new==0,continue;end
     target = trees{a}.q(new,:);
-    if cp.Budget('expired'),break;end
-    while toc(clock)<wallLimit&&~cp.Budget('expired')
-        [trees{b},next,reached] = extend(trees{b},target);
+    while fullBudget || (toc(clock)<wallLimit&&~cp.Budget('expired'))
+        cp.Budget('check');
+        [trees{b},next,reached] = extend(trees{b},target,b);
         if next==0,break;end
         if reached
             pair = zeros(1,2);
             pair([a b]) = [new next];
             meet(end+1,:) = pair; %#ok<AGROW>
-            if isempty(firstConnection),firstConnection = toc(clock);cp.Budget('first');end
-            costs=trees{1}.cost(meet(:,1))+trees{2}.cost(meet(:,2));[~,picked]=min(costs);
-            left=rootPath(trees{1},meet(picked,1));right=flipud(rootPath(trees{2},meet(picked,2)));right(:,1)=-right(:,1);
-            cp.SaveNativePath(c,'RRTStarConnect',[left;right]);
+            retain(trees{1},trees{2});
             break
         end
     end
@@ -70,10 +73,38 @@ last = [result.path.x(end),result.path.y(end),result.path.theta(end)];
 assert(norm(last(1:2)-goal(1:2),inf)<1e-6 && ...
     abs(atan2(sin(last(3)-goal(3)),cos(last(3)-goal(3))))<1e-6);
 assert(laumond.ArcsFree(start,primitives,c),'Joined path must preserve swept-body clearance.');
+result.solver.success=true;result.solver.native_cost=best;
 result.diagnostics.arc_length = best;
 result.diagnostics.primitives = primitives;
 result.status = struct('success',true,'code','path_found', ...
     'message','Bidirectional extension and rewiring produced a checked path.');
+
+    function retain(leftTree,rightTree)
+        % A cheaper route can result from rewiring an existing meeting even
+        % when the current sample never creates a new connection.
+        if isempty(meet),return;end
+        costs=leftTree.cost(meet(:,1))+rightTree.cost(meet(:,2));
+        [value,pick]=min(costs);
+        if value>=retainedCost-1e-10,return;end
+        left=rootPath(leftTree,meet(pick,1));
+        right=flipud(rootPath(rightTree,meet(pick,2)));right(:,1)=-right(:,1);
+        config=BenchmarkConfig();saved=result;
+        saved.path=cp.PathFromArcs(start,[left;right],c.vehicle,config.output.path_spacing_max_m);
+        x=saved.path;
+        err=[x.x(end),x.y(end),x.theta(end)]-goal;
+        err(3)=atan2(sin(err(3)),cos(err(3)));
+        if ~all(isfinite(err))||max(abs(err))>=1e-6||~laumond.ArcsFree(start,x.geometry.primitives,c)
+            return
+        end
+        if isempty(firstConnection),firstConnection=toc(clock);end
+        saved.status=struct('success',true,'code','native_incumbent','message','Verified tree connection retained.');
+        saved.solver.success=true;saved.solver.native_cost=value;
+        saved.diagnostics=struct('iterations',iteration,'nodes',[size(leftTree.q,1) size(rightTree.q,1)], ...
+            'meeting_count',size(meet,1),'first_connection_s',firstConnection, ...
+            'arc_length',value,'primitives',x.geometry.primitives);
+        cp.Budget('check');
+        cp.Incumbent('set',saved);cp.Budget('first');retainedCost=value;
+    end
 
     function t = treeAt(q)
         t = struct('q',q,'parent',0,'cost',0,'arcs',{{zeros(0,2)}});
@@ -93,7 +124,7 @@ result.status = struct('success',true,'code','path_found', ...
         bound = max(vecnorm(poses(:,1:2)-q(1:2),2,2),radius*abs(angles));
     end
 
-    function [t,node,reached] = extend(t,q)
+    function [t,node,reached] = extend(t,q,side)
         node = 0;
         reached = false;
         [lower,idx] = sort(lowerBound(t.q,q));
@@ -173,9 +204,11 @@ result.status = struct('success',true,'code','path_found', ...
             pending = v;
             cp.Budget('check');
             while ~isempty(pending)
+                if fullBudget,cp.Budget('check');end
                 t.cost(pending) = t.cost(pending)+delta;
                 pending = find(ismember(t.parent,pending));
             end
+            if side==1,retain(t,trees{2});else,retain(trees{1},t);end
         end
     end
 end

@@ -6,7 +6,7 @@ from pathlib import Path
 from trial_evidence import read_ledger, require, check_meta
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'protocol'))
-from measurement_sources import validate_batches
+from measurement_sources import validate_batches, reference_sources
 from source_manifest import source_manifest
 
 
@@ -37,7 +37,9 @@ def public_index():
         require(len(groups[name])==12*p['trials'] and groups[name].keys()==index['planners'][name].keys(),
                 name+' incomplete index')
     rows = [r for g in groups.values() for r in g.values()]
-    live = source_manifest()
+    if report['sources'] != source_manifest():
+        checked('protocol/clock_sources.json')
+    live, _ = reference_sources(report)
     require(live==report['sources'], 'Published sources do not match')
     if 'batches' in report:
         files = report['published_evaluator_files']

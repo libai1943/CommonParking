@@ -2,7 +2,7 @@
   "protocol": "live-stage-v1",
   "stage_limit_s": 100,
   "initializer": "fresh per call",
-  "timing": "nonoverlapping stage wall times",
+  "timing": "nonoverlapping stage wall times with fixed deadlines independent of first solution",
   "random_seed": "261210000+100*case_id+trial",
   "nodes": 400,
   "planning_margin_m": 0.01,

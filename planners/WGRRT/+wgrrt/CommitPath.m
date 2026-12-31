@@ -20,6 +20,7 @@ if nargin<4 || isempty(info)
         'accepted_shortcuts',0,'consecutive_failures',0,'time_s',0);
     saved.diagnostics.unshortened_primitives=pp;
 end
+saved.solver.native_cost=sum(abs(saved.path.geometry.primitives(:,1)));
 saved.solver.shortening=info;
 saved.solver.success=true;
 saved.diagnostics.primitives=pp;

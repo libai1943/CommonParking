@@ -26,6 +26,43 @@ def from_release(name):
     return (ROOT / name).read_bytes()
 
 
+def reference_sources(report):
+    """Distinguish the live solver from the exact code that produced the public tables."""
+    from source_manifest import source_manifest
+    live = source_manifest()
+    if live == report['sources']:
+        return live, from_release
+    meta = json.loads(from_release('protocol/clock_sources.json'))
+    check('batches' in report and live == meta['live'], 'Unregistered live solver sources')
+    path = ROOT/'results'/'clock_sources.zip'
+    check(sha256(path.read_bytes()).hexdigest()==meta['archive_sha256'], 'Table source archive')
+    with ZipFile(path) as z:
+        names = set(z.namelist())
+        check(len(names)==len(z.infolist()), 'Duplicate table input')
+        files = {k:z.read(k) for k in names}
+    measured = report['sources']
+    check(set(measured['planners'])==set(live['planners']), 'Roster mismatch')
+    controls = {'protocol/evaluated_methods.json','protocol/selected_settings.json','protocol/live_run.json'}
+    rules = json.loads(files['protocol/live_run.json'])
+    for k in controls:
+        if k != 'protocol/live_run.json':
+            check(files[k]==from_release(k), 'Changed registry or settings')
+    check(sha256(files['protocol/live_run.json']).hexdigest()==measured['manifest'], 'Table manifest')
+    revised = json.loads(from_release('protocol/live_run.json'))
+    check(set(revised)==set(rules) and all(revised[k]==v for k,v in rules.items() if k!='timing'),
+          'Only the stage stopping rule may differ')
+    common = {k for k in names if ('/' not in k and k.endswith('.m')) or
+              k.startswith(('+cp/', 'common/', 'cases/'))}
+    check(digest(common, files.__getitem__)==measured['shared'], 'Table shared sources')
+    used = common | controls
+    for p, h in measured['planners'].items():
+        group = {k for k in names if k.startswith('planners/'+p+'/')}
+        check(group and digest(group, files.__getitem__)==h, 'Table source mismatch: '+p)
+        used |= group
+    check(used==names, 'Extra table sources')
+    return measured, files.__getitem__
+
+
 def executable(name, data):
     """The measured planners may differ only by full-line comments or one message."""
     if not name.endswith(('.m', '.hpp')):
@@ -37,7 +74,7 @@ def executable(name, data):
     return [line for line in data.splitlines(keepends=True) if not line.lstrip().startswith(prefix)]
 
 
-def frozen_inputs(archive, batch, live, common_files):
+def frozen_inputs(archive, batch, live, common_files, from_release):
     """Check original bytes in memory. Never import or execute the archived source."""
     with ZipFile(archive) as z:
         names = set(z.namelist())
@@ -88,6 +125,8 @@ def frozen_inputs(archive, batch, live, common_files):
 
 def validate_batches(report, live, files, rows):
     """Return one verified (policy, run ID, source hash) per planner."""
+    measured, fetch = reference_sources(report)
+    check(live==measured, "Incorrect reference sources")
     assigned = {}
     check(report['published_evaluator_files'] == files, 'Distributed evaluator bytes')
     check(set(report['batches']) == {'archived', 'current'}, 'Unknown measurement group')
@@ -101,7 +140,7 @@ def validate_batches(report, live, files, rows):
         if label == 'archived':
             path = ROOT/'results'/'measurement_inputs.zip'
             check(sha256(path.read_bytes()).hexdigest() == group['inputs_sha256'], 'Measurement inputs')
-            frozen_inputs(path, group, live, files)
+            frozen_inputs(path, group, live, files, fetch)
         else:
             check(policy['files'] == files and group['manifest'] == live['manifest']
                   and group['shared'] == live['shared'], 'Current shared implementation')

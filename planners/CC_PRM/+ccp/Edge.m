@@ -8,6 +8,7 @@ poses=cc_steer_mex('sample',q,u,s);gap=cc_steer_mex('clearance',poses,body,polyg
 if any(gap<=o.margin+1e-10),return;end
 rate=1+hypot(max(body(1:2)),body(3))*o.kappa;
 while true
+ cp.Budget('check');
  unresolved=find(min(gap(1:end-1),gap(2:end))-rate*diff(s)/2<=o.margin+1e-10);
  if isempty(unresolved),free=true;return;end
  if any(s(unresolved+1)-s(unresolved)<o.minimumStep),return;end

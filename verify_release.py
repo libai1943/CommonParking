@@ -169,7 +169,8 @@ def verify_manifest(rows):
     if not path.is_file():
         raise ValueError('A complete live release manifest is required before publication.')
     m=read(path)
-    sources=source_manifest()
+    from measurement_sources import reference_sources
+    sources,_=reference_sources(m)
     assert m['sources']==sources, 'Planner sources, cases or live protocol differ from the run'
     assert m['methods_sha256']==digest(root/'results/methods.json')
     complete=m['complete']

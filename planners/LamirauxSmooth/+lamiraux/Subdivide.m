@@ -12,7 +12,7 @@ end
 info=struct('success',success,'connection_calls',calls,'maximum_depth',deepest,'accepted_connections',accepted,'time_s',toc(clock));
  function output=split(left,right,depth)
   calls=calls+1;deepest=max(deepest,depth);
-  if calls>o.subdivisionCalls||toc(clock)>o.subdivisionSeconds,error('LamirauxSmooth:SubdivisionBudget','Subdivision resource limit.');end
+  if ~cp.Budget('full') && (calls>o.subdivisionCalls||toc(clock)>o.subdivisionSeconds),error('LamirauxSmooth:SubdivisionBudget','Subdivision resource limit.');end
   a=[interp1(parameter,path,left,'linear'),0];b=[interp1(parameter,path,right,'linear'),0];
   [output,ok]=lamiraux.Steer(a,b,c,o);if ok,accepted=accepted+1;return;end
   if depth>=o.subdivisionDepth,error('LamirauxSmooth:SubdivisionBudget','Subdivision depth limit.');end

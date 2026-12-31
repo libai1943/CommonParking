@@ -43,8 +43,8 @@ else:
 report = json.loads((root / 'results/release_manifest.json').read_bytes())
 if 'batches' in report:
     from source_manifest import source_manifest
-    from measurement_sources import validate_batches
-    live = source_manifest()
+    from measurement_sources import validate_batches, reference_sources
+    live, _ = reference_sources(report)
     check(report['sources'] == live, 'Unexpected source tree')
     files = report['published_evaluator_files']
     check(all((root / n).resolve().is_relative_to(root) and

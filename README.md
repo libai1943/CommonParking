@@ -127,7 +127,7 @@ The [segment manager](scoring/gear_segments.py) follows one forward or reverse r
 
 For example, a 20 s search followed by 99 s of optimization contributes 119 s to the planning-time mean. A single 101 s stage exceeds its limit. Unused seconds cannot transfer between stages. The clock stops at return and includes failed attempts.
 
-The [runner](RunPlanner.m) records the first interval in **seed_search_s** or **guidance_s**, and the final or only interval in **solver_stage_s**. Their sum is **planning_s**. For a single stage the first interval is zero. Each two-stage call recomputes its own initialization. Every hybrid A* search starts afresh. For complete routes from [the common initializer](+cp/SearchSeed.m), the first stage also checks the swept vehicle body. A planner's internal refinement limit can be shorter. For algorithms using the common anytime clock, the refinement cutoff is the smaller of 100 s and twice the time to the first solution in the active stage. The solver checks the cutoff between operations. Completing an operation and returning the saved solution can take additional time. The ledger reports the full elapsed time and rejects any stage exceeding 100 s.
+The [runner](RunPlanner.m) records the first interval in **seed_search_s** or **guidance_s**, and the final or only interval in **solver_stage_s**. Their sum is **planning_s**. For a single stage the first interval is zero. Each two-stage call recomputes its own initialization. Every hybrid A* search starts afresh. For complete routes from [the common initializer](+cp/SearchSeed.m), the first stage also checks the swept vehicle body. Each stage has its own 100 s limit. The first solution time is recorded without changing the deadline. A method can return earlier when its search ends or its convergence criterion is met. A regular call includes the time to return the result. If either stage exceeds 100 s the call fails admission. See [measurement sources](protocol/measurements.md) for the exact clocks behind the published tables.
 
 **Task preparation.** The clock includes case-specific maps, candidate generation, all search work and any solver setup for the task. Software installation and compilation take place before the batch. One trial runs at a time. HJBA recomputes task-specific guidance on every call and uses parallel workers for its branches. The elapsed time depends on the host and load.
 
@@ -141,7 +141,9 @@ A seed fixes the pseudorandom stream. A time limit can stop two runs at differen
 
 ### Cost improvements within a call
 
-The [candidate records and plotting code for Figure 10](figures/frontiers/README.md) come from a separate timed experiment. The curves follow the best scored candidate within each call. The comparison tables below use final outputs only.
+The [100 s experiment](experiments/anytime/README.md) records the first complete candidate and each strict improvement in the planner's own objective. The clock starts at the beginning of the active stage and includes the time to the first solution. After the call, the evaluator screens and tracks the candidates. Only scored executions can improve the time–cost frontier. For randomized methods, dashed boundaries enclose the middle half of the repeated-run ratios within tasks. See the [axis and aggregation definitions](figures/frontiers/fullbudget/PLOT.md).
+
+The [Figure 10 data](figures/frontiers/README.md) have their own recorded deadlines. The comparison tables below use final outputs only.
 
 ## Results by case
 

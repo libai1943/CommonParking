@@ -15,8 +15,10 @@ if lamiraux.GeometricEdgeFree(start,goal,c,options),path=[start;goal];info.succe
 polygons=parking.PolygonData(c);points=[start(1:2);goal(1:2);vertcat(polygons.vertices{:})];lower=min(points)-options.padding;upper=max(points)+options.padding;
 bodyRadius=hypot(max(c.vehicle.lr,c.vehicle.lw+c.vehicle.lf),c.vehicle.lb/2);
 A=struct('q',start,'parent',0,'from_start',true);B=struct('q',goal,'parent',0,'from_start',false);
-for iteration=1:options.holonomicIterations
- if toc(clock)>options.holonomicSeconds,break;end
+fullBudget=cp.Budget('full');iteration=0;
+while fullBudget || iteration<options.holonomicIterations
+ cp.Budget('check');iteration=iteration+1;
+ if ~fullBudget && toc(clock)>options.holonomicSeconds,break;end
  if rand<options.goalBias,sample=B.q(1,:);else,sample=[lower+rand(1,2).*(upper-lower),start(3)-pi+2*pi*rand];end
  [A,added,~]=extend(A,sample,false);
  if added>0
@@ -40,7 +42,7 @@ info.iterations=iteration;info.nodes=size(A.q,1)+size(B.q,1);info.time_s=toc(clo
    if ~lamiraux.GeometricEdgeFree(q,next,c,options),return;end
    tree.q(end+1,:)=next;tree.parent(end+1,1)=near;index=size(tree.q,1);near=index;
    if ratio==1,reached=true;return;end
-   if ~greedy||toc(clock)>options.holonomicSeconds,return;end
+   if ~greedy||(~fullBudget&&toc(clock)>options.holonomicSeconds),return;end
   end
  end
 end

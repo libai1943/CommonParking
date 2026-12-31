@@ -27,7 +27,7 @@ def content(path):
     return json.loads(path.read_bytes())
 
 def sources():
-    groups = {'cases', 'common', '+cp', 'evaluation', 'figures', 'planners', 'protocol',
+    groups = {'experiments', 'cases', 'common', '+cp', 'evaluation', 'figures', 'planners', 'protocol',
               'results', 'scoring', 'survey', 'tests'}
     names = {'.gitattributes', '.gitignore', 'LICENSE', 'README.md', 'SETUP.md', 'verify_release.py', 'RunCommonParking.cmd'}
     allowed = {'.m','.py','.c','.cpp','.hpp','.h','.md','.txt','.data','.json','.ps1','.csv','.mat'}
@@ -47,7 +47,10 @@ def sources():
             demand(not path.is_symlink() and path.resolve().is_relative_to(ROOT), str(rel))
             yield rel
             continue
+        if rel.as_posix()=='protocol/clock_sources.json':
+            continue  # Produced only for a distribution with separate measured sources.
         if rel.parts[0] in ('figures','results') and not (
+                rel.parts[:3]==('figures','frontiers','fullbudget') and path.suffix in {'.py','.md'} or
                 len(rel.parts)==2 and (path.suffix=='.py' or rel.as_posix()=='results/methods.json')):
             continue
         if rel.as_posix()=='survey/results.json':
