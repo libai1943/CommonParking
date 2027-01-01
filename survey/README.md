@@ -6,6 +6,18 @@ The [survey roster](roster.json) lists the planners in this benchmark associated
 
 The 38 planners in Table II made 3,588 calls. Of the 3,405 admitted plans, 775 led to contact and 2,630 received scores. The [Figure 10 experiment](../figures/frontiers/README.md) uses separate calls by 12 of these planners. Its candidates have no effect on Table II.
 
+## Accepted paper
+
+**[A Survey of Motion Planning Methods in Automated Parking: Methodologies, Benchmarks, and Future Perspectives](accepted-manuscript.pdf)**
+
+Bai Li, Xiaohan Yang, Zhijiang Shao, Li Li, Youmin Zhang, and Yaonan Wang
+
+*[IEEE Transactions on Systems, Man, and Cybernetics: Systems](https://www.ieeesmc.org/publications/transactions-on-smc-systems/)* accepted the paper for publication on 26 December 2026. The authors submitted it on 11 October 2026 and revised it on 18 and 24 December 2026.
+
+[Download the Author Accepted Manuscript](accepted-manuscript.pdf?raw=1) · [Literature and validation records](https://github.com/libai1943/AutomatedParkingSurveyLog)
+
+This PDF precedes IEEE copyediting and typesetting. The repository's software license does not extend to the article. See [IEEE's article sharing policy](https://journals.ieeeauthorcenter.ieee.org/become-an-ieee-journal-author/publishing-ethics/guidelines-and-policies/post-publication-policies/).
+
 ## Reproduce the tables
 
 Run the following commands from the repository root with Python 3.12. These scripts use the standard library.

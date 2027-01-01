@@ -42,7 +42,8 @@ def sources():
             continue
         if not path.is_file():
             continue
-        if rel.as_posix() in ('figures/frontiers/README.md', 'figures/frontiers/reconstruct.py',
+        if rel.as_posix() in ('survey/accepted-manuscript.pdf',
+                              'figures/frontiers/README.md', 'figures/frontiers/reconstruct.py',
                               'figures/frontiers/audit_calls.py', 'figures/frontiers/calls.csv',
                               'figures/frontiers/candidates.csv.gz', 'figures/frontiers/timing.json',
                               'figures/frontiers/figure10.pdf', 'figures/frontiers/figure10.png'):
@@ -71,6 +72,7 @@ def source_check():
     demand(len(rows)==len(roster)==len(registry)>0 and {m['planner'] for m in registry}==roster
            and {r['planner'] for r in rows}==roster, 'Literature coverage')
     files = {f.as_posix() for f in data}
+    demand('survey/accepted-manuscript.pdf' in files, 'Missing accepted manuscript')
     for row in rows:
         for path in row['implementation_files'].split(' | '):
             demand(path in files, 'Missing implementation file '+path)

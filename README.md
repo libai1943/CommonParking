@@ -1,5 +1,15 @@
 # CommonParking
 
+**[Author Accepted Manuscript (PDF, 18 pages)](survey/accepted-manuscript.pdf)** · [Download PDF](survey/accepted-manuscript.pdf?raw=1) · [Study selection and evidence](https://github.com/libai1943/AutomatedParkingSurveyLog)
+
+> **A Survey of Motion Planning Methods in Automated Parking: Methodologies, Benchmarks, and Future Perspectives**
+>
+> Bai Li, Xiaohan Yang, Zhijiang Shao, Li Li, Youmin Zhang, and Yaonan Wang
+>
+> Accepted for publication in *[IEEE Transactions on Systems, Man, and Cybernetics: Systems](https://www.ieeesmc.org/publications/transactions-on-smc-systems/)* on **26 December 2026**.
+
+The PDF is the peer-reviewed author manuscript before IEEE copyediting and typesetting. Section IX-C introduces CommonParking, Table II compares 38 planners, and Figure 10 shows how solution quality evolves with planning time.
+
 **50 planners · 12 parking tasks · 4,428 timed attempts**
 
 [Scenes](#parking-scenes) · [Evaluator](#evaluator) · [Cost](#cost-of-a-contact-free-execution) · [Timing](#timing-and-repeatability) · [Figure 10](#cost-improvements-within-a-call) · [12 case tables](#results-by-case) · [Overall results](#overall-results) · [Methods and publications](#methods-and-publications) · [Adaptations](#implementation-adaptations) · [Run and verify](#run-and-verify) · [Download Excel](results/CommonParking.xlsx?raw=true)
