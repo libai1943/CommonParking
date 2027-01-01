@@ -141,11 +141,11 @@ A seed fixes the pseudorandom stream. A time limit can stop two runs at differen
 
 ### Cost improvements within a call
 
-[Figure 10](figures/frontiers/README.md) follows **12 survey planners over 2,580 calls** on the twelve tasks. Seven randomized planners run 30 times per task and five deterministic planners run once. The horizontal axis starts with the search or refinement stage and includes the time to find the first solution. The stage budget is 100 s.
+[Figure 10](figures/frontiers/README.md) follows **12 survey planners over 2,580 calls** on the twelve tasks. Seven randomized planners run 30 times per task and five deterministic planners run once. The linear time axis runs from 0 to 100 s from the start of search or refinement, including the time to find the first solution.
 
 <a href="figures/frontiers/figure10.pdf"><img src="figures/frontiers/figure10.png" width="510" alt="Figure 10. Best execution cost relative to the first score over 100 seconds."></a>
 
-The [planners](experiments/anytime/roster.json) record their own improvements. The evaluator scores the candidates afterward. Of 1,686 calls with multiple scores, 1,201 (71%) ended with a higher **last scored cost** than the lowest earlier cost. The curves retain the lowest cost available so far. [Reconstruct the curves](figures/frontiers/README.md) or [run the experiment](experiments/anytime/README.md). The tables below use final outputs from separate calls.
+The [planners](experiments/anytime/roster.json) record their own improvements. The evaluator scores the candidates afterward. In [1,201 of 1,686 calls (71%)](figures/frontiers/calls.csv) with multiple scores, the last scored candidate cost more than an earlier one. The curves retain the lowest cost available so far. [Verify the count](figures/frontiers/README.md#verify-the-count), [reconstruct the curves](figures/frontiers/README.md#reproduce-the-figure-and-the-reported-percentages) or [run the experiment](experiments/anytime/README.md). The tables below use final outputs from separate calls.
 
 ## Results by case
 

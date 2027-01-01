@@ -43,6 +43,7 @@ def sources():
         if not path.is_file():
             continue
         if rel.as_posix() in ('figures/frontiers/README.md', 'figures/frontiers/reconstruct.py',
+                              'figures/frontiers/audit_calls.py', 'figures/frontiers/calls.csv',
                               'figures/frontiers/candidates.csv.gz', 'figures/frontiers/timing.json',
                               'figures/frontiers/figure10.pdf', 'figures/frontiers/figure10.png'):
             demand(not path.is_symlink() and path.resolve().is_relative_to(ROOT), str(rel))

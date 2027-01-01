@@ -44,6 +44,13 @@ class TestElapsedTime(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "seed"):
             load_calls(io.StringIO(head + ",seed\n" + records[0] + ",1"), True, scope)
 
+    def test_per_call_evidence(self):
+        script = Path(__file__).resolve().parents[1] / "audit_calls.py"
+        run = subprocess.run([sys.executable, "-B", str(script)], check=True,
+                             text=True, capture_output=True)
+        self.assertIn("1,201 / 1,686 = 71.23%", run.stdout)
+        self.assertIn("Every row matches calls.csv.", run.stdout)
+
     def test_published_figure(self):
         script = Path(__file__).resolve().parents[1] / "reconstruct.py"
         with TemporaryDirectory() as output:
