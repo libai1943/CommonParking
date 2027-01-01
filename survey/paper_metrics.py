@@ -1,4 +1,4 @@
-"""Reproduce the planner-weighted comparisons of Section IX-D from the trial ledger."""
+"""Reproduce the planner-weighted comparisons of Section IX-C from the trial ledger."""
 from itertools import combinations
 from statistics import fmean, median
 

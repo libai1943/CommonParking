@@ -50,17 +50,19 @@ def draw(curves,out):
         yy=y[np.searchsorted(t,xx,side='right')-1]
         ax.plot(xx,yy,linestyle='none',marker=m,color=color,markeredgewidth=.36,markeredgecolor='white',markersize=3.45,zorder=3.2)
         handles.append(Line2D([],[],color=color,lw=1,marker=m,markeredgewidth=.3,markeredgecolor='white',markersize=3.9,label=label))
-    leg=fig.legend(handles=handles,loc='lower center',bbox_to_anchor=(.5,.012),ncol=3,fontsize=7.45,
-        facecolor='white',framealpha=.95,edgecolor='#a2adba',fancybox=False,frameon=True,handlelength=1.8,handletextpad=.45,
+    box=ax.get_position()
+    leg=fig.legend(handles=handles,loc='lower left',bbox_to_anchor=(box.x0,.012,box.width,0),
+        mode='expand',ncol=3,fontsize=7.45,
+        facecolor='white',framealpha=.95,edgecolor='#a2adba',fancybox=False,frameon=True,handlelength=1.45,handletextpad=.4,
         borderpad=.5,columnspacing=1.15,labelspacing=.235,borderaxespad=0.)
-    leg.get_frame().set_linewidth(.52)
+    leg.get_frame().set_linewidth(.61)
     ax.set_xscale('linear')
     assert all(v.get_visible() for v in ax.spines.values()) and ax.get_xscale()=='linear'
     fig.canvas.draw()
     rr=fig.canvas.get_renderer()
     bb=leg.get_window_extent(rr).transformed(fig.transFigure.inverted())
     lab=ax.xaxis.label.get_window_extent(rr).transformed(fig.transFigure.inverted())
-    assert bb.x0>0 and bb.x1<1 and bb.y1<lab.y0
+    assert np.allclose([bb.x0,bb.x1],[box.x0,box.x1],atol=1e-8,rtol=0) and bb.y1<lab.y0
     out.mkdir(exist_ok=True,parents=True)
     fig.savefig(out/'cost-frontiers.pdf',metadata={'Title':'CommonParking | Closed-loop execution cost during search','CreationDate':None})
     fig.savefig(out/'cost-frontiers.png',dpi=340)

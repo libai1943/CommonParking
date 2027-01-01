@@ -21,7 +21,7 @@ python survey/contrasts.py --json
 
 [The comparisons](contrasts.py) report coverage for the represented families and task-level contrasts between geometric methods, sampling and search, and numerical optimization. If a family lacks observations for a task, the corresponding comparison is marked unavailable. The JSON output includes the contributing planners, unrounded medians, pairwise counts and the result of omitting each planner in turn.
 
-## Family comparisons in Section IX-D
+## Family comparisons in Section IX-C
 
 [Reproduce the paper metrics](paper_metrics.py) from the audited trials. Planning time and success are means of planner means, so a randomized method has the same weight as a deterministic method. For execution quality, average each planner's scored repetitions within each task first. Compute control effort and Loss as medians across the contributing planners on a task, then average the 12 task medians.
 
